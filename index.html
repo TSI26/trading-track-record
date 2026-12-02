@@ -563,12 +563,15 @@ table.jt{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
 .m-phone .mc-d small,.m-phone .mc-w small{display:none}
 .m-phone .dm-g{grid-column:span 2}
 .dm-donut{position:relative;width:104px;height:104px;flex:none}
-.dm-donut.lg{width:116px;height:116px}
+.dm-donut.lg{width:128px;height:128px}
 .dm-scope{color:var(--accent);font-weight:700}
 .dm-donut-c{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none}
 .dm-donut-c b{font-size:21px;font-weight:700}
 .dm-donut.lg .dm-donut-c b{font-size:24px}
-.dm-donut-c small{font-size:11px;color:var(--muted)}
+.dm-donut-c small{font-size:11px;color:var(--muted);white-space:nowrap;max-width:86px;overflow:hidden;text-overflow:ellipsis}
+.dm-donut-c.swap{animation:yhSwap .28s cubic-bezier(.2,.8,.3,1)}
+.dn-body .dm-leg > div{transition:opacity .2s}
+.dn-body .dm-leg > div.dim{opacity:.35}
 .dm-wr-leg{flex:1;display:flex;flex-direction:column;gap:6px;font-size:13px}
 .dm-wr-leg div{display:flex;align-items:center;gap:8px;padding-bottom:5px;border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
 .dm-wr-leg div:last-child{border-bottom:0}
@@ -4380,12 +4383,30 @@ function dmDonutCard(c, k) {
   const tot = gs.reduce((a, g) => a + g.n, 0), used = gs.filter(g => g.id !== '').length;
   const mid = k === 'side' ? `<b class="num">${Math.round(gs[0].n / tot * 100)} %</b><small>${gs[0].name}</small>` : `<b class="num">${used}</b><small>${used > 1 ? many : one}</small>`;
   return head + `<div class="dn-body"><div class="dm-donut lg"><canvas id="dm-d-${k}"></canvas><div class="dm-donut-c">${mid}</div></div>
-    <div class="dm-leg">${gs.map(g => `<div><span class="dm-leg-n"><i style="background:${g.color}"></i><span>${g.emoji} ${esc(g.name)}</span></span><span class="dm-leg-c num" data-tip="${g.n} trade${g.n > 1 ? 's' : ''}">${g.n}</span><span class="dm-leg-w num" data-tip="Taux de réussite">${Math.round(g.w / g.n * 100)} %</span><b class="num ${sgnCls(unit === 'R' ? g.r : g.net)}">${fmt(g)}</b></div>`).join('')}</div></div>`;
+    <div class="dm-leg">${gs.map((g, i) => `<div data-seg="${i}"><span class="dm-leg-n"><i style="background:${g.color}"></i><span>${g.emoji} ${esc(g.name)}</span></span><span class="dm-leg-c num" data-tip="${g.n} trade${g.n > 1 ? 's' : ''}">${g.n}</span><span class="dm-leg-w num" data-tip="Taux de réussite">${Math.round(g.w / g.n * 100)} %</span><b class="num ${sgnCls(unit === 'R' ? g.r : g.net)}">${fmt(g)}</b></div>`).join('')}</div></div>`;
 }
+// same feel as the win-rate donut of the yearly page: the pointed part comes out, the others fade,
+// the middle shows its share and its name, the line of the list lights up (and pointing the list works too)
 function drawDonut(c, k) {
-  const cv = $('#dm-d-' + k); if (!cv) return; const gs = dmGroups(c, k).sort((a, b) => b.n - a.n), unit = dnUnit(c, k);
-  charts.push(new Chart(cv, {type: 'doughnut', data: {labels: gs.map(g => g.name), datasets: [{data: gs.map(g => g.n), backgroundColor: gs.map(g => g.color), borderWidth: 2, borderColor: css('--surface'), hoverOffset: 4}]},
-    options: {cutout: '68%', maintainAspectRatio: false, animation: {duration: 500}, plugins: {legend: {display: false}, tooltip: {callbacks: {label: x => { const g = gs[x.dataIndex]; return ` ${g.n} trade${g.n > 1 ? 's' : ''} · ${Math.round(g.w / g.n * 100)} % · ${unit === 'R' ? fR(g.r) : money(g.net, c.cur, true)}`; }}}}}}));
+  const cv = $('#dm-d-' + k); if (!cv) return; const gs = dmGroups(c, k).sort((a, b) => b.n - a.n);
+  const box = cv.closest('.dn-body'), mid = box.querySelector('.dm-donut-c'), rest = mid.innerHTML, tot = gs.reduce((a, g) => a + g.n, 0);
+  let ch;
+  const show = i => {
+    if (ch.$i === i) return; ch.$i = i;
+    box.querySelectorAll('[data-seg]').forEach(x => x.classList.toggle('dim', i != null && +x.dataset.seg !== i));
+    mid.classList.remove('swap'); void mid.offsetWidth; mid.classList.add('swap');
+    if (i == null) { mid.innerHTML = rest; mid.style.color = ''; }
+    else { const g = gs[i]; mid.innerHTML = `<b class="num">${Math.round(g.n / tot * 100)} %</b><small>${g.n} ${esc(g.name)}</small>`; mid.style.color = g.color; }
+    ch.setActiveElements(i == null ? [] : [{datasetIndex: 0, index: i}]); ch.update();
+  };
+  ch = new Chart(cv, {type: 'doughnut', data: {labels: gs.map(g => g.name), datasets: [{data: gs.map(g => g.n),
+      backgroundColor: x => { const i = x.chart.$i, col = gs[x.dataIndex] ? gs[x.dataIndex].color : '#888'; return i == null || i === x.dataIndex ? col : col + '40'; },
+      hoverBackgroundColor: gs.map(g => g.color), borderWidth: 0, spacing: gs.length > 1 ? 2 : 0, borderRadius: 3, hoverOffset: 7}]},
+    options: {cutout: '74%', layout: {padding: 7}, maintainAspectRatio: false, animation: {duration: 500}, transitions: {active: {animation: {duration: 260, easing: 'easeOutBack'}}},
+      onHover: (e, els) => show(els.length ? els[0].index : null), plugins: {legend: {display: false}, tooltip: {enabled: false}}}});
+  ch.$i = null; charts.push(ch);
+  cv.addEventListener('mouseleave', () => show(null));
+  box.querySelectorAll('[data-seg]').forEach(x => { x.addEventListener('mouseenter', () => show(+x.dataset.seg)); x.addEventListener('mouseleave', () => show(null)); });
 }
 function bindDonuts(keys = DN_KEYS) {
   keys.forEach(k => document.querySelectorAll(`[data-dn${k}]`).forEach(b => b.addEventListener('click', () => {

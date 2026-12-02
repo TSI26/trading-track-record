@@ -807,6 +807,9 @@ table.jt{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
 .yx-pick button:hover{border-color:var(--accent);color:var(--accent)}
 .yx-stats{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}
 .yx-st{position:relative;flex:0 0 auto;min-width:var(--w,96px);display:flex;flex-direction:column;gap:4px;padding:9px 12px;border-radius:11px;border:1px solid var(--line);background:var(--bg);min-width:0}
+.yx-st{cursor:grab;transition:box-shadow .15s,border-color .15s,opacity .15s}
+.yx-st:hover{border-color:var(--line-2)}
+.yx-st.dragging{opacity:.45;border-style:dashed;border-color:var(--accent)}
 .yx-st small{font-size:10.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:14px}
 .yx-st b{font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .yx-st b i{font-style:normal;font-size:10px;font-weight:700;padding:1px 6px;border-radius:99px;margin-left:3px;vertical-align:2px}
@@ -4615,7 +4618,7 @@ function yaBase() {
   return state.ya;
 }
 // the settings a layout keeps for itself (units, axis, what is shown…)
-const YA_SETKEYS = ['axis', 'eqUnit', 'ddUnit', 'plUnit', 'moUnit', 'qtUnit', 'hov', 'layers', 'plHide', 'sync'];
+const YA_SETKEYS = ['axis', 'eqUnit', 'ddUnit', 'plUnit', 'moUnit', 'qtUnit', 'hov', 'hovOrder', 'layers', 'plHide', 'sync'];
 function yaState() { const b = yaBase(), L = state.yaL; return L && L.set ? {...b, ...L.set} : b; }
 const yaSave = p => {
   const L = state.yaL, b = yaBase(), q = {};
@@ -4832,19 +4835,51 @@ function yaRenderX(noDraw) {
   const used = L.rows.flat();
   panel.classList.toggle('solo', used.length === 1);
   panel.innerHTML = yxBar(c) + yxStatsHtml(c) + `<div class="yx-rows">${L.rows.map(r => `<div class="yx-row" style="--n:${r.length}">${r.map(k => `<section class="yx-tile" data-tile="${k}">${yaCardHtml(c, k, true)}</section>`).join('')}</div>`).join('')}</div>`;
-  yxWire();
+  yxWire(); yxStatsWire();
   if (!noDraw) { used.forEach(k => yaDrawCard(c, k, 'x')); yxStatsFill(null); }
 }
 // fixed cards above the charts: their figures follow the mouse on the curves (the last trade when the mouse is away)
 const YX_CURVES = ['eq', 'dd', 'pa'];
 function yxStatsHtml(c) {
   const L = state.yaL; if (!L || !L.rows.flat().some(k => YX_CURVES.includes(k))) return '';
-  const h = yaState().hov, on = YA_HOV.filter(([k]) => h[k]), off = YA_HOV.filter(([k]) => !h[k]);
+  const st = yaState(), h = st.hov, ord = st.hovOrder || [], rank = k => { const i = ord.indexOf(k); return i < 0 ? 99 + YA_HOV.findIndex(x => x[0] === k) : i; };
+  const all = [...YA_HOV].sort((a, b) => rank(a[0]) - rank(b[0])), on = all.filter(([k]) => h[k]), off = YA_HOV.filter(([k]) => !h[k]);
   const lbl = (k, l) => k === 'tcur' && c.cur ? `💵 Trade ${esc(curSym(c.cur))}` : l;
-  return `<div class="yx-stats" id="yx-stats">${on.map(([k, l]) => `<div class="yx-st" data-st="${k}"><small>${lbl(k, l)}</small><b class="num" id="yx-st-${k}">—</b><button type="button" class="yx-st-x" data-yxst="${k}" aria-label="Retirer cette carte">✕</button></div>`).join('')}
+  return `<div class="yx-stats" id="yx-stats">${on.map(([k, l]) => `<div class="yx-st" data-st="${k}" draggable="true"><small>${lbl(k, l)}</small><b class="num" id="yx-st-${k}">—</b><button type="button" class="yx-st-x" data-yxst="${k}" aria-label="Retirer cette carte">✕</button></div>`).join('')}
     ${off.length ? `<span class="yx-staddw"><button type="button" class="yx-st-add" data-yxstadd data-tip="Ajouter une carte" aria-label="Ajouter une carte">${PLUS}</button><div class="yx-stpop" id="yx-stpop" hidden>${off.map(([k, l]) => `<button type="button" data-yxston="${k}">${lbl(k, l)}</button>`).join('')}</div></span>` : ''}</div>`;
 }
-function yxStatsRow() { const el = $('#yx-stats'); if (!el) return; el.outerHTML = yxStatsHtml(ctx()); yxStatsFill(null); }
+function yxStatsRow() { const el = $('#yx-stats'); if (!el) return; el.outerHTML = yxStatsHtml(ctx()); yxStatsWire(); yxStatsFill(null); }
+// steady widths: the date and asset cards take the size of their longest possible text
+function yxStatsWire() {
+  const row = $('#yx-stats'); if (!row) return;
+  const c = ctx(), fit = (k, texts) => { const card = row.querySelector(`.yx-st[data-st="${k}"]`); if (!card) return;
+    const m = document.createElement('b'); m.className = 'num'; m.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;left:-9999px'; card.appendChild(m);
+    let w = 0; texts.forEach(t => { m.innerHTML = t; w = Math.max(w, m.offsetWidth); }); m.remove();
+    card.style.width = Math.ceil(w + 26) + 'px'; card.style.minWidth = '0'; };
+  const days = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
+  fit('date', days.flatMap(d => MONTHS_FR.map(mo => `${d} 28 ${mo} – 23:59`)));
+  const seen = new Set(), assets = [];
+  c.trades.forEach(t => { const k = t.asset_class + '|' + t.asset; if (!seen.has(k)) { seen.add(k); assets.push(t); } });
+  fit('asset', ['—', ...assets.map(t => `${classOf(t.asset_class).emoji} ${esc(t.asset)} <i class="sh">Short</i>`)]);
+  // drag a card to move it
+  let drag = null;
+  row.querySelectorAll('.yx-st').forEach(card => {
+    card.addEventListener('dragstart', e => { drag = card; card.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', card.dataset.st); } catch (x) {} });
+    card.addEventListener('dragend', () => {
+      card.classList.remove('dragging'); drag = null;
+      const order = [...row.querySelectorAll('.yx-st')].map(x => x.dataset.st), s0 = yaState();
+      if (JSON.stringify(order) !== JSON.stringify((s0.hovOrder || []).filter(k => s0.hov[k]))) { yaSave({hovOrder: [...order, ...YA_HOV.map(x => x[0]).filter(k => !order.includes(k))]}); if (state.yaL && state.yaL.id) yxBarOnly(); }
+    });
+  });
+  row.addEventListener('dragover', e => {
+    if (!drag) return; e.preventDefault();
+    const over = e.target.closest && e.target.closest('.yx-st'); if (!over || over === drag) return;
+    const b = over.getBoundingClientRect(), after = e.clientX > b.left + b.width / 2;
+    const first = [...row.querySelectorAll('.yx-st')].map(x => [x, x.getBoundingClientRect().left]);
+    row.insertBefore(drag, after ? over.nextSibling : over);
+    first.forEach(([x, l]) => { const d = l - x.getBoundingClientRect().left; if (d && x !== drag) { x.animate([{transform: `translateX(${d}px)`}, {transform: 'none'}], {duration: 180, easing: 'ease-out'}); } });
+  });
+}
 function yxStatsFill(i, ser, c) {
   ser = ser || yaCh.xser; c = c || ctx(); if (!ser || !$('#yx-stats')) return;
   const P = ser.pts, p = P[i == null ? P.length - 1 : i]; if (!p) return;

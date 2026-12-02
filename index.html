@@ -805,6 +805,22 @@ table.jt{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
 .yx-pos button[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--bg))}
 .yx-pick{display:flex;flex-direction:column;gap:6px}
 .yx-pick button:hover{border-color:var(--accent);color:var(--accent)}
+.yx-stats{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}
+.yx-st{position:relative;flex:1 1 120px;max-width:200px;display:flex;flex-direction:column;gap:4px;padding:9px 12px;border-radius:11px;border:1px solid var(--line);background:var(--bg);min-width:0}
+.yx-st small{font-size:10.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:14px}
+.yx-st b{font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.yx-st b i{font-style:normal;font-size:10px;font-weight:700;padding:1px 6px;border-radius:99px;margin-left:3px;vertical-align:2px}
+.yx-st b i.lg{color:#4b8ff0;background:#4b8ff022} .yx-st b i.sh{color:#a37cf0;background:#a37cf022}
+.yx-st-x{position:absolute;top:5px;right:5px;width:18px;height:18px;border:0;border-radius:5px;background:transparent;color:var(--muted);font-size:10px;opacity:0;transition:opacity .15s,background .15s}
+.yx-st:hover .yx-st-x{opacity:1}
+.yx-st-x:hover{background:var(--surface-2);color:var(--fg)}
+.yx-staddw{position:relative;display:flex;align-items:center}
+.yx-st-add{width:28px;height:28px;border-radius:50%;border:1px dashed color-mix(in srgb,var(--accent) 60%,var(--line));background:transparent;color:var(--accent);display:grid;place-items:center;transition:all .15s}
+.yx-st-add svg{width:14px;height:14px}
+.yx-st-add:hover{background:color-mix(in srgb,var(--accent) 14%,transparent);border-style:solid}
+.yx-stpop{position:absolute;top:36px;left:0;z-index:6;min-width:190px;padding:8px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line-2);box-shadow:0 18px 40px -14px rgba(0,0,0,.6);display:flex;flex-direction:column;gap:4px;animation:fadein .15s ease-out}
+.yx-stpop button{border:0;background:transparent;color:var(--fg);text-align:left;padding:7px 10px;border-radius:8px;font-size:12.5px;font-weight:600}
+.yx-stpop button:hover{background:var(--bg);color:var(--accent)}
 .yx-rows{display:flex;flex-direction:column;gap:12px}
 .yx-row{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:12px}
 .yx-tile{display:flex;flex-direction:column;min-width:0;padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--bg);animation:yxIn .3s cubic-bezier(.2,.8,.3,1)}
@@ -4754,16 +4770,16 @@ function yaCurveCard(c, k, big) {
     const u = yaU(c, s.eqUnit), L = yaLayers();
     const head = !n ? '' : u === 'cur' ? `${money(first.bal, c.cur)} → <b>${money(last.bal, c.cur)}</b> · <span class="${sgnCls(last.pct)}">${yaFmt(last.pct, 'pct', c)}</span>` : u === 'R' ? `<b class="${sgnCls(last.cr)}">${fR(last.cr)}</b> sur ${n} trades` : `<b class="${sgnCls(last.pct)}">${yaFmt(last.pct, 'pct', c)}</b> sur ${n} trades`;
     return yaHead(k, '📈 Equity curve', `${yaSub(k)}${head ? ' · ' + head : ''}`, big, yaSyncBtn(k))
-      + (big ? `${u === 'cur' ? `<div class="ya-hov"><span>Afficher :</span>${YA_LAY.map(([q, l]) => `<button type="button" data-yalay="${q}" aria-pressed="${!!L[q]}">${l}</button>`).join('')}</div>` : ''}${yaHovRow(c)}` : '') + plot(yaUnits(c, 'eqUnit', s.eqUnit));
+      + (big ? `${u === 'cur' ? `<div class="ya-hov"><span>Afficher :</span>${YA_LAY.map(([q, l]) => `<button type="button" data-yalay="${q}" aria-pressed="${!!L[q]}">${l}</button>`).join('')}</div>` : ''}` : '') + plot(yaUnits(c, 'eqUnit', s.eqUnit));
   }
   if (k === 'dd') {
     const du = yaU(c, s.ddUnit), mdd = ser.pts.reduce((a, p) => Math.min(a, yaDdVal(p, du)), 0), now = yaDdVal(last, du);
     return yaHead(k, '📉 Drawdown', `${yaSub(k)} · pire <b class="${mdd < 0 ? 'neg' : ''}">${yaFmt(mdd, du, c)}</b> · aujourd’hui <b class="${now < 0 ? 'neg' : ''}">${yaFmt(now, du, c)}</b>`, big, yaSyncBtn(k))
-      + (big ? yaHovRow(c) : '') + plot(yaSeg('ddUnit', du, [{v: 'pct', l: '%', off: !c.cur}, {v: 'cur', l: esc(curLabel(c)), off: !c.cur}, {v: 'R', l: 'R'}]));
+      + plot(yaSeg('ddUnit', du, [{v: 'pct', l: '%', off: !c.cur}, {v: 'cur', l: esc(curLabel(c)), off: !c.cur}, {v: 'R', l: 'R'}]));
   }
   const pu = yaU(c, s.plUnit);
   return yaHead(k, '📊 P&L par trade', `${yaSub(k)} · ${n} trade${n > 1 ? 's' : ''}`, big, yaSyncBtn(k))
-    + (big ? `<div class="ya-hov"><span>Afficher :</span>${[['rt', '▬ R/Trade'], ['cum', '〰️ Cumul']].map(([q, l]) => `<button type="button" data-yalg="${q}" aria-pressed="${!s.plHide[q] && (q !== 'rt' || pu === 'R')}"${q === 'rt' && pu !== 'R' ? ' disabled data-tip="Visible en R seulement"' : ''}>${l}</button>`).join('')}</div>${yaHovRow(c)}` : '') + plot(yaUnits(c, 'plUnit', s.plUnit));
+    + (big ? `<div class="ya-hov"><span>Afficher :</span>${[['rt', '▬ R/Trade'], ['cum', '〰️ Cumul']].map(([q, l]) => `<button type="button" data-yalg="${q}" aria-pressed="${!s.plHide[q] && (q !== 'rt' || pu === 'R')}"${q === 'rt' && pu !== 'R' ? ' disabled data-tip="Visible en R seulement"' : ''}>${l}</button>`).join('')}</div>` : '') + plot(yaUnits(c, 'plUnit', s.plUnit));
 }
 /* ---------- the enlarged window and its layouts (« mises en page ») ----------
    state.yaL = the layout on screen: {base, id, name, rows: [[chart, …], …], set: its own settings (null = the page settings), dirty}
@@ -4790,12 +4806,13 @@ function yaOpenX(k) {
     setTimeout(() => { panel.style.transition = ''; panel.style.transform = ''; }, 450); }
   root.addEventListener('click', e => { if (e.target === root) return yaCloseX(); yaClick(e); });
   document.addEventListener('keydown', yaEsc);
-  setTimeout(() => { const L = state.yaL; if ($('#yx-root') && L) L.rows.flat().forEach(q => yaDrawCard(ctx(), q, 'x')); }, card ? 300 : 0);
+  setTimeout(() => { const L = state.yaL; if ($('#yx-root') && L) { L.rows.flat().forEach(q => yaDrawCard(ctx(), q, 'x')); yxStatsFill(null); } }, card ? 300 : 0);
 }
 function yaEsc(e) {
   if (e.key !== 'Escape') return;
   if (state.yxAsk) { state.yxAsk = null; return yxBarOnly(); }
   const pop = $('#yx-pop'); if (pop && !pop.hidden) { pop.hidden = true; return; }
+  const sp = $('#yx-stpop'); if (sp && !sp.hidden) { sp.hidden = true; return; }
   yaCloseX();
 }
 function yaCloseX() {
@@ -4812,9 +4829,34 @@ function yaRenderX(noDraw) {
   const c = ctx(); ['xeq', 'xdd', 'xpa', 'xmo'].forEach(yaKill);
   const used = L.rows.flat();
   panel.classList.toggle('solo', used.length === 1);
-  panel.innerHTML = yxBar(c) + `<div class="yx-rows">${L.rows.map(r => `<div class="yx-row" style="--n:${r.length}">${r.map(k => `<section class="yx-tile" data-tile="${k}">${yaCardHtml(c, k, true)}</section>`).join('')}</div>`).join('')}</div>`;
+  panel.innerHTML = yxBar(c) + yxStatsHtml(c) + `<div class="yx-rows">${L.rows.map(r => `<div class="yx-row" style="--n:${r.length}">${r.map(k => `<section class="yx-tile" data-tile="${k}">${yaCardHtml(c, k, true)}</section>`).join('')}</div>`).join('')}</div>`;
   yxWire();
-  if (!noDraw) used.forEach(k => yaDrawCard(c, k, 'x'));
+  if (!noDraw) { used.forEach(k => yaDrawCard(c, k, 'x')); yxStatsFill(null); }
+}
+// fixed cards above the charts: their figures follow the mouse on the curves (the last trade when the mouse is away)
+const YX_CURVES = ['eq', 'dd', 'pa'];
+function yxStatsHtml(c) {
+  const L = state.yaL; if (!L || !L.rows.flat().some(k => YX_CURVES.includes(k))) return '';
+  const h = yaState().hov, on = YA_HOV.filter(([k]) => h[k]), off = YA_HOV.filter(([k]) => !h[k]);
+  const lbl = (k, l) => k === 'tcur' && c.cur ? `💵 Trade ${esc(curSym(c.cur))}` : l;
+  return `<div class="yx-stats" id="yx-stats">${on.map(([k, l]) => `<div class="yx-st" data-st="${k}"><small>${lbl(k, l)}</small><b class="num" id="yx-st-${k}">—</b><button type="button" class="yx-st-x" data-yxst="${k}" aria-label="Retirer cette carte">✕</button></div>`).join('')}
+    ${off.length ? `<span class="yx-staddw"><button type="button" class="yx-st-add" data-yxstadd data-tip="Ajouter une carte" aria-label="Ajouter une carte">${PLUS}</button><div class="yx-stpop" id="yx-stpop" hidden>${off.map(([k, l]) => `<button type="button" data-yxston="${k}">${lbl(k, l)}</button>`).join('')}</div></span>` : ''}</div>`;
+}
+function yxStatsRow() { const el = $('#yx-stats'); if (!el) return; el.outerHTML = yxStatsHtml(ctx()); yxStatsFill(null); }
+function yxStatsFill(i, ser, c) {
+  ser = ser || yaCh.xser; c = c || ctx(); if (!ser || !$('#yx-stats')) return;
+  const P = ser.pts, p = P[i == null ? P.length - 1 : i]; if (!p) return;
+  const s = yaState(), t = p.t, u = yaU(c, s.eqUnit), du = yaU(c, s.ddUnit);
+  const set = (k, v, cls = '') => { const el = $('#yx-st-' + k); if (el) { el.innerHTML = v; el.className = 'num ' + cls; } };
+  set('date', t ? `${dShort(t.date)}${t.time ? ' · ' + t.time.slice(0, 5) : ''}` : 'Départ');
+  set('asset', t ? `${classOf(t.asset_class).emoji} ${esc(t.asset)} <i class="${t.side === 'short' ? 'sh' : 'lg'}">${t.side === 'short' ? 'Short' : 'Long'}</i>` : '—');
+  set('bal', c.cur ? money(p.bal, c.cur) : '—');
+  set('tcur', t && c.cur ? money(t.net, c.cur, true) : '—', t && c.cur ? sgnCls(t.net) : '');
+  set('tR', t ? fR(t.rReal) : '—', t ? sgnCls(t.rReal) : '');
+  set('pct', c.cur ? yaFmt(p.pct, 'pct', c) : '—', c.cur ? sgnCls(p.pct) : '');
+  const cv = u === 'cur' ? p.cn : u === 'R' ? p.cr : p.pct;
+  set('cum', u === 'cur' ? money(p.cn, c.cur, true) : u === 'R' ? fR(p.cr) : yaFmt(p.pct, 'pct', c), sgnCls(cv));
+  const d = yaDdVal(p, du); set('dd', d ? yaFmt(d, du, c) : 'au plus haut', d ? 'neg' : 'pos');
 }
 function yxBar(c) {
   const L = state.yaL, lays = yxLays(L.base), ask = state.yxAsk, used = L.rows.flat(), left = YX_TYPES.filter(k => !used.includes(k)), multi = used.length > 1;
@@ -4951,6 +4993,7 @@ function yaDrawCurves(c, pre, k) {
   const s = yaState(), cv = k === 'eq' && $('#' + pre + 'ya-eq-cv'), dv = k === 'dd' && $('#' + pre + 'ya-dd-cv'), pv = k === 'pa' && $('#' + pre + 'ya-pa-cv'), any = cv || dv || pv; if (!any) return;
   const L = pre === 'x' ? yaLayers() : {movs: true};
   const r = yaRange(k), ser = yaSeries(c, r), P = ser.pts, u = yaU(c, s.eqUnit), du = yaU(c, s.ddUnit), pu = yaU(c, s.plUnit);
+  if (pre === 'x') yaCh.xser = ser;
   const fg = css('--fg'), win = css('--win'), loss = css('--loss'), muted = css('--muted'), line = css('--line'), accent = css('--accent');
   const vals = P.map(p => yaEqVal(p, u)), dds = P.map(p => yaDdVal(p, du)), base = u === 'cur' ? ser.start : 0;
   const bounds = []; for (let k = 2; k < P.length; k++) if (P[k].t.date.slice(0, 7) !== P[k - 1].t.date.slice(0, 7)) bounds.push(k);
@@ -5025,6 +5068,7 @@ function yaUp(e) {
 // one place for the mouse: both charts show the same trade, and the little card shows what you chose to see
 function yaHi(i, ser, c, pre = '', k) {
   ['eq', 'dd', 'pa'].forEach(q => { const ch = yaCh[pre + q]; if (!ch || !ch.canvas || !ch.canvas.isConnected) return; if (ch.$hi !== i || ch.$sel) { ch.$hi = i; if (!ch.$raf) ch.$raf = requestAnimationFrame(() => { ch.$raf = 0; if (ch.canvas && ch.canvas.isConnected) ch.update('none'); }); } });
+  if (pre === 'x') return yxStatsFill(i, ser, c);
   // the card of details sits on the chart under the mouse (the line goes through all of them)
   ['eq', 'dd', 'pa'].forEach(q => { const t = $('#' + pre + 'ya-' + q + '-tip'); if (t && (i == null || q !== k)) t.hidden = true; });
   if (i == null || !ser || !k) return;
@@ -5192,6 +5236,9 @@ function yaClick(e) {
   if (ds.yaseg) { const [k, v] = ds.yaseg.split(':'); yaSave({[k]: v}); const card = {axis: ['eq', 'dd', 'pa'], eqUnit: ['eq'], ddUnit: ['dd'], moUnit: ['mo'], qtUnit: ['qt'], plUnit: ['pa']}[k]; return yaRepaint(card || []); }
   if (ds.yasync) { yaSave({sync: {...s.sync, [ds.yasync]: !s.sync[ds.yasync]}}); return yaRepaint([ds.yasync]); }
   if (ds.yahov) { yaSave({hov: {...s.hov, [ds.yahov]: !s.hov[ds.yahov]}}); document.querySelectorAll(`[data-yahov="${ds.yahov}"]`).forEach(x => x.setAttribute('aria-pressed', String(!!yaState().hov[ds.yahov]))); return yaTipFill('x'); }
+  if (ds.yxst) { yaSave({hov: {...s.hov, [ds.yxst]: false}}); yxStatsRow(); if (state.yaL && state.yaL.id) yxBarOnly(); return; }
+  if (ds.yxston) { yaSave({hov: {...s.hov, [ds.yxston]: true}}); yxStatsRow(); if (state.yaL && state.yaL.id) yxBarOnly(); return; }
+  if ('yxstadd' in ds) { const pp = $('#yx-stpop'); if (pp) pp.hidden = !pp.hidden; return; }
   if ('yxadd' in ds) { const pop = $('#yx-pop'); if (pop) pop.hidden = !pop.hidden; return; }
   if (ds.yxpos) { state.yxPos = ds.yxpos; document.querySelectorAll('[data-yxpos]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.yxpos === ds.yxpos))); return; }
   if (ds.yxk) return yxAdd(ds.yxk);

@@ -752,8 +752,7 @@ table.jt{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
 .ya-grid{display:grid;grid-template-columns:repeat(100,minmax(0,1fr));grid-auto-rows:5px;gap:0;margin-right:-14px;position:relative}
 .ya-grid>.ya-mini{width:calc(100% - 14px)}
 .ya-mini{display:flex;flex-direction:column;height:380px;min-width:0;position:relative;align-self:start}
-.ya-grid .ya-mini>.dm-card-head{cursor:grab;touch-action:none}
-.ya-grid .ya-mini>.dm-card-head button{cursor:pointer}
+.ya-grid .ya-mini>.dm-card-head h3{cursor:grab;touch-action:none;width:fit-content;user-select:none}
 .ya-grid .ya-mini.lift{z-index:5;box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 70%,transparent),0 18px 40px rgba(0,0,0,.35);transition:box-shadow .15s}
 .ya-grid .ya-mini.sizing{z-index:5;box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 70%,transparent)}
 .ya-ph{place-items:start center!important;padding-top:12px;border:2px dashed color-mix(in srgb,var(--accent) 55%,var(--line));border-radius:18px;background:color-mix(in srgb,var(--accent) 7%,transparent);width:calc(100% - 14px);align-self:start;display:grid;place-items:center;color:var(--accent);font-size:13px;font-weight:700;pointer-events:none;animation:fadein .15s ease-out}
@@ -771,6 +770,54 @@ body.ya-sizing-l,body.ya-sizing-l *{cursor:nesw-resize!important;user-select:non
 .ya-rs.l{right:auto;left:3px;cursor:nesw-resize}
 .ya-rs.l svg{transform:scaleX(-1)}
 .ya-size.l{right:auto;left:26px}
+/* 👁️ Vues of the annual page */
+.tb-tabs{display:flex;align-items:center;gap:8px;min-width:0}
+.yv{display:flex;align-items:center;gap:5px;min-width:0}
+.yv.in{animation:yvIn .34s cubic-bezier(.2,.85,.25,1)}
+@keyframes yvIn{from{opacity:0;transform:translateX(-12px)}to{opacity:1;transform:none}}
+.yv-sep{width:1px;height:18px;background:var(--line);margin:0 4px 0 2px;flex:none}
+.yv-list{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;max-width:380px;min-width:0}
+.yv-list::-webkit-scrollbar{display:none}
+.yv-c{flex:none;border:1px solid var(--line);background:transparent;color:var(--muted);font-size:12px;font-weight:600;padding:4px 11px;border-radius:99px;white-space:nowrap;transition:color .15s,border-color .15s,background .15s}
+.yv-c:hover{color:var(--fg);border-color:color-mix(in srgb,var(--fg) 25%,var(--line))}
+.yv-c[aria-pressed="true"]{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 60%,var(--line));background:color-mix(in srgb,var(--accent) 11%,transparent)}
+.yv-ic{flex:none;border:0;background:none;font-size:12px;padding:3px 4px;border-radius:6px;opacity:.55;transition:opacity .15s,background .15s;color:var(--muted)}
+.yv-ic:hover{opacity:1;background:var(--surface-2)}
+.yv-add{flex:none;width:25px;height:25px;border-radius:99px;border:1px dashed color-mix(in srgb,var(--muted) 50%,var(--line));background:none;color:var(--muted);display:grid;place-items:center;transition:color .15s,border-color .15s}
+.yv-add svg{width:12px;height:12px}
+.yv-add:hover{color:var(--accent);border-color:var(--accent)}
+.yv-in{height:26px;width:140px;border-radius:99px;border:1px solid color-mix(in srgb,var(--accent) 60%,var(--line));background:var(--bg);color:var(--fg);padding:0 11px;font:inherit;font-size:12px;outline:none}
+.yv-in.bad{border-color:var(--loss);animation:cfShake .35s}
+.yv-ok{flex:none;border:0;border-radius:99px;background:var(--accent);color:var(--accent-ink);font-size:12px;font-weight:700;padding:5px 11px}
+.yv-ok.danger{background:var(--loss);color:#fff}
+.yv-q{font-size:12px;color:var(--muted);white-space:nowrap}
+.yv-pop{position:fixed;z-index:90;min-width:230px;padding:6px;border-radius:12px;border:1px solid var(--line);background:var(--surface);box-shadow:0 16px 40px rgba(0,0,0,.35);display:flex;flex-direction:column;gap:1px;animation:fadein .15s ease-out}
+.yv-pop button{text-align:left;border:0;background:none;color:var(--fg);padding:8px 10px;border-radius:8px;font-size:13px;font-weight:600}
+.yv-pop button small{display:block;font-weight:500;color:var(--muted);font-size:11px;margin-top:1px}
+.yv-pop button:hover{background:var(--surface-2)}
+.yv-pop-t{font-size:10.5px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:9px 10px 3px;border-top:1px solid var(--line);margin-top:4px}
+.yv-pop-e{font-size:12px;color:var(--muted);padding:6px 10px 8px}
+.m-phone .yv{margin:-6px 0 14px;flex-wrap:wrap}
+.m-phone .yv-sep{display:none}
+.m-phone .yv-list{max-width:100%}
+.ya-hbtns{display:flex;gap:8px;flex:none;align-items:center}
+.ya-hbtns .ya-exp{width:28px;height:28px;border-radius:8px}
+.ya-hbtns .ya-exp svg{width:13px;height:13px}
+.ya-hbtns .ya-hide{width:16px;height:16px;border:0;background:none;border-radius:4px}
+.ya-hbtns .ya-hide svg{width:14px;height:14px}
+.ya-hbtns .ya-hide:hover,.ya-hbtns .ya-hide.off{border:0;background:none}
+.ya-hide{width:34px;height:34px;display:grid;place-items:center;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--muted);opacity:0;transition:opacity .15s,color .15s,border-color .15s}
+.ya-hide .eye-bar{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset .25s ease-out}
+.ya-hide.off .eye-bar{stroke-dashoffset:0}
+.ya-hide.off{opacity:1;color:var(--accent);border-color:color-mix(in srgb,var(--accent) 55%,var(--line))}
+.ya-mini:hover .ya-hide{opacity:1}
+.ya-hide:hover{color:var(--fg);border-color:color-mix(in srgb,var(--fg) 25%,var(--line))}
+.m-phone .ya-hide{opacity:1}
+.ya-grid .ya-mini.ya-out{opacity:0;transform:scale(.96);transition:opacity .2s,transform .2s;pointer-events:none;z-index:0}
+.ya-grid .ya-mini.ya-in{animation:yaCardIn .3s cubic-bezier(.2,.85,.25,1)}
+@keyframes yaCardIn{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+.ya-lay.shake{animation:yaShake .4s}
+@keyframes yaShake{0%,100%{transform:translate(-50%,0)}25%{transform:translate(calc(-50% - 8px),0)}75%{transform:translate(calc(-50% + 8px),0)}}
 .ya-guide{position:absolute;z-index:9;pointer-events:none;animation:fadein .12s ease-out}
 .ya-guide.h{height:0;border-top:2px dashed var(--accent);margin-top:-1px}
 .ya-guide.v{width:0;border-left:2px dashed var(--accent);margin-left:-1px}
@@ -779,7 +826,7 @@ body.ya-sizing-l,body.ya-sizing-l *{cursor:nesw-resize!important;user-select:non
 .ya-mini:hover .ya-rs,.ya-mini.sizing .ya-rs{opacity:.75}
 .ya-rs:hover{opacity:1!important;color:var(--accent)}
 .ya-size{position:absolute;right:26px;bottom:6px;padding:3px 8px;border-radius:99px;background:var(--accent);color:var(--accent-ink);font-size:11px;font-weight:800;pointer-events:none;z-index:4}
-.ya-lay{position:fixed;left:50%;bottom:22px;z-index:60;display:flex;align-items:center;gap:10px;padding:8px 8px 8px 16px;border-radius:99px;border:1px solid var(--line);background:var(--card);box-shadow:0 14px 40px rgba(0,0,0,.4);font-size:13px;color:var(--muted);transform:translate(-50%,0);transition:transform .28s cubic-bezier(.2,.85,.25,1),opacity .22s}
+.ya-lay{position:fixed;left:50%;bottom:22px;z-index:60;display:flex;align-items:center;gap:10px;padding:8px 8px 8px 16px;border-radius:99px;border:1px solid var(--line);background:var(--surface);box-shadow:0 14px 40px rgba(0,0,0,.4);font-size:13px;color:var(--muted);transform:translate(-50%,0);transition:transform .28s cubic-bezier(.2,.85,.25,1),opacity .22s}
 .ya-lay.hide{transform:translate(-50%,140%);opacity:0;pointer-events:none}
 .ya-lay .yx-b{border-radius:99px}
 .ya-under{position:absolute;right:18px;top:100%;margin-top:2px}
@@ -800,11 +847,11 @@ body.ya-sizing-l,body.ya-sizing-l *{cursor:nesw-resize!important;user-select:non
 .ya-yctl .dm-tog button{min-width:34px}
 .ya-xctl{grid-column:2;justify-self:center}
 .ya-exp-n{position:absolute;top:-6px;right:-6px;min-width:17px;height:17px;padding:0 4px;border-radius:99px;background:var(--accent);color:var(--accent-ink);font-size:10px;font-weight:800;display:grid;place-items:center;line-height:1}
-@media (max-width:1000px){.m-desk .ya-grid{grid-auto-rows:auto;row-gap:14px}.m-desk .ya-grid .ya-mini{grid-column:1/-1!important;grid-row:auto!important;height:380px!important}.m-desk .ya-rs{display:none}.m-desk .ya-grid .ya-mini>.dm-card-head{cursor:default}}
+@media (max-width:1000px){.m-desk .ya-grid{grid-auto-rows:auto;row-gap:14px}.m-desk .ya-grid .ya-mini{grid-column:1/-1!important;grid-row:auto!important;height:380px!important}.m-desk .ya-rs{display:none}.m-desk .ya-grid .ya-mini>.dm-card-head h3{cursor:default}}
 .m-phone .ya-grid{grid-auto-rows:auto;row-gap:14px}
 .m-phone .ya-grid .ya-mini{grid-column:1/-1!important;grid-row:auto!important;height:380px!important}
 .m-phone .ya-rs{display:none}
-.m-phone .ya-grid .ya-mini>.dm-card-head{cursor:default}
+.m-phone .ya-grid .ya-mini>.dm-card-head h3{cursor:default}
 .m-phone .yx .ya-qs{grid-template-columns:1fr 1fr}
 .yx-back{position:fixed;inset:0;z-index:70;display:flex;padding:18px;background:rgba(3,5,10,.62);backdrop-filter:blur(4px);animation:fadein .22s ease-out}
 .yx-back.out{animation:fadeout .3s ease-in forwards}
@@ -4202,9 +4249,11 @@ const DTABS = [['overview', '🧭', 'Vue d’ensemble'], ['month', '📅', 'Mens
 function renderDashboard(c) {
   const tab = DTABS.some(t => t[0] === state.dtab) ? state.dtab : (state.dtab = lsGet('ttr-dtab', 'overview'));
   const bar = `<div class="dtabs" role="tablist">${DTABS.map(([id, e, l]) => `<button type="button" role="tab" data-dtab="${id}" aria-selected="${tab === id}"><span>${e}</span>${l}</button>`).join('')}</div>`;
+  const yvAnim = tab === 'year' && state.yvLast !== 'year'; state.yvLast = tab; state.yvAsk = null;
+  const yv = tab === 'year' ? yvHtml(yvAnim) : ''; { const pop = $('#yv-pop'); if (pop) pop.remove(); }
   const el = $('#view'), top = state.mode === 'desk' && $('#tb-tabs');
-  if (top) top.innerHTML = bar; // on a computer the three buttons sit in the top bar, next to « Dashboard »
-  const inPage = top ? '' : bar;
+  if (top) top.innerHTML = bar + yv; // on a computer the three buttons sit in the top bar, next to « Dashboard »
+  const inPage = top ? '' : bar + yv;
   if (tab === 'overview') { renderDash(c); if (inPage) el.insertAdjacentHTML('afterbegin', inPage); } // the first dashboard: a bit of everything
   else if (tab === 'month') renderMonthDash(c, inPage);
   else renderYearDash(c, inPage);
@@ -4799,7 +4848,9 @@ const yaLayers = () => ({movs: true, ...(yaState().layers || {})});
 const yaAxes = (box, ySeg) => `<div class="ya-axgrid"><div class="ya-yctl">${ySeg}</div>${box}<div class="ya-xctl">${yaAxisSeg()}</div></div>`;
 const EXPAND = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>';
 // the head of a card: small = title + ⤢ ; enlarged = title + all the settings + ✕
-const yaHead = (k, title, sub, big, ctl = '') => `<div class="dm-card-head"><div><h3>${title}</h3><p>${sub.replace(/^\s*·\s*/, '').replace(/^[a-zà-ÿ]/, x => x.toUpperCase())}</p></div>${big ? `<div class="ya-ctl">${ctl}${state.yaL && state.yaL.base !== k ? `<button type="button" class="yx-x yx-rm" data-yxrm="${k}" data-tip="Retirer ce graphique" aria-label="Retirer ce graphique">✕</button>` : ''}</div>` : `<button type="button" class="ya-exp" data-yaexp="${k}" data-tip="Agrandir">${EXPAND}${yxBadge(k)}</button>`}</div>`;
+// an eye; when clicked a bar is drawn across it, then the card goes away
+const YA_EYE = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="eye-bar" d="M4 4l16 16" pathLength="1"/></svg>';
+const yaHead = (k, title, sub, big, ctl = '') => `<div class="dm-card-head"><div><h3>${title}</h3><p>${sub.replace(/^\s*·\s*/, '').replace(/^[a-zà-ÿ]/, x => x.toUpperCase())}</p></div>${big ? `<div class="ya-ctl">${ctl}${state.yaL && state.yaL.base !== k ? `<button type="button" class="yx-x yx-rm" data-yxrm="${k}" data-tip="Retirer ce graphique" aria-label="Retirer ce graphique">✕</button>` : ''}</div>` : `<div class="ya-hbtns"><button type="button" class="ya-hide" data-yahide="${k}" data-tip="Masquer dans cette vue" aria-label="Masquer">${YA_EYE}</button><button type="button" class="ya-exp" data-yaexp="${k}" data-tip="Agrandir">${EXPAND}${yxBadge(k)}</button></div>`}</div>`;
 const yaAxisSeg = () => yaSeg('axis', yaState().axis, [{v: 'trade', l: 'Trades'}, {v: 'date', l: 'Dates'}]);
 const yaHovRow = c => { const s = yaState(); return `<div class="ya-hov"><span>Au survol :</span>${YA_HOV.map(([k, l]) => { const off = !c.cur && (k === 'bal' || k === 'pct' || k === 'tcur'); return `<button type="button" data-yahov="${k}" aria-pressed="${!!s.hov[k] && !off}"${off ? ` disabled data-tip="${MULTI_TIP}"` : ''}>${k === 'tcur' && c.cur ? `💵 Trade ${esc(curSym(c.cur))}` : l}</button>`; }).join('')}</div>`; };
 function yaCardHtml(c, k, big) {
@@ -5327,16 +5378,19 @@ function yaGFlow(list) {
   });
   return out;
 }
+// a card left out of the list is hidden (a « Vue » can show only some cards)
 const yaGFix = list => {
-  let ok = (list || []).filter((g, i, a) => g && YA_CARDS.includes(g.k) && a.findIndex(q => q && q.k === g.k) === i).map(g => {
+  const ok = (list || []).filter((g, i, a) => g && YA_CARDS.includes(g.k) && a.findIndex(q => q && q.k === g.k) === i).map(g => {
     const w = Math.min(YA_GW[1], Math.max(YA_GW[0], Math.round(+g.w) || 50)), h = Math.min(YA_GH[1], Math.max(YA_GH[0], Math.round(+g.h) || 78));
     return {k: g.k, x: Math.min(100 - w, Math.max(0, Math.round(+g.x) || 0)), y: Math.max(0, Math.round(+g.y) || 0), w, h};
   });
-  const bottom = ok.reduce((m, g) => Math.max(m, g.y + g.h), 0);
-  YA_GDEF.filter(d => !ok.some(g => g.k === d.k)).forEach(d => ok.push({...d, x: 0, y: bottom + 1000}));
-  return yaGSort(yaSettle(ok));
+  return ok.length ? yaGSort(yaSettle(ok)) : YA_GDEF.map(g => ({...g}));
 };
-const yaGStored = () => { const S = settings();
+/* ---------- 👁️ Vues : several layouts of the annual page (small buttons next to « Annuel » in the top bar)
+   settings().yaViews = [{id, name, grid}] · « Principale » = settings().yaGrid3 · the view on screen: state.yaView (this device) */
+const yaViews = () => settings().yaViews || [];
+const yaViewObj = () => { const id = state.yaView == null ? (state.yaView = lsGet('ttr-yav', '')) : state.yaView; return id ? yaViews().find(v => v.id === id) || null : null; };
+const yaGStored = () => { const v = yaViewObj(); if (v) return v.grid; const S = settings();
   if (S.yaGrid3) return S.yaGrid3;
   if (S.yaGrid2) return yaGFlow(S.yaGrid2);
   if (S.yaGrid) return yaGFlow(S.yaGrid.map(g => ({k: g.k, w: Math.round(g.w / 24 * 100), h: g.h * 2})));
@@ -5370,40 +5424,158 @@ function yaGridApply(list, anim = true, skip = null) {
   };
   anim ? yaFlip(go, skip) : go();
 }
+// show exactly the cards of the list: hidden ones fade away, new ones fade in, the others slide to their place
+function yaGridShow(list) {
+  const grid = $('#ya-grid'); if (!grid) return;
+  const c = ctx(), keep = new Set(list.map(g => g.k)), before = {};
+  grid.querySelectorAll(':scope > .ya-mini').forEach(e => { const k = e.id.slice(3), r = e.getBoundingClientRect(); before[k] = r.width + 'x' + r.height;
+    if (keep.has(k)) return;
+    const g = grid.getBoundingClientRect(); e.id = ''; yaKill(YA_PRE[k] + k);
+    e.style.cssText = `position:absolute;margin:0;left:${r.left - g.left}px;top:${r.top - g.top}px;width:${r.width}px;height:${r.height}px`;
+    e.classList.add('ya-out'); setTimeout(() => e.remove(), 220); });
+  const added = list.filter(g => !$('#ya-' + g.k));
+  yaFlip(() => {
+    added.forEach(g => { const e = document.createElement('section'); e.className = 'dm-card ya-mini ya-in'; e.id = 'ya-' + g.k; e.style.cssText = yaGStyle(g); e.innerHTML = yaCardInner(c, g.k); grid.appendChild(e); setTimeout(() => e.classList.remove('ya-in'), 320); });
+    yaGridApply(list, false);
+  });
+  const slot = $('#ya-reset-slot'); if (slot) slot.innerHTML = yaResetBtn();
+  setTimeout(() => list.forEach(g => { const e = $('#ya-' + g.k); if (!e) return; const r = e.getBoundingClientRect();
+    if (added.includes(g) || before[g.k] !== r.width + 'x' + r.height) yaDrawCard(ctx(), g.k, YA_PRE[g.k]); }), 260);
+}
 function yaGridSet(list) { state.yaGridWork = list; yaLayBar(); }
 // the floating bar « Sauvegarder » : only while the cards differ from what is saved
 function yaLayBar() {
   let bar = $('#ya-lay'); const dirty = !!state.yaGridWork && !yaGSame(state.yaGridWork, yaGSaved()) && !!$('#ya-grid');
   if (!dirty) { if (bar) { bar.classList.add('hide'); setTimeout(() => { if (bar.classList.contains('hide')) bar.remove(); }, 300); } if (state.yaGridWork && yaGSame(state.yaGridWork, yaGSaved())) state.yaGridWork = null; return; }
+  const v = yaViewObj(), msg = `Vue « ${esc(v ? v.name : 'Principale')} » modifiée`;
   if (!bar) { bar = document.createElement('div'); bar.id = 'ya-lay'; bar.className = 'ya-lay hide';
-    bar.innerHTML = `<span>Disposition modifiée</span><button type="button" class="yx-b" data-yalno>Annuler</button><button type="button" class="yx-b primary" data-yalok>💾 Sauvegarder</button>`;
+    bar.innerHTML = `<span class="ya-lay-t"></span><button type="button" class="yx-b" data-yalno>Annuler</button><button type="button" class="yx-b primary" data-yalok>💾 Sauvegarder</button>`;
     bar.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.yalok !== undefined) yaGridSave(); else yaGridUndo(); });
     document.body.appendChild(bar); void bar.offsetWidth; }
+  bar.querySelector('.ya-lay-t').innerHTML = msg;
   bar.classList.remove('hide');
 }
-function yaGridUndo() { const back = yaGSaved(); state.yaGridWork = null; yaGridApply(back); yaLayBar(); setTimeout(() => yaDraw(ctx(), YA_CARDS), 270); }
+function yaGridUndo() { state.yaGridWork = null; yaGridShow(yaGSaved()); yaLayBar(); }
 async function yaGridSave() {
   const list = state.yaGridWork; if (!list) return;
   state.yaGridWork = null; yaLayBar();
-  if (await yaGridPersist(list)) toast('Disposition enregistrée');
+  if (await yaGridPersist(list)) toast('Vue enregistrée');
 }
 async function yaGridReset() {
-  state.yaGridWork = null; yaGridApply(YA_GDEF.map(g => ({...g}))); yaLayBar();
-  setTimeout(() => yaDraw(ctx(), YA_CARDS), 270);
-  if (await yaGridPersist(null)) toast('Disposition d’origine remise');
+  state.yaGridWork = null; yaGridShow(YA_GDEF.map(g => ({...g}))); yaLayBar();
+  if (await yaGridPersist(yaViewObj() ? YA_GDEF.map(g => ({...g})) : null)) toast('Disposition d’origine remise');
 }
-async function yaGridPersist(list) {
+// saved with the user's settings (Supabase « settings » table): nothing else to install
+async function yaSetPut(patch, what) {
   if (readOnly()) { toast('Lecture seule.'); return false; }
-  const next = {...settings()}; delete next.yaGrid; delete next.yaGrid2; if (list) next.yaGrid3 = list; else delete next.yaGrid3;
+  const next = {...settings(), ...patch}; Object.keys(patch).forEach(k => { if (patch[k] === undefined) delete next[k]; });
   state.settings = next;
   const slot = $('#ya-reset-slot'); if (slot) slot.innerHTML = yaResetBtn();
   if (state.store === 'cloud') {
     localWriteUntil = Date.now() + 4000;
     const {error} = await withAuth(() => sb.from('settings').upsert({user_id: state.me, data: next, updated_at: new Date().toISOString()}, {onConflict: 'user_id'}));
-    if (error) { toast('Disposition non enregistrée : ' + errText(error)); return false; }
+    if (error) { toast(what + ' non enregistrée : ' + errText(error)); return false; }
   } else lsSet(localKey('settings'), next);
   return true;
 }
+function yaGridPersist(list) {
+  const v = yaViewObj();
+  if (v) return yaSetPut({yaViews: yaViews().map(x => x.id === v.id ? {...x, grid: list} : x)}, 'Vue');
+  return yaSetPut({yaGrid: undefined, yaGrid2: undefined, yaGrid3: list || undefined}, 'Vue');
+}
+// a hidden card comes back in the first free place big enough (else at the bottom)
+function yaGFree(list, d) {
+  const bottom = list.reduce((m, g) => Math.max(m, g.y + g.h), 0);
+  for (let y = 0; y <= bottom; y++) for (let x = 0; x + d.w <= 100; x++) { const t = {...d, x, y}; if (!list.some(g => yaHitG(g, t))) return t; }
+  return {...d, x: 0, y: bottom};
+}
+function yaHideCard(k) {
+  const list = yaGrid().filter(g => g.k !== k);
+  if (!list.length) return toast('Garde au moins une carte.');
+  yaGridSet(list); yaGridShow(list); yvRefresh();
+}
+function yaAddCard(k) {
+  const d = YA_GDEF.find(g => g.k === k), cur = yaGrid(); if (!d || cur.some(g => g.k === k)) return;
+  const list = [...cur, yaGFree(cur, d)];
+  yaGridSet(list); yaGridShow(list); yvRefresh();
+  setTimeout(() => { const e = $('#ya-' + k); if (e) e.scrollIntoView({behavior: 'smooth', block: 'nearest'}); }, 120);
+}
+
+/* the small buttons of the views */
+const YV_NAMES = {eq: '📈 Equity curve', dd: '📉 Drawdown', pa: '📊 P&L par trade', mo: '📅 Mois par mois', qt: '🧭 Trimestres'};
+function yvHtml(anim) {
+  const v = yaViewObj(), on = v ? v.id : '', ask = state.yvAsk;
+  const chip = (id, name) => `<button type="button" class="yv-c" data-yv="${id}" aria-pressed="${on === id}">${esc(name)}</button>`;
+  let tail;
+  if (ask === 'new' || ask === 'ren') tail = `<input class="yv-in" id="yv-in" maxlength="24" autocomplete="off" placeholder="Nom de la vue" value="${ask === 'ren' && v ? esc(v.name) : ''}"><button type="button" class="yv-ok" data-yvok>OK</button><button type="button" class="yv-ic" data-yvno aria-label="Annuler">✕</button>`;
+  else if (ask === 'del' && v) tail = `<span class="yv-q">Supprimer « ${esc(v.name)} » ?</span><button type="button" class="yv-ok danger" data-yvok>Supprimer</button><button type="button" class="yv-ic" data-yvno aria-label="Annuler">✕</button>`;
+  else tail = `${v ? `<button type="button" class="yv-ic" data-yvren data-tip="Renommer" aria-label="Renommer">✏️</button><button type="button" class="yv-ic" data-yvdel data-tip="Supprimer" aria-label="Supprimer">🗑️</button>` : ''}<button type="button" class="yv-add" data-yvadd data-tip="Nouvelle vue · ajouter une carte" aria-label="Nouvelle vue">${PLUS}</button>`;
+  return `<div class="yv${anim ? ' in' : ''}" id="yv"><span class="yv-sep" aria-hidden="true"></span><div class="yv-list">${chip('', 'Principale')}${yaViews().map(x => chip(x.id, x.name)).join('')}</div>${tail}</div>`;
+}
+function yvRefresh() {
+  const el = $('#yv'); if (!el) return;
+  el.outerHTML = yvHtml(false);
+  const inp = $('#yv-in'); if (inp) { inp.focus(); inp.select(); inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); yvOk(); } else if (e.key === 'Escape') { state.yvAsk = null; yvRefresh(); } }); }
+}
+function yvPop(btn) {
+  let pop = $('#yv-pop'); if (pop) { pop.remove(); return; }
+  const hidden = YA_CARDS.filter(k => !yaGrid().some(g => g.k === k)), r = btn.getBoundingClientRect();
+  pop = document.createElement('div'); pop.id = 'yv-pop'; pop.className = 'yv-pop';
+  pop.innerHTML = `<button type="button" data-yvnew>✨ Nouvelle vue <small>à partir de celle affichée</small></button>
+    <small class="yv-pop-t">Ajouter une carte</small>${hidden.length ? hidden.map(k => `<button type="button" data-yvcard="${k}">${YV_NAMES[k]}</button>`).join('') : '<span class="yv-pop-e">Toutes les cartes sont déjà affichées</span>'}`;
+  document.body.appendChild(pop);
+  pop.style.left = Math.min(innerWidth - pop.offsetWidth - 12, Math.max(12, r.left + r.width / 2 - pop.offsetWidth / 2)) + 'px'; pop.style.top = (r.bottom + 8) + 'px';
+}
+function yvGo(id) {
+  if ((yaViewObj() ? yaViewObj().id : '') === id) return;
+  if (state.yaGridWork && !yaGSame(state.yaGridWork, yaGSaved())) {
+    toast('Sauvegarde ou annule d’abord les changements de cette vue.');
+    const bar = $('#ya-lay'); if (bar) { bar.classList.remove('shake'); void bar.offsetWidth; bar.classList.add('shake'); }
+    return;
+  }
+  state.yaView = id; lsSet('ttr-yav', id); state.yaGridWork = null; state.yvAsk = null;
+  yvRefresh(); yaGridShow(yaGSaved());
+}
+function yvOk() {
+  const ask = state.yvAsk, v = yaViewObj();
+  if (ask === 'del' && v) {
+    const name = v.name; state.yvAsk = null; state.yaView = ''; lsSet('ttr-yav', ''); state.yaGridWork = null;
+    yaSetPut({yaViews: yaViews().filter(x => x.id !== v.id)}, 'Vue').then(ok => ok && toast(`Vue « ${name} » supprimée`));
+    yvRefresh(); yaGridShow(yaGSaved()); yaLayBar(); return;
+  }
+  const inp = $('#yv-in'), name = inp ? inp.value.trim() : '';
+  if (!name) { if (inp) { inp.classList.remove('bad'); void inp.offsetWidth; inp.classList.add('bad'); inp.focus(); } return; }
+  if (ask === 'ren' && v) {
+    state.yvAsk = null; yaSetPut({yaViews: yaViews().map(x => x.id === v.id ? {...x, name} : x)}, 'Vue').then(ok => ok && toast('Vue renommée'));
+    yvRefresh(); yaLayBar(); return;
+  }
+  // a new view: the cards as they are on screen (with the changes not saved yet)
+  const id = 'V' + Date.now().toString(36), grid = yaGrid().map(g => ({...g}));
+  state.yvAsk = null; state.yaGridWork = null;
+  yaSetPut({yaViews: [...yaViews(), {id, name, grid}]}, 'Vue').then(ok => ok && toast(`Vue « ${name} » créée`));
+  state.yaView = id; lsSet('ttr-yav', id);
+  yvRefresh(); yaGridShow(grid); yaLayBar();
+}
+// one listener for the buttons of the views (they live in the top bar or the page)
+document.addEventListener('click', e => {
+  const pop = $('#yv-pop'), pb = e.target.closest('#yv-pop button');
+  if (pb) {
+    pop.remove();
+    if (pb.dataset.yvnew !== undefined) { state.yvAsk = 'new'; yvRefresh(); }
+    else if (pb.dataset.yvcard) yaAddCard(pb.dataset.yvcard);
+    return;
+  }
+  const b = e.target.closest('#yv button');
+  if (pop && !(b && b.dataset.yvadd !== undefined)) pop.remove();
+  if (!b) return;
+  const ds = b.dataset;
+  if (ds.yv !== undefined) return yvGo(ds.yv);
+  if (ds.yvadd !== undefined) return yvPop(b);
+  if (ds.yvren !== undefined) { state.yvAsk = 'ren'; return yvRefresh(); }
+  if (ds.yvdel !== undefined) { state.yvAsk = 'del'; return yvRefresh(); }
+  if (ds.yvok !== undefined) return yvOk();
+  if (ds.yvno !== undefined) { state.yvAsk = null; return yvRefresh(); }
+});
 function yaGridWire() {
   const grid = $('#ya-grid'); if (!grid) return;
   grid.addEventListener('pointerdown', e => {
@@ -5411,7 +5583,7 @@ function yaGridWire() {
     const card = e.target.closest('.ya-mini'); if (!card || !grid.contains(card)) return;
     const k = card.id.slice(3);
     const rs = e.target.closest('.ya-rs'); if (rs) return yaSizeStart(e, card, k, rs.classList.contains('l'));
-    const head = e.target.closest('.dm-card-head'); if (!head || head.parentElement !== card || e.target.closest('button,a,input,select')) return;
+    const t = e.target.closest('h3'), head = t && t.parentElement && t.parentElement.closest('.dm-card-head'); if (!head || head.parentElement !== card) return; // only the title (and its logo) moves the card
     yaMoveStart(e, card, k);
   });
 }
@@ -5575,6 +5747,7 @@ function yaClick(e) {
   const b = e.target.closest('button'); if (!b || b.disabled) return;
   const ds = b.dataset, s = yaState();
   if (ds.yagreset !== undefined) return yaGridReset();
+  if (ds.yahide) { if (b.classList.contains('off')) return; b.classList.add('off'); return setTimeout(() => yaHideCard(ds.yahide), 280); }
   if (ds.yaseg) { const [k, v] = ds.yaseg.split(':'); yaSave({[k]: v}); const card = {axis: ['eq', 'dd', 'pa'], eqUnit: ['eq'], ddUnit: ['dd'], moUnit: ['mo'], qtUnit: ['qt'], plUnit: ['pa']}[k]; return yaRepaint(card || []); }
   if (ds.yasync) { yaSave({sync: {...s.sync, [ds.yasync]: !s.sync[ds.yasync]}}); return yaRepaint([ds.yasync]); }
   if (ds.yahov) { yaSave({hov: {...s.hov, [ds.yahov]: !s.hov[ds.yahov]}}); document.querySelectorAll(`[data-yahov="${ds.yahov}"]`).forEach(x => x.setAttribute('aria-pressed', String(!!yaState().hov[ds.yahov]))); return yaTipFill('x'); }
@@ -5615,7 +5788,7 @@ async function snapMonth(opt = {}) {
     await new Promise(r => setTimeout(r, 120));
     node.classList.add('snapping');
     await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
-    const blob = await lib.toBlob(node, {pixelRatio: 2, backgroundColor: css('--bg'), cacheBust: true, filter: n => !(n.classList && (n.classList.contains('dm-tog') || n.classList.contains('dm-cam') || n.classList.contains('dm-pick') || n.classList.contains('dm-arrow') || n.classList.contains('mc-arr') || n.classList.contains('ya-sync') || n.classList.contains('ya-hov') || n.classList.contains('ya-tip') || n.classList.contains('ya-pick') || n.classList.contains('ya-exp') || n.classList.contains('ya-rs') || n.classList.contains('ya-lay') || n.classList.contains('ya-under')))});
+    const blob = await lib.toBlob(node, {pixelRatio: 2, backgroundColor: css('--bg'), cacheBust: true, filter: n => !(n.classList && (n.classList.contains('dm-tog') || n.classList.contains('dm-cam') || n.classList.contains('dm-pick') || n.classList.contains('dm-arrow') || n.classList.contains('mc-arr') || n.classList.contains('ya-sync') || n.classList.contains('ya-hov') || n.classList.contains('ya-tip') || n.classList.contains('ya-pick') || n.classList.contains('ya-exp') || n.classList.contains('ya-hide') || n.classList.contains('ya-rs') || n.classList.contains('ya-lay') || n.classList.contains('ya-under')))});
     node.classList.remove('snapping');
     if (!blob) throw new Error('image vide');
     const s = dmState(), title = opt.title || `${MONTHS_LONG[s.m]} ${s.y}`, name = (opt.file || `track-record-${MONTHS_LONG[s.m].toLowerCase()}-${s.y}.png`).normalize('NFD').replace(/[̀-ͯ]/g, '');

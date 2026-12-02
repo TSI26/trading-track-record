@@ -806,7 +806,7 @@ table.jt{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
 .yx-pick{display:flex;flex-direction:column;gap:6px}
 .yx-pick button:hover{border-color:var(--accent);color:var(--accent)}
 .yx-stats{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}
-.yx-st{position:relative;flex:1 1 120px;max-width:200px;display:flex;flex-direction:column;gap:4px;padding:9px 12px;border-radius:11px;border:1px solid var(--line);background:var(--bg);min-width:0}
+.yx-st{position:relative;flex:0 0 auto;min-width:var(--w,96px);display:flex;flex-direction:column;gap:4px;padding:9px 12px;border-radius:11px;border:1px solid var(--line);background:var(--bg);min-width:0}
 .yx-st small{font-size:10.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:14px}
 .yx-st b{font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .yx-st b i{font-style:normal;font-size:10px;font-weight:700;padding:1px 6px;border-radius:99px;margin-left:3px;vertical-align:2px}
@@ -818,7 +818,8 @@ table.jt{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
 .yx-st-add{width:28px;height:28px;border-radius:50%;border:1px dashed color-mix(in srgb,var(--accent) 60%,var(--line));background:transparent;color:var(--accent);display:grid;place-items:center;transition:all .15s}
 .yx-st-add svg{width:14px;height:14px}
 .yx-st-add:hover{background:color-mix(in srgb,var(--accent) 14%,transparent);border-style:solid}
-.yx-stpop{position:absolute;top:36px;left:0;z-index:6;min-width:190px;padding:8px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line-2);box-shadow:0 18px 40px -14px rgba(0,0,0,.6);display:flex;flex-direction:column;gap:4px;animation:fadein .15s ease-out}
+.yx-st[data-st="date"]{--w:178px}.yx-st[data-st="asset"]{--w:128px}.yx-st[data-st="bal"],.yx-st[data-st="cum"]{--w:112px}.yx-st[data-st="tcur"]{--w:100px}
+.yx-stpop{position:absolute;top:36px;right:0;z-index:6;min-width:190px;padding:8px;border-radius:12px;background:var(--surface-2);border:1px solid var(--line-2);box-shadow:0 18px 40px -14px rgba(0,0,0,.6);display:flex;flex-direction:column;gap:4px;animation:fadein .15s ease-out}
 .yx-stpop button{border:0;background:transparent;color:var(--fg);text-align:left;padding:7px 10px;border-radius:8px;font-size:12.5px;font-weight:600}
 .yx-stpop button:hover{background:var(--bg);color:var(--accent)}
 .yx-rows{display:flex;flex-direction:column;gap:12px}
@@ -4607,7 +4608,8 @@ function yaBase() {
     const s = lsGet('ttr-ya', null) || {};
     state.ya = {y: new Date().getFullYear(), from: null, to: null, axis: 'trade', eqUnit: 'cur', ddUnit: 'pct', plUnit: 'cur', moUnit: 'cur', qtUnit: 'cur', recUnit: 'cur', ...s};
     state.ya.sync = {eq: true, dd: true, pa: true, mo: true, qt: true, rec: true, ...(s.sync || {})};
-    state.ya.hov = {date: true, asset: true, bal: true, tcur: true, dd: true, ...(s.hov || {})};
+    const allOn = Object.fromEntries(YA_HOV.map(([k]) => [k, true]));
+    state.ya.hov = s.hovAll ? {...allOn, ...(s.hov || {})} : allOn; state.ya.hovAll = true;
     state.ya.plHide = {...(s.plHide || {})};
   }
   return state.ya;
@@ -4848,7 +4850,8 @@ function yxStatsFill(i, ser, c) {
   const P = ser.pts, p = P[i == null ? P.length - 1 : i]; if (!p) return;
   const s = yaState(), t = p.t, u = yaU(c, s.eqUnit), du = yaU(c, s.ddUnit);
   const set = (k, v, cls = '') => { const el = $('#yx-st-' + k); if (el) { el.innerHTML = v; el.className = 'num ' + cls; } };
-  set('date', t ? `${dShort(t.date)}${t.time ? ' · ' + t.time.slice(0, 5) : ''}` : 'Départ');
+  const dd0 = t && parseD(t.date), wd = dd0 && dd0.toLocaleDateString('fr-FR', {weekday: 'long'});
+  set('date', t ? `${wd.charAt(0).toUpperCase() + wd.slice(1)} ${dd0.getDate()} ${MONTHS_FR[dd0.getMonth()]}${t.time ? ' – ' + t.time.slice(0, 5) : ''}` : 'Départ');
   set('asset', t ? `${classOf(t.asset_class).emoji} ${esc(t.asset)} <i class="${t.side === 'short' ? 'sh' : 'lg'}">${t.side === 'short' ? 'Short' : 'Long'}</i>` : '—');
   set('bal', c.cur ? money(p.bal, c.cur) : '—');
   set('tcur', t && c.cur ? money(t.net, c.cur, true) : '—', t && c.cur ? sgnCls(t.net) : '');

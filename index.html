@@ -771,6 +771,10 @@ body.ya-sizing-l,body.ya-sizing-l *{cursor:nesw-resize!important;user-select:non
 .ya-rs.l{right:auto;left:3px;cursor:nesw-resize}
 .ya-rs.l svg{transform:scaleX(-1)}
 .ya-size.l{right:auto;left:26px}
+.ya-guide{position:absolute;z-index:9;pointer-events:none;animation:fadein .12s ease-out}
+.ya-guide.h{height:0;border-top:2px dashed var(--accent);margin-top:-1px}
+.ya-guide.v{width:0;border-left:2px dashed var(--accent);margin-left:-1px}
+.ya-size{white-space:nowrap}
 .ya-rs{position:absolute;right:3px;bottom:3px;width:18px;height:18px;border-radius:6px;cursor:nwse-resize;opacity:0;color:var(--muted);display:grid;place-items:center;transition:opacity .15s,color .15s;touch-action:none;z-index:3}
 .ya-mini:hover .ya-rs,.ya-mini.sizing .ya-rs{opacity:.75}
 .ya-rs:hover{opacity:1!important;color:var(--accent)}
@@ -5514,20 +5518,40 @@ function yaSizeStart(e, card, k, left) {
   const maxR = Math.min(100, ...side.filter(g => g.x >= g0.x + g0.w).map(g => g.x)), minL = Math.max(0, ...side.filter(g => g.x + g.w <= g0.x).map(g => g.x + g.w));
   let last = '', layout = start;
   const tag = document.createElement('span'); tag.className = 'ya-size' + (left ? ' l' : ''); card.appendChild(tag);
-  const lbl = (w, h) => { tag.textContent = `${w} % · ${h * 5 - 14} px`; };
+  const lbl = (w, h, same = '') => { tag.textContent = `${w} % · ${h * 5 - 14} px${same}`; };
+  // the other cards to line up with (not the ones right under it: they slide down)
+  const others = start.filter(g => g.k !== k && !(g.y >= g0.y + g0.h && g.x < g0.x + g0.w && g0.x < g.x + g.w));
+  const near = (v, arr, d) => { let best = null, bd = d + .5; arr.forEach(a => { const dd = Math.abs(a - v); if (dd < bd) { best = a; bd = dd; } }); return best; };
+  const short = q => (YX_NAMES[q] || q).replace(/^\S+\s/, '');
+  // the guide lines: same bottom / same side as another card
+  const guides = (x, w, h) => {
+    grid.querySelectorAll('.ya-guide').forEach(n => n.remove());
+    const add = (css, v) => { const n = document.createElement('i'); n.className = 'ya-guide ' + v; n.style.cssText = css; grid.appendChild(n); };
+    const bot = g0.y + h, pxL = q => q.x * pitch, pxR = q => (q.x + q.w) * pitch - 14, pxT = q => q.y * 5, pxB = q => (q.y + q.h) * 5 - 14, me = {x, y: g0.y, w, h};
+    const sb = others.filter(g => g.y + g.h === bot);
+    if (sb.length) { const all = [me, ...sb], l = Math.min(...all.map(pxL)), rr = Math.max(...all.map(pxR)); add(`left:${l}px;width:${rr - l}px;top:${pxB(me)}px`, 'h'); }
+    const edge = left ? x : x + w, sx = others.filter(g => left ? g.x === edge : g.x + g.w === edge);
+    if (sx.length) { const all = [me, ...sx], t = Math.min(...all.map(pxT)), b = Math.max(...all.map(pxB)); add(`top:${t}px;height:${b - t}px;left:${left ? pxL(me) : pxR(me)}px`, 'v'); }
+    const sh = others.find(g => g.h === h), sw = others.find(g => g.w === w);
+    return sb.length ? ` · aligné sur ${short(sb[0].k)}` : sh ? ` · même hauteur que ${short(sh.k)}` : sw ? ` · même largeur que ${short(sw.k)}` : '';
+  };
   lbl(g0.w, g0.h); card.classList.add('sizing'); document.body.classList.add(left ? 'ya-sizing-l' : 'ya-sizing'); document.documentElement.classList.add('ya-noanchor');
   const move = ev => {
-    const h = Math.min(YA_GH[1], Math.max(YA_GH[0], Math.round((r.height + ev.clientY - y0 + 14) / 5)));
+    let h = Math.round((r.height + ev.clientY - y0 + 14) / 5);
+    // a light magnet: the bottom sticks to the bottom of another card, or the height to its height
+    const sb = near(g0.y + h, others.map(g => g.y + g.h), 2); if (sb != null) h = sb - g0.y; else { const sh = near(h, others.map(g => g.h), 1); if (sh != null) h = sh; }
+    h = Math.min(YA_GH[1], Math.max(YA_GH[0], h));
     let x = g0.x, w;
-    if (left) { const right = g0.x + g0.w; x = Math.round(g0.x + (ev.clientX - x0) / pitch); x = Math.max(minL, Math.min(right - YA_GW[0], x)); w = right - x; }
-    else w = Math.min(YA_GW[1], maxR - g0.x, Math.max(YA_GW[0], Math.round((r.width + ev.clientX - x0 + 14) / pitch)));
+    if (left) { const right = g0.x + g0.w; x = Math.round(g0.x + (ev.clientX - x0) / pitch); const sx = near(x, [0, ...others.map(g => g.x)], 1); if (sx != null) x = sx; x = Math.max(minL, Math.min(right - YA_GW[0], x)); w = right - x; }
+    else { let rx = g0.x + Math.round((r.width + ev.clientX - x0 + 14) / pitch); const sx = near(rx, [100, ...others.map(g => g.x + g.w)], 1); if (sx != null) rx = sx; w = Math.min(YA_GW[1], maxR - g0.x, Math.max(YA_GW[0], rx - g0.x)); }
     if (x + ':' + w + 'x' + h === last) return; last = x + ':' + w + 'x' + h;
     layout = yaSettle(start.map(g => g.k === k ? {...g, x, w, h} : g), [k]);
-    card.style.cssText = yaGStyle(layout.find(g => g.k === k)); lbl(w, h);
+    card.style.cssText = yaGStyle(layout.find(g => g.k === k)); lbl(w, h, guides(x, w, h));
     yaGridApply(layout, true, card); state.yaGridWork = layout;
   };
   const up = () => { removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
     card.classList.remove('sizing'); document.body.classList.remove('ya-sizing', 'ya-sizing-l'); tag.remove(); document.documentElement.classList.remove('ya-noanchor');
+    grid.querySelectorAll('.ya-guide').forEach(n => n.remove());
     if (last && last !== g0.x + ':' + g0.w + 'x' + g0.h) yaDrawCard(ctx(), k, YA_PRE[k]);
     yaLayBar(); };
   addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', up);

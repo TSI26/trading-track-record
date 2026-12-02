@@ -750,29 +750,68 @@ table.jt{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
 .ya-exp{width:34px;height:34px;flex:none;display:grid;place-items:center;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--muted);transition:color .15s,border-color .15s,background .15s,transform .15s}
 .ya-exp:hover{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 50%,var(--line));background:color-mix(in srgb,var(--accent) 10%,var(--bg));transform:scale(1.06)}
 .ya-grid{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:14px}
-#ya-eq,#ya-rec{height:470px}
-#ya-rec .ya-rr{padding:6px 2px}
+#ya-eq,#ya-dd{height:420px}
+#ya-pa{grid-column:1/-1;height:330px}
 .ya-mini{display:flex;flex-direction:column;height:380px;min-width:0}
 .ya-mini .dm-card-head p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ya-cbox{position:relative;flex:1;min-height:0;cursor:crosshair}
 .ya-mini .ya-qs .ya-q{min-height:0}
 .ya-mini .ya-qv{font-size:18px}
-.ya-recs.all{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px}
-.yx .ya-cbox{min-height:300px}
-.yx.fit{flex:0 1 auto;width:min(1180px,100%);margin:auto;max-height:100%}
-.yx.fit .ya-q{min-height:170px}
-.yx .ya-qs{grid-template-columns:repeat(4,minmax(0,1fr))}
+.ya-recs.ov{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));column-gap:26px;margin-top:10px}
+.ya-recs.ov .ya-rr:nth-last-child(-n+4){border-bottom:0}
+@media (max-width:1250px){.ya-recs.ov{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.m-phone .ya-recs.ov{grid-template-columns:1fr}
+.ya-exp{position:relative}
+.ya-exp-n{position:absolute;top:-6px;right:-6px;min-width:17px;height:17px;padding:0 4px;border-radius:99px;background:var(--accent);color:var(--accent-ink);font-size:10px;font-weight:800;display:grid;place-items:center;line-height:1}
 @media (max-width:1250px){.m-desk .ya-grid{grid-template-columns:1fr}}
 .m-phone .ya-grid{grid-template-columns:1fr}
-.m-phone .ya-recs.all,.m-phone .yx .ya-qs{grid-template-columns:1fr}
+.m-phone .yx .ya-qs{grid-template-columns:1fr 1fr}
 .yx-back{position:fixed;inset:0;z-index:70;display:flex;padding:18px;background:rgba(3,5,10,.62);backdrop-filter:blur(4px);animation:fadein .22s ease-out}
 .yx-back.out{animation:fadeout .3s ease-in forwards}
 @keyframes fadeout{to{opacity:0}}
-.yx{flex:1;display:flex;flex-direction:column;min-height:0;overflow:auto;box-shadow:0 30px 80px -20px rgba(0,0,0,.7);will-change:transform}
-.yx-charts{flex:1;display:flex;flex-direction:column;min-height:0}
-.yx .ya-eqbox{flex:1 1 0;min-height:240px;height:auto}
-.yx .ya-ddbox{flex:0 0 17%;min-height:110px;height:auto}
-.yx .ya-pabox{flex:0 0 24%;min-height:150px;height:auto}
+.yx{flex:0 1 auto;width:min(1320px,100%);max-height:100%;margin:auto;display:flex;flex-direction:column;gap:14px;overflow:auto;box-shadow:0 30px 80px -20px rgba(0,0,0,.7);will-change:transform}
+.yx-bar{position:relative;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-bottom:12px;border-bottom:1px solid var(--line)}
+.yx-lays{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}
+.yx-lbl{font-size:12px;font-weight:700;color:var(--muted);margin-right:4px;white-space:nowrap}
+.yx-lay{border:1px solid var(--line);background:var(--bg);color:var(--muted);border-radius:99px;padding:6px 13px;font-size:12.5px;font-weight:700;transition:all .15s;white-space:nowrap}
+.yx-lay:hover{color:var(--fg);border-color:var(--line-2)}
+.yx-lay[aria-pressed="true"]{background:color-mix(in srgb,var(--accent) 16%,var(--bg));border-color:color-mix(in srgb,var(--accent) 55%,var(--line));color:var(--fg)}
+.yx-draft{font-size:12px;font-weight:700;color:var(--accent);padding:6px 12px;border-radius:99px;border:1px dashed color-mix(in srgb,var(--accent) 55%,var(--line));white-space:nowrap}
+.yx-acts{display:flex;align-items:center;gap:8px;margin-left:auto}
+.acc-add.yx-add{width:36px;height:36px}
+.acc-add.yx-add svg{width:18px;height:18px}
+.yx-b{height:36px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--fg);font-size:13px;font-weight:700;white-space:nowrap;transition:all .15s}
+.yx-b:hover:not(:disabled){border-color:var(--line-2);background:var(--surface-2)}
+.yx-b:disabled{opacity:.45;cursor:default}
+.yx-b.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.yx-b.primary:hover:not(:disabled){filter:brightness(1.08);background:var(--accent)}
+.yx-b.danger{background:var(--loss);border-color:var(--loss);color:#fff}
+.yx-ic{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--bg);font-size:14px;transition:all .15s}
+.yx-ic:hover{border-color:var(--line-2);background:var(--surface-2)}
+.yx-name{height:36px;width:230px}
+.yx-name.bad{border-color:var(--loss);animation:cfShake .35s}
+.yx-q{font-size:13px;font-weight:600}
+.yx-pop{position:absolute;right:44px;top:46px;z-index:5;width:340px;padding:14px;border-radius:14px;background:var(--surface-2);border:1px solid var(--line-2);box-shadow:0 20px 50px -16px rgba(0,0,0,.6);display:flex;flex-direction:column;gap:8px;animation:fadein .16s ease-out}
+.yx-pop small{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.yx-pos{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.yx-pos button,.yx-pick button{border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:9px;padding:8px 10px;font-size:12.5px;font-weight:600;text-align:left;transition:all .15s}
+.yx-pos button:hover,.yx-pick button:hover{border-color:var(--line-2)}
+.yx-pos button[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--bg))}
+.yx-pick{display:flex;flex-direction:column;gap:6px}
+.yx-pick button:hover{border-color:var(--accent);color:var(--accent)}
+.yx-rows{display:flex;flex-direction:column;gap:12px}
+.yx-row{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:12px}
+.yx-tile{display:flex;flex-direction:column;min-width:0;padding:14px;border-radius:14px;border:1px solid var(--line);background:var(--bg);animation:yxIn .3s cubic-bezier(.2,.8,.3,1)}
+@keyframes yxIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.yx-tile .ya-cbox{flex:none;height:300px}
+.yx.solo .yx-tile{padding:0;border:0;background:none;animation:none}
+.yx.solo .yx-tile .ya-cbox{height:min(54vh,560px)}
+.yx .ya-qs{grid-template-columns:repeat(4,minmax(0,1fr))}
+.yx .ya-q{min-height:150px}
+.yx-tile .dm-card-head p{white-space:normal}
+.yx-rm{width:30px;height:30px;font-size:12px}
+.m-phone .yx-row{grid-template-columns:1fr}
+.m-phone .yx-pop{right:0;left:0;width:auto}
 .yx-x{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--muted);font-size:14px;transition:all .15s}
 .yx-x:hover{color:var(--fg);border-color:var(--line-2);background:var(--surface-2)}
 body.yx-open{overflow:hidden}
@@ -2924,6 +2963,7 @@ function renderDash(c) {
         <h3>Résultat par mois</h3><p class="hint">${state.period === 'month' ? 'Les 12 derniers mois' : state.period === 'year' ? 'Année ' + state.cy : 'Depuis le début'}</p>
         <div class="chart-box">${c.trades.length ? '<canvas id="ch-months" role="img" aria-label="Résultat par mois"></canvas>' : '<div class="empty-card">Pas encore de trades.</div>'}</div>
       </div>
+      ${overviewRecords(c, list)}
       <div class="card s12">
         <div class="card-head"><div><h3>Derniers trades</h3><p class="hint">Toutes périodes confondues</p></div><button class="link-btn" type="button" data-view="journal">Voir tous mes trades</button></div>
         ${c.trades.length ? `<div class="day-list">${[...c.trades].reverse().slice(0, 6).map(t => txItem(t, c)).join('')}</div>` : `<div class="empty-card">Aucun trade pour l’instant. ${readOnly() ? '' : 'Clique sur « Nouveau trade » pour commencer.'}</div>`}
@@ -4540,7 +4580,7 @@ function drawMonthDash(c, monthList) {
 /* ---------- 📆 Dashboard annuel ---------- */
 // what the yearly page remembers: the year, the chosen period, the units, which charts follow the period
 const YA_HOV = [['date', '📅 Date'], ['asset', '🧩 Actif'], ['bal', '💰 Solde'], ['tcur', '💵 Trade'], ['tR', '🎯 Trade R'], ['pct', '📈 Perf. %'], ['cum', '∑ Cumul'], ['dd', '📉 Drawdown']];
-function yaState() {
+function yaBase() {
   if (!state.ya) {
     const s = lsGet('ttr-ya', null) || {};
     state.ya = {y: new Date().getFullYear(), from: null, to: null, axis: 'trade', eqUnit: 'cur', ddUnit: 'pct', plUnit: 'cur', moUnit: 'cur', qtUnit: 'cur', recUnit: 'cur', ...s};
@@ -4550,7 +4590,14 @@ function yaState() {
   }
   return state.ya;
 }
-const yaSave = p => { state.ya = {...yaState(), ...p}; lsSet('ttr-ya', state.ya); return state.ya; };
+// the settings a layout keeps for itself (units, axis, what is shown…)
+const YA_SETKEYS = ['axis', 'eqUnit', 'ddUnit', 'plUnit', 'moUnit', 'qtUnit', 'hov', 'layers', 'plHide', 'sync'];
+function yaState() { const b = yaBase(), L = state.yaL; return L && L.set ? {...b, ...L.set} : b; }
+const yaSave = p => {
+  const L = state.yaL, b = yaBase(), q = {};
+  Object.keys(p).forEach(k => { if (L && L.set && YA_SETKEYS.includes(k)) { L.set[k] = p[k]; L.dirty = true; } else q[k] = p[k]; });
+  state.ya = {...b, ...q}; lsSet('ttr-ya', state.ya); return yaState();
+};
 const yaFull = s => ({from: `${s.y}-01-01`, to: `${s.y}-12-31`});
 const yaPartial = s => !!(s.from && s.to) && (s.from !== `${s.y}-01-01` || s.to !== `${s.y}-12-31`);
 const yaPeriod = s => yaPartial(s) ? {from: s.from, to: s.to} : yaFull(s);
@@ -4678,22 +4725,22 @@ function yaPreset(k, y) {
   return {from: ymd(new Date(y, m[0], 1)), to: ymd(new Date(y, m[1] + 1, 0))};
 }
 /* 📈 the cards of the yearly page: equity, drawdown, P&L par trade, months, quarters, records */
-const YA_CARDS = ['eq', 'rec', 'dd', 'pa', 'mo', 'qt'];
+const YA_CARDS = ['eq', 'dd', 'pa', 'mo', 'qt'];
 const YA_PRE = {eq: '', dd: 'd', pa: 'p', mo: '', qt: '', rec: ''}; // prefix of the canvases of each card on the page ('x' when enlarged)
 // what the enlarged curve shows (switched on / off with the « Afficher » buttons)
 const YA_LAY = [['movs', '🔷 Dépôts / retraits'], ['peak', '🏔️ Plus haut'], ['base', '➖ Ligne de départ'], ['months', '┆ Séparateurs de mois']];
 const yaLayers = () => ({movs: true, peak: false, base: true, months: true, ...(yaState().layers || {})});
 const EXPAND = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>';
 // the head of a card: small = title + ⤢ ; enlarged = title + all the settings + ✕
-const yaHead = (k, title, sub, big, ctl = '') => `<div class="dm-card-head"><div><h3>${title}</h3><p>${sub.replace(/^\s*·\s*/, '').replace(/^[a-zà-ÿ]/, x => x.toUpperCase())}</p></div>${big ? `<div class="ya-ctl">${ctl}<button type="button" class="yx-x" data-yaexp="close" aria-label="Fermer">✕</button></div>` : `<button type="button" class="ya-exp" data-yaexp="${k}" data-tip="Agrandir">${EXPAND}</button>`}</div>`;
+const yaHead = (k, title, sub, big, ctl = '') => `<div class="dm-card-head"><div><h3>${title}</h3><p>${sub.replace(/^\s*·\s*/, '').replace(/^[a-zà-ÿ]/, x => x.toUpperCase())}</p></div>${big ? `<div class="ya-ctl">${ctl}${state.yaL && state.yaL.base !== k ? `<button type="button" class="yx-x yx-rm" data-yxrm="${k}" data-tip="Retirer ce graphique" aria-label="Retirer ce graphique">✕</button>` : ''}</div>` : `<button type="button" class="ya-exp" data-yaexp="${k}" data-tip="Agrandir">${EXPAND}${yxBadge(k)}</button>`}</div>`;
 const yaAxisSeg = () => yaSeg('axis', yaState().axis, [{v: 'trade', l: 'Trades'}, {v: 'date', l: 'Dates'}]);
 const yaHovRow = c => { const s = yaState(); return `<div class="ya-hov"><span>Au survol :</span>${YA_HOV.map(([k, l]) => { const off = !c.cur && (k === 'bal' || k === 'pct' || k === 'tcur'); return `<button type="button" data-yahov="${k}" aria-pressed="${!!s.hov[k] && !off}"${off ? ` disabled data-tip="${MULTI_TIP}"` : ''}>${k === 'tcur' && c.cur ? `💵 Trade ${esc(curSym(c.cur))}` : l}</button>`; }).join('')}</div>`; };
 function yaCardHtml(c, k, big) {
-  return k === 'mo' ? yaMoCard(c, big) : k === 'qt' ? yaQtCard(c, big) : k === 'rec' ? yaRecCard(c, big) : yaCurveCard(c, k, big);
+  return k === 'mo' ? yaMoCard(c, big) : k === 'qt' ? yaQtCard(c, big) : yaCurveCard(c, k, big);
 }
 function yaCurveCard(c, k, big) {
   const s = yaState(), ser = yaSeries(c, yaRange(k)), n = ser.pts.length - 1, pre = big ? 'x' : YA_PRE[k], last = ser.pts[n], first = ser.pts[0];
-  const box = n ? `<div class="ya-cbox"><canvas id="${pre}ya-${k}-cv"></canvas><div class="ya-tip" id="${pre}ya-tip" hidden></div></div>` : `<div class="dm-box">${dmEmpty()}</div>`;
+  const box = n ? `<div class="ya-cbox"><canvas id="${pre}ya-${k}-cv"></canvas><div class="ya-tip" id="${pre}ya-${k}-tip" hidden></div></div>` : `<div class="dm-box">${dmEmpty()}</div>`;
   if (k === 'eq') {
     const u = yaU(c, s.eqUnit), L = yaLayers();
     const head = !n ? '' : u === 'cur' ? `${money(first.bal, c.cur)} → <b>${money(last.bal, c.cur)}</b> · <span class="${sgnCls(last.pct)}">${yaFmt(last.pct, 'pct', c)}</span>` : u === 'R' ? `<b class="${sgnCls(last.cr)}">${fR(last.cr)}</b> sur ${n} trades` : `<b class="${sgnCls(last.pct)}">${yaFmt(last.pct, 'pct', c)}</b> sur ${n} trades`;
@@ -4709,29 +4756,133 @@ function yaCurveCard(c, k, big) {
   return yaHead(k, '📊 P&L par trade', `${yaSub(k)} · ${n} trade${n > 1 ? 's' : ''}`, big, yaAxisSeg() + yaUnits(c, 'plUnit', s.plUnit) + yaSyncBtn(k))
     + (big ? `<div class="ya-hov"><span>Afficher :</span>${[['rt', '▬ R/Trade'], ['cum', '〰️ Cumul']].map(([q, l]) => `<button type="button" data-yalg="${q}" aria-pressed="${!s.plHide[q] && (q !== 'rt' || pu === 'R')}"${q === 'rt' && pu !== 'R' ? ' disabled data-tip="Visible en R seulement"' : ''}>${l}</button>`).join('')}</div>${yaHovRow(c)}` : '') + box;
 }
-// the enlarged view: the card grows from its place to (almost) the whole screen, alone, with all its settings
+/* ---------- the enlarged window and its layouts (« mises en page ») ----------
+   state.yaL = the layout on screen: {base, id, name, rows: [[chart, …], …], set: its own settings (null = the page settings), dirty}
+   a saved layout lives in settings().layouts and only shows in the window of its first chart (base) */
+const YX_TYPES = ['eq', 'dd', 'pa', 'mo', 'qt'];
+const YX_NAMES = {eq: '📈 Equity curve', dd: '📉 Drawdown', pa: '📊 P&L par trade', mo: '📅 Mois par mois', qt: '🧭 Trimestres'};
+const PLUS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
+const yxLays = base => (settings().layouts || []).filter(l => l.base === base);
+const yxBadge = k => { const n = yxLays(k).length; return n ? `<span class="ya-exp-n" data-tip="${n} mise${n > 1 ? 's' : ''} en page">${n}</span>` : ''; };
+const yxClone = x => JSON.parse(JSON.stringify(x));
+const yxSnap = () => { const b = yaBase(), o = {}; YA_SETKEYS.forEach(k => { if (b[k] !== undefined) o[k] = yxClone(b[k]); }); return o; };
 function yaOpenX(k) {
   if ($('#yx-root')) return;
-  const c = ctx(), card = $('#ya-' + k), root = document.createElement('div');
-  state.yaX = k; root.id = 'yx-root'; root.className = 'yx-back';
-  root.innerHTML = `<section class="dm-card yx${k === 'qt' || k === 'rec' ? ' fit' : ''}" id="yx-card">${yaCardHtml(c, k, true)}</section>`;
+  const card = $('#ya-' + k), root = document.createElement('div');
+  state.yaX = k; state.yaL = {base: k, id: null, name: '', rows: [[k]], set: null, dirty: false}; state.yxAsk = null;
+  root.id = 'yx-root'; root.className = 'yx-back';
+  root.innerHTML = `<section class="dm-card yx" id="yx-card"></section>`;
   document.body.appendChild(root); document.body.classList.add('yx-open');
+  yaRenderX(true);
   const panel = root.firstElementChild;
   if (card) { const a = card.getBoundingClientRect(), b = panel.getBoundingClientRect();
     panel.style.transformOrigin = 'top left'; panel.style.transform = `translate(${a.left - b.left}px, ${a.top - b.top}px) scale(${a.width / b.width}, ${a.height / b.height})`; panel.style.opacity = '.4';
-    void panel.offsetWidth; panel.style.transition = 'transform .42s cubic-bezier(.2,.85,.25,1), opacity .3s'; panel.style.transform = ''; panel.style.opacity = ''; }
+    void panel.offsetWidth; panel.style.transition = 'transform .42s cubic-bezier(.2,.85,.25,1), opacity .3s'; panel.style.transform = ''; panel.style.opacity = '';
+    setTimeout(() => { panel.style.transition = ''; panel.style.transform = ''; }, 450); }
   root.addEventListener('click', e => { if (e.target === root) return yaCloseX(); yaClick(e); });
   document.addEventListener('keydown', yaEsc);
-  setTimeout(() => { if ($('#yx-root')) yaDrawCard(ctx(), k, 'x'); }, card ? 300 : 0);
+  setTimeout(() => { const L = state.yaL; if ($('#yx-root') && L) L.rows.flat().forEach(q => yaDrawCard(ctx(), q, 'x')); }, card ? 300 : 0);
 }
-function yaEsc(e) { if (e.key === 'Escape') yaCloseX(); }
+function yaEsc(e) {
+  if (e.key !== 'Escape') return;
+  if (state.yxAsk) { state.yxAsk = null; return yxBarOnly(); }
+  const pop = $('#yx-pop'); if (pop && !pop.hidden) { pop.hidden = true; return; }
+  yaCloseX();
+}
 function yaCloseX() {
   const root = $('#yx-root'); if (!root || root.$closing) return; root.$closing = true;
   document.removeEventListener('keydown', yaEsc);
   const panel = root.firstElementChild, card = $('#ya-' + state.yaX);
   root.classList.add('out');
-  if (card) { const a = card.getBoundingClientRect(), b = panel.getBoundingClientRect(); panel.style.transition = 'transform .32s cubic-bezier(.4,0,.6,1), opacity .3s'; panel.style.transform = `translate(${a.left - b.left}px, ${a.top - b.top}px) scale(${a.width / b.width}, ${a.height / b.height})`; panel.style.opacity = '0'; }
-  setTimeout(() => { ['xeq', 'xdd', 'xpa', 'xmo'].forEach(yaKill); root.remove(); document.body.classList.remove('yx-open'); state.yaX = null; }, 320);
+  if (card) { const a = card.getBoundingClientRect(), b = panel.getBoundingClientRect(); panel.style.transformOrigin = 'top left'; panel.style.transition = 'transform .32s cubic-bezier(.4,0,.6,1), opacity .3s'; panel.style.transform = `translate(${a.left - b.left}px, ${a.top - b.top}px) scale(${a.width / b.width}, ${a.height / b.height})`; panel.style.opacity = '0'; }
+  setTimeout(() => { ['xeq', 'xdd', 'xpa', 'xmo'].forEach(yaKill); root.remove(); document.body.classList.remove('yx-open'); state.yaX = null; state.yaL = null; state.yxAsk = null; }, 320);
+}
+// the whole window: the bar of layouts, then the charts in rows
+function yaRenderX(noDraw) {
+  const panel = $('#yx-card'), L = state.yaL; if (!panel || !L) return;
+  const c = ctx(); ['xeq', 'xdd', 'xpa', 'xmo'].forEach(yaKill);
+  const used = L.rows.flat();
+  panel.classList.toggle('solo', used.length === 1);
+  panel.innerHTML = yxBar(c) + `<div class="yx-rows">${L.rows.map(r => `<div class="yx-row" style="--n:${r.length}">${r.map(k => `<section class="yx-tile" data-tile="${k}">${yaCardHtml(c, k, true)}</section>`).join('')}</div>`).join('')}</div>`;
+  yxWire();
+  if (!noDraw) used.forEach(k => yaDrawCard(c, k, 'x'));
+}
+function yxBar(c) {
+  const L = state.yaL, lays = yxLays(L.base), ask = state.yxAsk, used = L.rows.flat(), left = YX_TYPES.filter(k => !used.includes(k)), multi = used.length > 1;
+  const list = `<span class="yx-lbl">📐 Mes mises en page :</span><button type="button" class="yx-lay" data-yxlay="" aria-pressed="${!L.id && !multi}">Graphique seul</button>${lays.map(l => `<button type="button" class="yx-lay" data-yxlay="${l.id}" aria-pressed="${L.id === l.id}">${esc(l.name)}${L.id === l.id && L.dirty ? ' •' : ''}</button>`).join('')}${!L.id && multi ? '<span class="yx-draft">Nouvelle mise en page · non enregistrée</span>' : ''}`;
+  let acts;
+  if (ask === 'del') acts = `<span class="yx-q">Supprimer « ${esc(L.name)} » ?</span><button type="button" class="yx-b danger" data-yxok>Supprimer</button><button type="button" class="yx-b" data-yxno>Annuler</button>`;
+  else if (ask) acts = `<input class="field yx-name" id="yx-name" maxlength="40" autocomplete="off" placeholder="Nom de la mise en page" value="${ask === 'ren' ? esc(L.name) : ''}"><button type="button" class="yx-b primary" data-yxok>${ask === 'ren' ? 'Renommer' : 'Enregistrer'}</button><button type="button" class="yx-b" data-yxno>Annuler</button>`;
+  else acts = `${left.length ? `<button type="button" class="acc-add yx-add" data-yxadd data-tip="Ajouter un graphique" aria-label="Ajouter un graphique">${PLUS}</button>` : ''}
+    ${multi && !L.id ? `<button type="button" class="yx-b primary" data-yxsave>💾 Enregistrer</button>` : ''}
+    ${L.id ? `<button type="button" class="yx-b${L.dirty ? ' primary' : ''}" data-yxsave${L.dirty ? '' : ' disabled'}>💾 Enregistrer</button><button type="button" class="yx-ic" data-yxren data-tip="Renommer" aria-label="Renommer">✏️</button><button type="button" class="yx-ic" data-yxdel data-tip="Supprimer" aria-label="Supprimer">🗑️</button>` : ''}`;
+  const p = state.yxPos || 'below';
+  const pop = left.length ? `<div class="yx-pop" id="yx-pop" hidden><small>Où le placer ?</small><div class="yx-pos">${[['above', '↑ Au-dessus'], ['below', '↓ En dessous'], ['left', '← À gauche'], ['right', '→ À droite']].map(([v, l]) => `<button type="button" data-yxpos="${v}" aria-pressed="${p === v}">${l}</button>`).join('')}</div>
+    <small>Quel graphique ?</small><div class="yx-pick">${left.map(k => `<button type="button" data-yxk="${k}">${YX_NAMES[k]}</button>`).join('')}</div></div>` : '';
+  return `<div class="yx-bar"><div class="yx-lays">${list}</div><div class="yx-acts">${acts}<button type="button" class="yx-x" data-yaexp="close" aria-label="Fermer">✕</button></div>${pop}</div>`;
+}
+function yxWire() {
+  const inp = $('#yx-name'); if (!inp) return;
+  inp.focus(); inp.select();
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); yxAskOk(); } });
+}
+// only the bar changes (asking a name, saved state…): the charts stay as they are
+function yxBarOnly() { const b = $('.yx-bar'); if (!b) return; b.outerHTML = yxBar(ctx()); yxWire(); }
+function yxAdd(k) {
+  const L = state.yaL; if (!L || L.rows.flat().includes(k)) return;
+  if (!L.set) L.set = yxSnap(); // from now on the layout keeps its own settings
+  const p = state.yxPos || 'below', ri = L.rows.findIndex(r => r.includes(L.base));
+  if (p === 'above') L.rows.unshift([k]);
+  else if (p === 'below') L.rows.push([k]);
+  else if (p === 'left') L.rows[ri].unshift(k);
+  else L.rows[ri].push(k);
+  L.dirty = true; yaRenderX();
+}
+function yxRemove(k) {
+  const L = state.yaL; if (!L || k === L.base) return;
+  L.rows = L.rows.map(r => r.filter(x => x !== k)).filter(r => r.length); L.dirty = true;
+  if (!L.id && L.rows.flat().length === 1) { L.set = null; L.dirty = false; } // back to the chart alone
+  yaRenderX();
+}
+function yxLoad(id) {
+  const L = state.yaL; if (!L) return;
+  state.yxAsk = null;
+  if (!id) state.yaL = {base: L.base, id: null, name: '', rows: [[L.base]], set: null, dirty: false};
+  else { const l = yxLays(L.base).find(x => x.id === id); if (!l) return; state.yaL = {base: l.base, id: l.id, name: l.name, rows: yxClone(l.rows), set: yxClone(l.set || yxSnap()), dirty: false}; }
+  yaRenderX();
+}
+const yxEntry = L => ({id: L.id, base: L.base, name: L.name, rows: yxClone(L.rows), set: yxClone(L.set || {})});
+function yxSave() {
+  const L = state.yaL; if (!L) return;
+  if (!L.id) { state.yxAsk = 'save'; return yxBarOnly(); }
+  const list = (settings().layouts || []).map(x => x.id === L.id ? yxEntry(L) : x);
+  L.dirty = false; const pr = yxPersist(list); yxBarOnly(); pr.then(ok => ok && toast(`« ${L.name} » enregistrée`));
+}
+function yxAskOk() {
+  const L = state.yaL, ask = state.yxAsk; if (!L || !ask) return;
+  let list = [...(settings().layouts || [])];
+  if (ask === 'del') {
+    const name = L.name; list = list.filter(x => x.id !== L.id);
+    const pr = yxPersist(list); yxLoad(''); pr.then(ok => ok && toast(`« ${name} » supprimée`)); return;
+  }
+  const inp = $('#yx-name'), name = inp ? inp.value.trim() : '';
+  if (!name) { if (inp) { inp.classList.remove('bad'); void inp.offsetWidth; inp.classList.add('bad'); inp.focus(); } return; }
+  if (ask === 'ren') { L.name = name; list = list.map(x => x.id === L.id ? {...x, name} : x); }
+  else { L.id = 'L' + Date.now().toString(36); L.name = name; L.dirty = false; list.push(yxEntry(L)); }
+  state.yxAsk = null; const pr = yxPersist(list); yxBarOnly();
+  pr.then(ok => ok && toast(ask === 'ren' ? 'Mise en page renommée' : `« ${name} » enregistrée`));
+}
+// saved with the user's settings (Supabase « settings » table): nothing else to install
+async function yxPersist(list) {
+  if (readOnly()) { toast('Lecture seule.'); return false; }
+  const next = {...settings(), layouts: list}; state.settings = next;
+  document.querySelectorAll('.ya-exp[data-yaexp]').forEach(b => { const k = b.dataset.yaexp, old = b.querySelector('.ya-exp-n'); if (old) old.remove(); b.insertAdjacentHTML('beforeend', yxBadge(k)); });
+  if (state.store === 'cloud') {
+    localWriteUntil = Date.now() + 4000;
+    const {error} = await withAuth(() => sb.from('settings').upsert({user_id: state.me, data: next, updated_at: new Date().toISOString()}, {onConflict: 'user_id'}));
+    if (error) { toast('Mise en page non enregistrée : ' + errText(error)); return false; }
+  } else lsSet(localKey('settings'), next);
+  return true;
 }
 function yaDrawCard(c, k, pre) {
   if (k === 'eq' || k === 'dd' || k === 'pa') yaDrawCurves(c, pre, k);
@@ -4778,7 +4929,7 @@ const yaMarks = {id: 'yaMarks',
 let yaCh = {};
 function yaKill(k) { const ch = yaCh[k]; if (ch) { const i = charts.indexOf(ch); if (i > -1) charts.splice(i, 1); ch.destroy(); } delete yaCh[k]; }
 function yaDrawCurves(c, pre, k) {
-  const K = {eq: pre + 'eq', dd: pre + 'dd', pa: pre + 'pa'}; yaKill(K.eq); yaKill(K.dd); yaKill(K.pa);
+  const K = {eq: pre + 'eq', dd: pre + 'dd', pa: pre + 'pa'}; yaKill(K[k]);
   const s = yaState(), cv = k === 'eq' && $('#' + pre + 'ya-eq-cv'), dv = k === 'dd' && $('#' + pre + 'ya-dd-cv'), pv = k === 'pa' && $('#' + pre + 'ya-pa-cv'), any = cv || dv || pv; if (!any) return;
   const L = pre === 'x' ? yaLayers() : {movs: true, base: true, months: true};
   const r = yaRange(k), ser = yaSeries(c, r), P = ser.pts, u = yaU(c, s.eqUnit), du = yaU(c, s.ddUnit), pu = yaU(c, s.plUnit);
@@ -4837,11 +4988,11 @@ function yaDrawCurves(c, pre, k) {
   // the mouse: same trade on the three charts, a card with the chosen details, drag on the curve to choose a period
   const idx = (ch, e) => { const x = ch.scales.x, b = ch.canvas.getBoundingClientRect(); return Math.max(0, Math.min(P.length - 1, Math.round(x.getValueForPixel(e.clientX - b.left)))); };
   const inside = (ch, e) => { const a = ch.chartArea, b = ch.canvas.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top; return x >= a.left - 6 && x <= a.right + 6 && y >= a.top - 6 && y <= a.bottom + 6; };
-  [yaCh[K.eq], yaCh[K.dd], yaCh[K.pa]].filter(Boolean).forEach(ch => {
-    ch.canvas.addEventListener('mousemove', e => { const E = yaCh[K.eq]; if (!inside(ch, e) && !(E && E.$drag)) return yaHi(null, null, null, pre); const i = idx(ch, e); if (E && E.$drag && ch === E) { E.$sel = [E.$drag.i, i]; } yaHi(i, ser, c, pre); });
+  [yaCh[K[k]]].filter(Boolean).forEach(ch => {
+    ch.canvas.addEventListener('mousemove', e => { const E = yaCh[K.eq]; if (!inside(ch, e) && !(E && E.$drag)) return yaHi(null, null, null, pre); const i = idx(ch, e); if (E && E.$drag && ch === E) { E.$sel = [E.$drag.i, i]; } yaHi(i, ser, c, pre, k); });
     ch.canvas.addEventListener('mouseleave', () => { if (!yaCh[K.eq] || !yaCh[K.eq].$drag) yaHi(null, null, null, pre); });
   });
-  const eq = yaCh[K.eq]; if (!eq) return;
+  const eq = k === 'eq' && yaCh[K.eq]; if (!eq) return;
   eq.canvas.addEventListener('mousedown', e => { if (e.button || !inside(eq, e)) return; e.preventDefault(); eq.$drag = {i: idx(eq, e)}; eq.$sel = null; });
   eq.$P = P; eq.$idx = e => idx(eq, e);
   if (!yaDrawCurves.bound) { yaDrawCurves.bound = true; window.addEventListener('mouseup', yaUp); }
@@ -4853,14 +5004,17 @@ function yaUp(e) {
   if (sel && Math.abs(b - a) >= 2) { const i1 = Math.max(1, Math.min(a, b)), i2 = Math.max(a, b); yaSetPeriod(P[i1].t.date, P[i2].t.date); }
 }
 // one place for the mouse: both charts show the same trade, and the little card shows what you chose to see
-function yaHi(i, ser, c, pre = '') {
-  ['eq', 'dd', 'pa'].forEach(k => { const ch = yaCh[pre + k]; if (!ch || !ch.canvas || !ch.canvas.isConnected) return; if (ch.$hi !== i || ch.$sel) { ch.$hi = i; if (!ch.$raf) ch.$raf = requestAnimationFrame(() => { ch.$raf = 0; if (ch.canvas && ch.canvas.isConnected) ch.update('none'); }); } });
-  const tip = $('#' + pre + 'ya-tip'); if (!tip) return;
-  if (i == null || !ser) { tip.hidden = true; return; }
-  yaCh[pre + 'tip'] = {i, ser, c}; tip.hidden = false; yaTipFill(pre);
+function yaHi(i, ser, c, pre = '', k) {
+  ['eq', 'dd', 'pa'].forEach(q => { const ch = yaCh[pre + q]; if (!ch || !ch.canvas || !ch.canvas.isConnected) return; if (ch.$hi !== i || ch.$sel) { ch.$hi = i; if (!ch.$raf) ch.$raf = requestAnimationFrame(() => { ch.$raf = 0; if (ch.canvas && ch.canvas.isConnected) ch.update('none'); }); } });
+  // the card of details sits on the chart under the mouse (the line goes through all of them)
+  ['eq', 'dd', 'pa'].forEach(q => { const t = $('#' + pre + 'ya-' + q + '-tip'); if (t && (i == null || q !== k)) t.hidden = true; });
+  if (i == null || !ser || !k) return;
+  const tip = $('#' + pre + 'ya-' + k + '-tip'); if (!tip) return;
+  yaCh[pre + 'tip'] = {i, ser, c, k}; tip.hidden = false; yaTipFill(pre);
 }
 function yaTipFill(pre = '') {
-  const tip = $('#' + pre + 'ya-tip'), T = yaCh[pre + 'tip'], ch = yaCh[pre + 'eq'] || yaCh[pre + 'dd'] || yaCh[pre + 'pa']; if (!tip || !T || !ch || tip.hidden) return;
+  const T = yaCh[pre + 'tip']; if (!T) return;
+  const tip = $('#' + pre + 'ya-' + T.k + '-tip'), ch = yaCh[pre + T.k]; if (!tip || !ch || tip.hidden) return;
   const {i, ser, c} = T, s = yaState(), h = s.hov, p = ser.pts[i]; if (!p) return;
   const t = p.t, u = yaU(c, s.eqUnit), du = yaU(c, s.ddUnit);
   const row = (ico, l, v, cls = '') => `<div class="ya-tr"><span>${ico} ${l}</span><b class="num ${cls}">${v}</b></div>`;
@@ -4891,34 +5045,35 @@ function yaSetPeriod(from, to) {
   yaRepaint(['hero', ...YA_CARDS.filter(k => yaState().sync[k])]);
 }
 
-/* 🏆 records of the period */
-function yaRecCard(c, big) {
-  const s = yaState(), r = yaRange('rec'), list = yaTrades(c, r), ser = yaSeries(c, r), u = yaU(c, s.recUnit) === 'cur' ? 'cur' : 'R';
-  const head = yaHead('rec', '🏆 Records', yaSub('rec'), big, yaUnits(c, 'recUnit', u, false) + yaSyncBtn('rec'));
-  if (!list.length) return head + `<div class="dm-box">${dmEmpty()}</div>`;
+/* 🏆 records of a list of trades (shown in « Vue d'ensemble ») */
+function recordsBody(c, list, ser, u) {
   const v = t => u === 'cur' ? t.net : t.rReal || 0, f = x => yaFmt(x, u, c);
   const best = list.reduce((a, t) => v(t) > v(a) ? t : a), worst = list.reduce((a, t) => v(t) < v(a) ? t : a);
   const months = {}; list.forEach(t => { const k = t.date.slice(0, 7); (months[k] ||= []).push(t); });
   const ms = Object.entries(months).map(([k, ts]) => ({k, v: ts.reduce((a, t) => a + v(t), 0), n: ts.length}));
   const bm = ms.reduce((a, m) => m.v > a.v ? m : a), wm = ms.reduce((a, m) => m.v < a.v ? m : a);
   let cw = 0, cl = 0, mw = {n: 0}, ml = {n: 0}, sw = null, sl = null;
-  list.forEach(t => { if (t.res === 'win') { if (!cw) sw = t; cw++; cl = 0; if (cw > mw.n) mw = {n: cw, a: sw, b: t}; } else if (t.res === 'loss') { if (!cl) sl = t; cl++; cw = 0; if (cl > ml.n) ml = {n: cl, a: sl, b: t}; } });
+  [...list].sort(chrono).forEach(t => { if (t.res === 'win') { if (!cw) sw = t; cw++; cl = 0; if (cw > mw.n) mw = {n: cw, a: sw, b: t}; } else if (t.res === 'loss') { if (!cl) sl = t; cl++; cw = 0; if (cl > ml.n) ml = {n: cl, a: sl, b: t}; } });
   const du = c.cur ? 'pct' : 'R'; let wd = 0, wdI = 0; ser.pts.forEach((p, i) => { const d = yaDdVal(p, du); if (d < wd) { wd = d; wdI = i; } });
   let pkI = 0; for (let i = wdI; i >= 0; i--) if (yaDdVal(ser.pts[i], du) === 0) { pkI = i; break; }
-  const mName = k => `${MONTHS_LONG[+k.slice(5, 7) - 1]}`;
+  const years = new Set(list.map(t => t.date.slice(0, 4))).size > 1;
+  const mName = k => `${MONTHS_LONG[+k.slice(5, 7) - 1]}${years ? ' ' + k.slice(0, 4) : ''}`, dS = d => dShort(d) + (years ? ' ' + d.slice(0, 4) : '');
   const pos = ms.filter(m => m.v > 0).length;
   const row = (ico, l, val, cls, sub) => `<div class="ya-rr"><span class="ya-ri">${ico}</span><div class="ya-rl"><small>${l}</small><span>${sub}</span></div><b class="num ${cls}">${val}</b></div>`;
-  const span = (a, b) => a && b ? (a.date === b.date ? `le ${dShort(a.date)}` : `du ${dShort(a.date)} au ${dShort(b.date)}`) : '';
-  return head + `<div class="ya-recs${big ? ' all' : ''}">
-    ${row('🚀', 'Meilleur trade', f(v(best)), sgnCls(v(best)), `${classOf(best.asset_class).emoji} ${esc(best.asset)} · ${dShort(best.date)}`)}
-    ${row('💥', 'Pire trade', f(v(worst)), sgnCls(v(worst)), `${classOf(worst.asset_class).emoji} ${esc(worst.asset)} · ${dShort(worst.date)}`)}
+  const span = (a, b) => a && b ? (a.date === b.date ? `le ${dS(a.date)}` : `du ${dS(a.date)} au ${dS(b.date)}`) : '';
+  return `${row('🚀', 'Meilleur trade', f(v(best)), sgnCls(v(best)), `${classOf(best.asset_class).emoji} ${esc(best.asset)} · ${dS(best.date)}`)}
+    ${row('💥', 'Pire trade', f(v(worst)), sgnCls(v(worst)), `${classOf(worst.asset_class).emoji} ${esc(worst.asset)} · ${dS(worst.date)}`)}
     ${row('📅', 'Meilleur mois', f(bm.v), sgnCls(bm.v), `${mName(bm.k)} · ${bm.n} trade${bm.n > 1 ? 's' : ''}`)}
     ${row('🥶', 'Pire mois', f(wm.v), sgnCls(wm.v), `${mName(wm.k)} · ${wm.n} trade${wm.n > 1 ? 's' : ''}`)}
-    ${`${row('🔥', 'Série gagnante', `${mw.n}`, 'pos', mw.n ? `trades gagnés d’affilée · ${span(mw.a, mw.b)}` : 'aucune')}
+    ${row('🔥', 'Série gagnante', `${mw.n}`, 'pos', mw.n ? `trades gagnés d’affilée · ${span(mw.a, mw.b)}` : 'aucune')}
     ${row('🧊', 'Série perdante', `${ml.n}`, ml.n ? 'neg' : '', ml.n ? `trades perdus d’affilée · ${span(ml.a, ml.b)}` : 'aucune')}
     ${row('📉', 'Pire drawdown', wd ? yaFmt(wd, du, c) : '0', wd ? 'neg' : '', wd ? span(ser.pts[pkI].t || ser.pts[1].t, ser.pts[wdI].t) : 'jamais sous le plus haut')}
-    ${row('✅', 'Mois positifs', `${pos} / ${ms.length}`, pos >= ms.length / 2 ? 'pos' : 'neg', `${Math.round(pos / ms.length * 100)} % des mois tradés`)}`}
-  </div>`;
+    ${row('✅', 'Mois positifs', `${pos} / ${ms.length}`, pos >= ms.length / 2 ? 'pos' : 'neg', `${Math.round(pos / ms.length * 100)} % des mois tradés`)}`;
+}
+function overviewRecords(c, list) {
+  if (!list.length) return '';
+  const ds = list.map(t => t.date).sort(), ser = yaSeries(c, {from: ds[0], to: ds[ds.length - 1]}), u = c.unit === 'R' || !c.cur ? 'R' : 'cur';
+  return `<div class="card s12"><h3>🏆 Records</h3><p class="hint">${periodLabel()}</p><div class="ya-recs ov">${recordsBody(c, list, ser, u)}</div></div>`;
 }
 
 /* 📅 month by month · 🧭 quarters */
@@ -4949,7 +5104,7 @@ function yaDrawMo(c, pre = '') {
   o.plugins.tooltip.callbacks = {title: it => `${MONTHS_LONG[ms[it[0].dataIndex].m]} ${s.y}`, label: x => { const m = ms[x.dataIndex]; return m.n ? [` ${yaFmt(m.v, u, c)}`, ` ${m.n} trade${m.n > 1 ? 's' : ''} · ${m.wr == null ? '—' : Math.round(m.wr * 100) + ' %'} réussite`] : ' Pas de trade'; }};
   o.plugins.yaBarVals = pre ? {ms, fmt: v => yaFmt0(v, u, c).replace(/^(?=\d)/, v > 0 ? '+' : '')} : false; // the values above the bars when enlarged
   o.onHover = (e, els, ch) => { const i = els.length ? els[0].index : null; ch.canvas.style.cursor = i != null && ms[i].n ? 'pointer' : ''; if (ch.$hi !== i) { ch.$hi = i; ch.update('none'); } };
-  o.onClick = (e, els) => { if (!els.length) return; const m = ms[els[0].index]; if (!m.n) return; setTimeout(() => { state.dm = {...dmState(), y: s.y, m: m.m}; lsSet('ttr-dm', state.dm); state.dtab = 'month'; lsSet('ttr-dtab', 'month'); if ($('#yx-root')) { $('#yx-root').remove(); document.body.classList.remove('yx-open'); document.removeEventListener('keydown', yaEsc); state.yaX = null; } render(); window.scrollTo({top: 0, behavior: 'smooth'}); }, 0); };
+  o.onClick = (e, els) => { if (!els.length) return; const m = ms[els[0].index]; if (!m.n) return; setTimeout(() => { state.dm = {...dmState(), y: s.y, m: m.m}; lsSet('ttr-dm', state.dm); state.dtab = 'month'; lsSet('ttr-dtab', 'month'); if ($('#yx-root')) { $('#yx-root').remove(); document.body.classList.remove('yx-open'); document.removeEventListener('keydown', yaEsc); state.yaX = null; state.yaL = null; state.yxAsk = null; } render(); window.scrollTo({top: 0, behavior: 'smooth'}); }, 0); };
   o.interaction = {mode: 'index', intersect: false};
   yaCh[K] = new Chart(cv, {type: 'bar', plugins: [yaBarVals], data: {labels: ms.map(m => m.m), datasets: [{data: ms.map(m => round2(m.v)), borderRadius: 6, maxBarThickness: 46,
     backgroundColor: x => { const m = ms[x.dataIndex] || {}, col = m.v >= 0 ? win : loss, hi = x.chart.$hi; return hi == null || hi === x.dataIndex ? col : col + '55'; }}]}, options: o});
@@ -4999,11 +5154,14 @@ function yaDrawWr(c) {
 }
 /* redraw only what changed */
 function yaRepaint(keys) {
-  const c = ctx();
-  if (keys.includes('hero') && $('#ya-hero')) $('#ya-hero').innerHTML = yaHero(c);
-  YA_CARDS.filter(k => keys.includes(k)).forEach(k => { const el = $('#ya-' + k); if (el) el.innerHTML = yaCardHtml(c, k, false); });
-  yaDraw(c, keys);
-  const X = state.yaX; if (X && keys.includes(X) && $('#yx-card')) { $('#yx-card').innerHTML = yaCardHtml(c, X, true); yaDrawCard(c, X, 'x'); }
+  const c = ctx(), L = state.yaL;
+  state.yaL = null;
+  try {
+    if (keys.includes('hero') && $('#ya-hero')) $('#ya-hero').innerHTML = yaHero(c);
+    YA_CARDS.filter(k => keys.includes(k)).forEach(k => { const el = $('#ya-' + k); if (el) el.innerHTML = yaCardHtml(c, k, false); });
+    yaDraw(c, keys);
+  } finally { state.yaL = L; }
+  if (L && $('#yx-card') && (keys.includes('hero') || L.rows.flat().some(k => keys.includes(k)))) yaRenderX();
 }
 function yaDraw(c, keys) {
   if (keys.includes('hero')) yaDrawWr(c);
@@ -5012,9 +5170,19 @@ function yaDraw(c, keys) {
 function yaClick(e) {
   const b = e.target.closest('button'); if (!b || b.disabled) return;
   const ds = b.dataset, s = yaState();
-  if (ds.yaseg) { const [k, v] = ds.yaseg.split(':'); yaSave({[k]: v}); const card = {axis: ['eq', 'dd', 'pa'], eqUnit: ['eq'], ddUnit: ['dd'], moUnit: ['mo'], qtUnit: ['qt'], recUnit: ['rec'], plUnit: ['pa']}[k]; return yaRepaint(card || []); }
+  if (ds.yaseg) { const [k, v] = ds.yaseg.split(':'); yaSave({[k]: v}); const card = {axis: ['eq', 'dd', 'pa'], eqUnit: ['eq'], ddUnit: ['dd'], moUnit: ['mo'], qtUnit: ['qt'], plUnit: ['pa']}[k]; return yaRepaint(card || []); }
   if (ds.yasync) { yaSave({sync: {...s.sync, [ds.yasync]: !s.sync[ds.yasync]}}); return yaRepaint([ds.yasync]); }
-  if (ds.yahov) { yaSave({hov: {...s.hov, [ds.yahov]: !s.hov[ds.yahov]}}); document.querySelectorAll(`[data-yahov="${ds.yahov}"]`).forEach(x => x.setAttribute('aria-pressed', String(!!yaState().hov[ds.yahov]))); yaTipFill(''); return yaTipFill('x'); }
+  if (ds.yahov) { yaSave({hov: {...s.hov, [ds.yahov]: !s.hov[ds.yahov]}}); document.querySelectorAll(`[data-yahov="${ds.yahov}"]`).forEach(x => x.setAttribute('aria-pressed', String(!!yaState().hov[ds.yahov]))); return yaTipFill('x'); }
+  if ('yxadd' in ds) { const pop = $('#yx-pop'); if (pop) pop.hidden = !pop.hidden; return; }
+  if (ds.yxpos) { state.yxPos = ds.yxpos; document.querySelectorAll('[data-yxpos]').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.yxpos === ds.yxpos))); return; }
+  if (ds.yxk) return yxAdd(ds.yxk);
+  if (ds.yxrm) return yxRemove(ds.yxrm);
+  if (ds.yxlay != null) return yxLoad(ds.yxlay);
+  if ('yxsave' in ds) return yxSave();
+  if ('yxren' in ds) { state.yxAsk = 'ren'; return yxBarOnly(); }
+  if ('yxdel' in ds) { state.yxAsk = 'del'; return yxBarOnly(); }
+  if ('yxok' in ds) return yxAskOk();
+  if ('yxno' in ds) { state.yxAsk = null; return yxBarOnly(); }
   if (ds.yalay) { const L = yaLayers(); yaSave({layers: {...L, [ds.yalay]: !L[ds.yalay]}}); return yaRepaint(['eq']); }
   if (ds.yaexp) return ds.yaexp === 'close' ? yaCloseX() : yaOpenX(ds.yaexp);
   if (ds.yalg) { yaSave({plHide: {...s.plHide, [ds.yalg]: !s.plHide[ds.yalg]}}); return yaRepaint(['pa']); }
@@ -5039,7 +5207,7 @@ async function snapMonth(opt = {}) {
     await new Promise(r => setTimeout(r, 120));
     node.classList.add('snapping');
     await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
-    const blob = await lib.toBlob(node, {pixelRatio: 2, backgroundColor: css('--bg'), cacheBust: true, filter: n => !(n.classList && (n.classList.contains('dm-tog') || n.classList.contains('dm-cam') || n.classList.contains('dm-pick') || n.classList.contains('dm-arrow') || n.classList.contains('mc-arr') || n.classList.contains('ya-sync') || n.classList.contains('ya-hov') || n.classList.contains('ya-tip') || n.classList.contains('ya-pick')))});
+    const blob = await lib.toBlob(node, {pixelRatio: 2, backgroundColor: css('--bg'), cacheBust: true, filter: n => !(n.classList && (n.classList.contains('dm-tog') || n.classList.contains('dm-cam') || n.classList.contains('dm-pick') || n.classList.contains('dm-arrow') || n.classList.contains('mc-arr') || n.classList.contains('ya-sync') || n.classList.contains('ya-hov') || n.classList.contains('ya-tip') || n.classList.contains('ya-pick') || n.classList.contains('ya-exp')))});
     node.classList.remove('snapping');
     if (!blob) throw new Error('image vide');
     const s = dmState(), title = opt.title || `${MONTHS_LONG[s.m]} ${s.y}`, name = (opt.file || `track-record-${MONTHS_LONG[s.m].toLowerCase()}-${s.y}.png`).normalize('NFD').replace(/[̀-ͯ]/g, '');

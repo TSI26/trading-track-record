@@ -749,10 +749,26 @@ table.jt{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
 .ya-pabox{position:relative;height:200px;cursor:crosshair}
 .ya-exp{width:34px;height:34px;flex:none;display:grid;place-items:center;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--muted);transition:color .15s,border-color .15s,background .15s,transform .15s}
 .ya-exp:hover{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 50%,var(--line));background:color-mix(in srgb,var(--accent) 10%,var(--bg));transform:scale(1.06)}
-.ya-grid{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:14px}
-#ya-eq,#ya-dd{height:420px}
-#ya-pa{grid-column:1/-1;height:330px}
-.ya-mini{display:flex;flex-direction:column;height:380px;min-width:0}
+.ya-grid{display:grid;grid-template-columns:repeat(100,minmax(0,1fr));grid-auto-rows:5px;gap:0;margin-right:-14px;position:relative}
+.ya-grid>.ya-mini{width:calc(100% - 14px)}
+.ya-mini{display:flex;flex-direction:column;height:380px;min-width:0;position:relative;align-self:start}
+.ya-grid .ya-mini>.dm-card-head{cursor:grab;touch-action:none}
+.ya-grid .ya-mini>.dm-card-head button{cursor:pointer}
+.ya-grid .ya-mini.lift{z-index:5;box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 70%,transparent),0 18px 40px rgba(0,0,0,.35);transition:box-shadow .15s}
+.ya-grid .ya-mini.sizing{z-index:5;box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 70%,transparent)}
+.ya-ph{border:2px dashed color-mix(in srgb,var(--accent) 55%,var(--line));border-radius:18px;background:color-mix(in srgb,var(--accent) 6%,transparent);width:calc(100% - 14px);align-self:start;box-sizing:border-box}
+body.ya-dragging,body.ya-dragging *{cursor:grabbing!important;user-select:none}
+body.ya-sizing,body.ya-sizing *{cursor:nwse-resize!important;user-select:none}
+.ya-rs{position:absolute;right:3px;bottom:3px;width:18px;height:18px;border-radius:6px;cursor:nwse-resize;opacity:0;color:var(--muted);display:grid;place-items:center;transition:opacity .15s,color .15s;touch-action:none;z-index:3}
+.ya-mini:hover .ya-rs,.ya-mini.sizing .ya-rs{opacity:.75}
+.ya-rs:hover{opacity:1!important;color:var(--accent)}
+.ya-size{position:absolute;right:26px;bottom:6px;padding:3px 8px;border-radius:99px;background:var(--accent);color:var(--accent-ink);font-size:11px;font-weight:800;pointer-events:none;z-index:4}
+.ya-lay{position:fixed;left:50%;bottom:22px;z-index:60;display:flex;align-items:center;gap:10px;padding:8px 8px 8px 16px;border-radius:99px;border:1px solid var(--line);background:var(--card);box-shadow:0 14px 40px rgba(0,0,0,.4);font-size:13px;color:var(--muted);transform:translate(-50%,0);transition:transform .28s cubic-bezier(.2,.85,.25,1),opacity .22s}
+.ya-lay.hide{transform:translate(-50%,140%);opacity:0;pointer-events:none}
+.ya-lay .yx-b{border-radius:99px}
+.ya-under{position:absolute;right:18px;top:100%;margin-top:2px}
+.ya-reset{background:none;border:0;padding:0;color:var(--muted);font:inherit;font-size:12px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.ya-reset:hover{color:var(--accent)}
 .ya-mini .dm-card-head p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ya-cbox{position:relative;flex:1;min-height:0;cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Ctext x='14' y='21' font-size='20' text-anchor='middle'%3E%F0%9F%8E%AF%3C/text%3E%3C/svg%3E") 14 14, crosshair}
 .ya-mini .ya-qs .ya-q{min-height:0}
@@ -768,8 +784,11 @@ table.jt{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
 .ya-yctl .dm-tog button{min-width:34px}
 .ya-xctl{grid-column:2;justify-self:center}
 .ya-exp-n{position:absolute;top:-6px;right:-6px;min-width:17px;height:17px;padding:0 4px;border-radius:99px;background:var(--accent);color:var(--accent-ink);font-size:10px;font-weight:800;display:grid;place-items:center;line-height:1}
-@media (max-width:1250px){.m-desk .ya-grid{grid-template-columns:1fr}}
-.m-phone .ya-grid{grid-template-columns:1fr}
+@media (max-width:1000px){.m-desk .ya-grid{grid-auto-rows:auto;row-gap:14px}.m-desk .ya-grid .ya-mini{grid-column:1/-1!important;grid-row:auto!important;height:380px!important}.m-desk .ya-rs{display:none}.m-desk .ya-grid .ya-mini>.dm-card-head{cursor:default}}
+.m-phone .ya-grid{grid-auto-rows:auto;row-gap:14px}
+.m-phone .ya-grid .ya-mini{grid-column:1/-1!important;grid-row:auto!important;height:380px!important}
+.m-phone .ya-rs{display:none}
+.m-phone .ya-grid .ya-mini>.dm-card-head{cursor:default}
 .m-phone .yx .ya-qs{grid-template-columns:1fr 1fr}
 .yx-back{position:fixed;inset:0;z-index:70;display:flex;padding:18px;background:rgba(3,5,10,.62);backdrop-filter:blur(4px);animation:fadein .22s ease-out}
 .yx-back.out{animation:fadeout .3s ease-in forwards}
@@ -2661,6 +2680,7 @@ document.addEventListener('mouseover', e => {
 document.addEventListener('scroll', () => { if ($('#tip-root .tip.up')) $('#tip-root').innerHTML = ''; }, true);
 document.addEventListener('mouseout', e => { if (e.target.closest && e.target.closest('.side [data-tip]') && !(e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest('.side [data-tip]') === e.target.closest('.side [data-tip]'))) $('#tip-root').innerHTML = ''; });
 function render() {
+  { const lb = document.getElementById('ya-lay'); if (lb) lb.remove(); } // the « Sauvegarder » bar of the annual cards comes back with that page only
   // keep focus and caret across re-renders (live sync can re-render while typing)
   const a = document.activeElement, fid = a && a.id;
   let s0 = null, s1 = null; try { s0 = a.selectionStart; s1 = a.selectionEnd; } catch {}
@@ -4691,11 +4711,13 @@ function renderYearDash(c, bar) {
   el.innerHTML = `${demoFlag()}${bar}
   <div class="dm ya" id="ya-cap">
     <div class="yh-wrap" id="ya-hero">${yaHero(c)}</div>
-    <div class="ya-grid">${YA_CARDS.map(k => `<section class="dm-card ya-mini" id="ya-${k}">${yaCardHtml(c, k, false)}</section>`).join('')}</div>
+    <div class="ya-grid" id="ya-grid"><div class="ya-under" id="ya-reset-slot">${yaResetBtn()}</div>${yaGrid().map(g => `<section class="dm-card ya-mini" id="ya-${g.k}" style="${yaGStyle(g)}">${yaCardInner(c, g.k)}</section>`).join('')}</div>
     <p class="dm-foot">Trading Track-Record · Année ${s.y} · ${esc(c.accs.length === 1 ? c.accs[0].name : c.accs.length === c.d.accounts.filter(a => !a.archived).length ? 'Tous les comptes' : c.accs.map(a => a.name).join(' · '))}</p>
   </div>`;
   const cap = $('#ya-cap');
   cap.addEventListener('click', yaClick);
+  yaGridWire();
+  yaLayBar();
   yaDraw(c, ['hero', ...YA_CARDS]);
 }
 function yaHero(c) {
@@ -5041,7 +5063,7 @@ function yaDrawCurves(c, pre, k) {
   const bounds = []; for (let k = 2; k < P.length; k++) if (P[k].t.date.slice(0, 7) !== P[k - 1].t.date.slice(0, 7)) bounds.push(k);
   const byDate = s.axis === 'date', seps = [];
   // dates: a month name where the month starts, skipped when it would touch the previous one
-  const gap = Math.ceil(46 / Math.max(((any.clientWidth || 800) - 90) / Math.max(P.length, 1), 0.01)), shown = new Set(); let lastK = -1e9;
+  const gap = Math.ceil(40 / Math.max((((any.parentElement && any.parentElement.clientWidth) || any.clientWidth || 800) - 90) / Math.max(P.length, 1), 0.01)), shown = new Set(); let lastK = -1e9;
   // enlarged: every month of the period · on the page: a month is skipped when it would touch the previous one
   for (let k = 1; k < P.length; k++) if (k === 1 || P[k].t.date.slice(0, 7) !== P[k - 1].t.date.slice(0, 7)) { if (pre === 'x' || k - lastK >= gap) { shown.add(k); lastK = k; } }
   const xTag = i => !P[i] || !P[i].t ? 'Départ' : byDate ? dShort(P[i].t.date) : `Trade ${i}`;
@@ -5260,13 +5282,166 @@ function yaDrawWr(c) {
   box.querySelectorAll('[data-seg]').forEach(x => { x.addEventListener('mouseenter', () => list.length && data[+x.dataset.seg] && show(+x.dataset.seg)); x.addEventListener('mouseleave', () => list.length && show(null)); });
   charts.push(yaCh.wr);
 }
+/* ---------- the page cards: move them (drag the title) and size them (corner handle) ----------
+   grid of 100 columns (1 % each) × rows of 5px; a card = {k, w: %, h: rows}. Saved in settings().yaGrid2 (yaGrid = the first version, 24 columns × 10px) */
+const YA_GDEF = [{k: 'eq', w: 54, h: 86}, {k: 'dd', w: 46, h: 86}, {k: 'pa', w: 100, h: 68}, {k: 'mo', w: 54, h: 78}, {k: 'qt', w: 46, h: 78}];
+const YA_GW = [25, 100], YA_GH = [40, 160];
+const yaGFix = list => { const ok = (list || []).filter(g => g && YA_CARDS.includes(g.k)).map(g => ({k: g.k, w: Math.min(YA_GW[1], Math.max(YA_GW[0], +g.w || 50)), h: Math.min(YA_GH[1], Math.max(YA_GH[0], +g.h || 78))}));
+  const seen = new Set(ok.map(g => g.k)); return [...ok.filter((g, i) => ok.findIndex(x => x.k === g.k) === i), ...YA_GDEF.filter(g => !seen.has(g.k)).map(g => ({...g}))]; };
+const yaGStored = () => { const S = settings(); return S.yaGrid2 || (S.yaGrid ? S.yaGrid.map(g => ({k: g.k, w: Math.round(g.w / 24 * 100), h: g.h * 2})) : null); };
+const yaGSaved = () => yaGFix(yaGStored() || YA_GDEF);
+const yaGrid = () => state.yaGridWork || yaGSaved();
+const yaGStyle = g => `grid-column:span ${g.w};grid-row:span ${g.h};height:${g.h * 5 - 14}px`;
+const RS_ICON = '<svg viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M11 4L4 11M11 8L8 11"/></svg>';
+const yaCardInner = (c, k) => yaCardHtml(c, k, false) + `<span class="ya-rs" data-tip="Redimensionner" aria-hidden="true">${RS_ICON}</span>`;
+const yaGSame = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+const yaResetBtn = () => yaGStored() && !yaGSame(yaGSaved(), YA_GDEF) ? `<button type="button" class="ya-reset" data-yagreset>↺ Disposition d’origine</button>` : '';
+const yaGridOff = () => document.body.classList.contains('m-phone') || !!document.querySelector('.m-phone') || matchMedia('(max-width:1000px)').matches;
+// move the cards to the order / sizes of the list, with a smooth slide (FLIP)
+function yaGridApply(list, anim = true) {
+  const grid = $('#ya-grid'); if (!grid) return;
+  const els = list.map(g => $('#ya-' + g.k)).filter(Boolean), before = new Map(els.map(e => [e, e.getBoundingClientRect()]));
+  list.forEach(g => { const e = $('#ya-' + g.k); if (!e) return; e.style.cssText = yaGStyle(g); grid.appendChild(e); });
+  if (!anim) return;
+  els.forEach(e => { const a = before.get(e), b = e.getBoundingClientRect(), dx = a.left - b.left, dy = a.top - b.top; if (!dx && !dy) return;
+    e.style.transition = 'none'; e.style.transform = `translate(${dx}px,${dy}px)`; void e.offsetWidth;
+    e.style.transition = 'transform .24s cubic-bezier(.2,.85,.25,1)'; e.style.transform = '';
+    setTimeout(() => { e.style.transition = ''; }, 260); });
+}
+function yaGridSet(list) { state.yaGridWork = list; yaLayBar(); }
+// the floating bar « Sauvegarder » : only while the cards differ from what is saved
+function yaLayBar() {
+  let bar = $('#ya-lay'); const dirty = !!state.yaGridWork && !yaGSame(state.yaGridWork, yaGSaved()) && !!$('#ya-grid');
+  if (!dirty) { if (bar) { bar.classList.add('hide'); setTimeout(() => { if (bar.classList.contains('hide')) bar.remove(); }, 300); } if (state.yaGridWork && yaGSame(state.yaGridWork, yaGSaved())) state.yaGridWork = null; return; }
+  if (!bar) { bar = document.createElement('div'); bar.id = 'ya-lay'; bar.className = 'ya-lay hide';
+    bar.innerHTML = `<span>Disposition modifiée</span><button type="button" class="yx-b" data-yalno>Annuler</button><button type="button" class="yx-b primary" data-yalok>💾 Sauvegarder</button>`;
+    bar.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.yalok !== undefined) yaGridSave(); else yaGridUndo(); });
+    document.body.appendChild(bar); void bar.offsetWidth; }
+  bar.classList.remove('hide');
+}
+function yaGridUndo() { const back = yaGSaved(); state.yaGridWork = null; yaGridApply(back); yaLayBar(); setTimeout(() => yaDraw(ctx(), YA_CARDS), 270); }
+async function yaGridSave() {
+  const list = state.yaGridWork; if (!list) return;
+  state.yaGridWork = null; yaLayBar();
+  if (await yaGridPersist(list)) toast('Disposition enregistrée');
+}
+async function yaGridReset() {
+  state.yaGridWork = null; yaGridApply(YA_GDEF.map(g => ({...g}))); yaLayBar();
+  setTimeout(() => yaDraw(ctx(), YA_CARDS), 270);
+  if (await yaGridPersist(null)) toast('Disposition d’origine remise');
+}
+async function yaGridPersist(list) {
+  if (readOnly()) { toast('Lecture seule.'); return false; }
+  const next = {...settings()}; delete next.yaGrid; if (list) next.yaGrid2 = list; else delete next.yaGrid2;
+  state.settings = next;
+  const slot = $('#ya-reset-slot'); if (slot) slot.innerHTML = yaResetBtn();
+  if (state.store === 'cloud') {
+    localWriteUntil = Date.now() + 4000;
+    const {error} = await withAuth(() => sb.from('settings').upsert({user_id: state.me, data: next, updated_at: new Date().toISOString()}, {onConflict: 'user_id'}));
+    if (error) { toast('Disposition non enregistrée : ' + errText(error)); return false; }
+  } else lsSet(localKey('settings'), next);
+  return true;
+}
+function yaGridWire() {
+  const grid = $('#ya-grid'); if (!grid) return;
+  grid.addEventListener('pointerdown', e => {
+    if (e.button !== 0 || yaGridOff()) return;
+    const card = e.target.closest('.ya-mini'); if (!card || !grid.contains(card)) return;
+    const k = card.id.slice(3);
+    if (e.target.closest('.ya-rs')) return yaSizeStart(e, card, k);
+    const head = e.target.closest('.dm-card-head'); if (!head || head.parentElement !== card || e.target.closest('button,a,input,select')) return;
+    yaMoveStart(e, card, k);
+  });
+}
+// the card follows the mouse; a dotted place shows where it will land, the other cards slide out of the way
+function yaMoveStart(e, card, k) {
+  const grid = $('#ya-grid'), x0 = e.clientX, y0 = e.clientY;
+  let on = false, ph = null, r0 = null, dx = 0, dy = 0, px = x0, py = y0, lock = 0, raf = 0, scroller = null;
+  const flip = fn => {
+    const els = [...grid.querySelectorAll('.ya-mini:not(.drag), .ya-ph')], before = new Map(els.map(x => [x, x.getBoundingClientRect()]));
+    fn();
+    els.forEach(x => { const a = before.get(x), b = x.getBoundingClientRect(), mx = a.left - b.left, my = a.top - b.top; if (!mx && !my) return;
+      x.style.transition = 'none'; x.style.transform = `translate(${mx}px,${my}px)`; void x.offsetWidth;
+      x.style.transition = 'transform .26s cubic-bezier(.2,.85,.25,1)'; x.style.transform = ''; });
+    lock = Date.now() + 140;
+  };
+  const order = () => [...grid.children].filter(x => x.classList.contains('ya-mini') || x.classList.contains('ya-ph')).map(x => x === ph ? k : x.id.slice(3));
+  const place = () => {
+    if (Date.now() < lock) return;
+    const hit = document.elementFromPoint(px, py), over = hit && hit.closest('#ya-grid .ya-mini, #ya-grid .ya-ph');
+    if (!over || over === ph) return;
+    const r = over.getBoundingClientRect(), wide = r.width > grid.getBoundingClientRect().width * .7;
+    const after = wide ? py > r.top + r.height / 2 : px > r.left + r.width / 2;
+    if (after ? over.nextElementSibling === ph : over.previousElementSibling === ph) return;
+    flip(() => grid.insertBefore(ph, after ? over.nextElementSibling : over));
+  };
+  const findScroller = () => { for (let n = grid.parentElement; n; n = n.parentElement) { const o = getComputedStyle(n).overflowY; if ((o === 'auto' || o === 'scroll') && n.scrollHeight > n.clientHeight) return n; } return document.scrollingElement; };
+  const tick = () => { // scroll the page when the card is held near the top / bottom of the screen
+    if (!on) return;
+    const sc = scroller, root = sc === document.scrollingElement, top = root ? 0 : sc.getBoundingClientRect().top, bot = root ? innerHeight : sc.getBoundingClientRect().bottom;
+    const v = py < top + 70 ? -Math.ceil((top + 70 - py) / 5) : py > bot - 70 ? Math.ceil((py - bot + 70) / 5) : 0;
+    if (v) { sc.scrollTop += v; place(); }
+    raf = requestAnimationFrame(tick);
+  };
+  const start = () => {
+    on = true; r0 = card.getBoundingClientRect(); dx = x0 - r0.left; dy = y0 - r0.top; scroller = findScroller();
+    ph = document.createElement('div'); ph.className = 'ya-ph'; ph.style.cssText = card.style.cssText; grid.insertBefore(ph, card);
+    card.classList.add('drag', 'lift'); document.body.classList.add('ya-dragging');
+    Object.assign(card.style, {position: 'fixed', left: r0.left + 'px', top: r0.top + 'px', width: r0.width + 'px', height: r0.height + 'px', margin: 0, zIndex: 80, pointerEvents: 'none', transition: 'transform .15s, box-shadow .15s', transform: 'scale(1.015)'});
+    raf = requestAnimationFrame(tick);
+  };
+  const move = ev => {
+    px = ev.clientX; py = ev.clientY;
+    if (!on) { if (Math.hypot(px - x0, py - y0) < 6) return; start(); }
+    card.style.left = (px - dx) + 'px'; card.style.top = (py - dy) + 'px';
+    place();
+  };
+  const up = () => { removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
+    if (!on) return; on = false; cancelAnimationFrame(raf);
+    // the card glides into its place, then takes it back in the grid
+    const t = ph.getBoundingClientRect(), c = card.getBoundingClientRect(), far = Math.abs(t.left - c.left) + Math.abs(t.top - c.top) > 2;
+    card.style.transition = 'left .22s cubic-bezier(.2,.85,.25,1), top .22s cubic-bezier(.2,.85,.25,1), transform .22s, box-shadow .2s';
+    card.style.left = t.left + 'px'; card.style.top = t.top + 'px'; card.style.transform = ''; card.classList.remove('lift');
+    const cur = yaGrid(), list = order().map(q => ({...cur.find(g => g.k === q)}));
+    setTimeout(() => {
+      grid.insertBefore(card, ph); ph.remove(); card.classList.remove('drag');
+      card.style.cssText = yaGStyle(list.find(g => g.k === k));
+      grid.querySelectorAll('.ya-mini').forEach(x => { x.style.transition = ''; x.style.transform = ''; });
+      document.body.classList.remove('ya-dragging');
+      if (!yaGSame(list, cur)) yaGridSet(list); else yaLayBar();
+    }, far ? 230 : 0);
+    // a click right after a drag must not press a button of the card
+    const eat = ev => { ev.stopPropagation(); ev.preventDefault(); }; addEventListener('click', eat, {capture: true, once: true}); setTimeout(() => removeEventListener('click', eat, {capture: true}), 0); };
+  addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', up);
+}
+function yaSizeStart(e, card, k) {
+  e.preventDefault();
+  const grid = $('#ya-grid'), gw = grid.getBoundingClientRect().width, pitch = gw / 100;
+  const r = card.getBoundingClientRect(), x0 = e.clientX, y0 = e.clientY;
+  const g0 = yaGrid().find(g => g.k === k); let last = g0.w + 'x' + g0.h;
+  const tag = document.createElement('span'); tag.className = 'ya-size'; card.appendChild(tag);
+  const lbl = (w, h) => { tag.textContent = `${w} % · ${h * 5 - 14} px`; };
+  lbl(g0.w, g0.h); card.classList.add('sizing'); document.body.classList.add('ya-sizing');
+  const move = ev => {
+    const w = Math.min(YA_GW[1], Math.max(YA_GW[0], Math.round((r.width + ev.clientX - x0 + 14) / pitch)));
+    const h = Math.min(YA_GH[1], Math.max(YA_GH[0], Math.round((r.height + ev.clientY - y0 + 14) / 5)));
+    if (w + 'x' + h === last) return; last = w + 'x' + h;
+    const list = yaGrid().map(g => g.k === k ? {...g, w, h} : {...g});
+    card.style.cssText = yaGStyle({w, h}); lbl(w, h); state.yaGridWork = list;
+  };
+  const up = () => { removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
+    card.classList.remove('sizing'); document.body.classList.remove('ya-sizing'); tag.remove();
+    if (last !== g0.w + 'x' + g0.h) yaDrawCard(ctx(), k, YA_PRE[k]);
+    yaLayBar(); };
+  addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', up);
+}
 /* redraw only what changed */
 function yaRepaint(keys) {
   const c = ctx(), L = state.yaL;
   state.yaL = null;
   try {
     if (keys.includes('hero') && $('#ya-hero')) $('#ya-hero').innerHTML = yaHero(c);
-    YA_CARDS.filter(k => keys.includes(k)).forEach(k => { const el = $('#ya-' + k); if (el) el.innerHTML = yaCardHtml(c, k, false); });
+    YA_CARDS.filter(k => keys.includes(k)).forEach(k => { const el = $('#ya-' + k); if (el) el.innerHTML = yaCardInner(c, k); });
     yaDraw(c, keys);
   } finally { state.yaL = L; }
   if (L && $('#yx-card') && (keys.includes('hero') || L.rows.flat().some(k => keys.includes(k)))) yaRenderX();
@@ -5278,6 +5453,7 @@ function yaDraw(c, keys) {
 function yaClick(e) {
   const b = e.target.closest('button'); if (!b || b.disabled) return;
   const ds = b.dataset, s = yaState();
+  if (ds.yagreset !== undefined) return yaGridReset();
   if (ds.yaseg) { const [k, v] = ds.yaseg.split(':'); yaSave({[k]: v}); const card = {axis: ['eq', 'dd', 'pa'], eqUnit: ['eq'], ddUnit: ['dd'], moUnit: ['mo'], qtUnit: ['qt'], plUnit: ['pa']}[k]; return yaRepaint(card || []); }
   if (ds.yasync) { yaSave({sync: {...s.sync, [ds.yasync]: !s.sync[ds.yasync]}}); return yaRepaint([ds.yasync]); }
   if (ds.yahov) { yaSave({hov: {...s.hov, [ds.yahov]: !s.hov[ds.yahov]}}); document.querySelectorAll(`[data-yahov="${ds.yahov}"]`).forEach(x => x.setAttribute('aria-pressed', String(!!yaState().hov[ds.yahov]))); return yaTipFill('x'); }
@@ -5318,7 +5494,7 @@ async function snapMonth(opt = {}) {
     await new Promise(r => setTimeout(r, 120));
     node.classList.add('snapping');
     await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
-    const blob = await lib.toBlob(node, {pixelRatio: 2, backgroundColor: css('--bg'), cacheBust: true, filter: n => !(n.classList && (n.classList.contains('dm-tog') || n.classList.contains('dm-cam') || n.classList.contains('dm-pick') || n.classList.contains('dm-arrow') || n.classList.contains('mc-arr') || n.classList.contains('ya-sync') || n.classList.contains('ya-hov') || n.classList.contains('ya-tip') || n.classList.contains('ya-pick') || n.classList.contains('ya-exp')))});
+    const blob = await lib.toBlob(node, {pixelRatio: 2, backgroundColor: css('--bg'), cacheBust: true, filter: n => !(n.classList && (n.classList.contains('dm-tog') || n.classList.contains('dm-cam') || n.classList.contains('dm-pick') || n.classList.contains('dm-arrow') || n.classList.contains('mc-arr') || n.classList.contains('ya-sync') || n.classList.contains('ya-hov') || n.classList.contains('ya-tip') || n.classList.contains('ya-pick') || n.classList.contains('ya-exp') || n.classList.contains('ya-rs') || n.classList.contains('ya-lay') || n.classList.contains('ya-under')))});
     node.classList.remove('snapping');
     if (!blob) throw new Error('image vide');
     const s = dmState(), title = opt.title || `${MONTHS_LONG[s.m]} ${s.y}`, name = (opt.file || `track-record-${MONTHS_LONG[s.m].toLowerCase()}-${s.y}.png`).normalize('NFD').replace(/[̀-ͯ]/g, '');

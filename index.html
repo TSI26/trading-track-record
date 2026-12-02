@@ -811,7 +811,7 @@ table.jt{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
 .yx-st:hover{border-color:var(--line-2)}
 .yx-st.dragging{opacity:.45;border-style:dashed;border-color:var(--accent)}
 .yx-st small{font-size:10.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding-right:14px}
-.yx-st b{font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.yx-st b{font-size:15px;font-weight:700;white-space:nowrap}
 .yx-st b i{font-style:normal;font-size:10px;font-weight:700;padding:1px 6px;border-radius:99px;margin-left:3px;vertical-align:2px}
 .yx-st b i.lg{color:#4b8ff0;background:#4b8ff022} .yx-st b i.sh{color:#a37cf0;background:#a37cf022}
 .yx-st-x{position:absolute;top:5px;right:5px;width:18px;height:18px;border:0;border-radius:5px;background:transparent;color:var(--muted);font-size:10px;opacity:0;transition:opacity .15s,background .15s}
@@ -4850,6 +4850,8 @@ function yxStatsHtml(c) {
   return `<div class="yx-stats" id="yx-stats">${on.map(([k, l]) => `<div class="yx-st" data-st="${k}" draggable="true"><small>${lbl(k, l)}</small><b class="num" id="yx-st-${k}">—</b><button type="button" class="yx-st-x" data-yxst="${k}" aria-label="Retirer cette carte">✕</button></div>`).join('')}
     ${off.length ? `<span class="yx-staddw"><button type="button" class="yx-st-add" data-yxstadd data-tip="Ajouter une carte" aria-label="Ajouter une carte">${PLUS}</button><div class="yx-stpop" id="yx-stpop" hidden>${off.map(([k, l]) => `<button type="button" data-yxston="${k}">${lbl(k, l)}</button>`).join('')}</div></span>` : ''}</div>`;
 }
+// once the fonts are loaded the texts can be a bit wider: measure again
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if ($('#yx-stats')) yxStatsWire(); });
 function yxStatsRow() { const el = $('#yx-stats'); if (!el) return; el.outerHTML = yxStatsHtml(ctx()); yxStatsWire(); yxStatsFill(null); }
 // steady widths: the date and asset cards take the size of their longest possible text
 function yxStatsWire() {
@@ -4857,7 +4859,7 @@ function yxStatsWire() {
   const c = ctx(), fit = (k, texts) => { const card = row.querySelector(`.yx-st[data-st="${k}"]`); if (!card) return;
     const m = document.createElement('b'); m.className = 'num'; m.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;left:-9999px'; card.appendChild(m);
     let w = 0; texts.forEach(t => { m.innerHTML = t; w = Math.max(w, m.offsetWidth); }); m.remove();
-    card.style.width = Math.ceil(w + 26) + 'px'; card.style.minWidth = '0'; };
+    card.style.width = Math.ceil(w + 34) + 'px'; card.style.minWidth = '0'; };
   const days = ['Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi', 'Dimanche'];
   fit('date', days.flatMap(d => MONTHS_FR.map(mo => `${d} 28 ${mo} – 23:59`)));
   const seen = new Set(), assets = [];

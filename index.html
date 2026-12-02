@@ -805,7 +805,7 @@ table.jt{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
 .yx-pos button[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,var(--bg))}
 .yx-pick{display:flex;flex-direction:column;gap:6px}
 .yx-pick button:hover{border-color:var(--accent);color:var(--accent)}
-.yx-stats{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch}
+.yx-stats{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;margin:4px 0 12px}
 .yx-st{position:relative;flex:0 0 auto;min-width:var(--w,96px);display:flex;flex-direction:column;gap:4px;padding:9px 12px;border-radius:11px;border:1px solid var(--line);background:var(--bg);min-width:0}
 .yx-st{cursor:grab;transition:box-shadow .15s,border-color .15s,opacity .15s}
 .yx-st:hover{border-color:var(--line-2)}
@@ -4770,10 +4770,11 @@ function yaCardHtml(c, k, big) {
 function yaCurveCard(c, k, big) {
   const s = yaState(), ser = yaSeries(c, yaRange(k)), n = ser.pts.length - 1, pre = big ? 'x' : YA_PRE[k], last = ser.pts[n], first = ser.pts[0];
   const box = n ? `<div class="ya-cbox"><canvas id="${pre}ya-${k}-cv"></canvas><div class="ya-tip" id="${pre}ya-${k}-tip" hidden></div></div>` : `<div class="dm-box">${dmEmpty()}</div>`;
-  const plot = ySeg => big && n ? yaAxes(box, ySeg) : box;
+  // enlarged: the row of fixed cards sits right above the chart (in the first curve of the window)
+  const plot = ySeg => big && n ? (yxStatsHost() === k ? yxStatsHtml(c) : '') + yaAxes(box, ySeg) : box;
   if (k === 'eq') {
     const u = yaU(c, s.eqUnit), L = yaLayers();
-    const head = !n ? '' : u === 'cur' ? `${money(first.bal, c.cur)} → <b>${money(last.bal, c.cur)}</b> · <span class="${sgnCls(last.pct)}">${yaFmt(last.pct, 'pct', c)}</span>` : u === 'R' ? `<b class="${sgnCls(last.cr)}">${fR(last.cr)}</b> sur ${n} trades` : `<b class="${sgnCls(last.pct)}">${yaFmt(last.pct, 'pct', c)}</b> sur ${n} trades`;
+    const head = !n ? '' : c.cur ? `${money(first.bal, c.cur)} → <b>${money(last.bal, c.cur)}</b> · <span class="${sgnCls(last.cn)}">${money(last.cn, c.cur, true)}</span> · <span class="${sgnCls(last.pct)}">${yaFmt(last.pct, 'pct', c)}</span> · <span class="${sgnCls(last.cr)}">${fR(last.cr)}</span>` : `<b class="${sgnCls(last.cr)}">${fR(last.cr)}</b> sur ${n} trades`;
     return yaHead(k, '📈 Equity curve', `${yaSub(k)}${head ? ' · ' + head : ''}`, big, yaSyncBtn(k))
       + (big ? `${u === 'cur' ? `<div class="ya-hov"><span>Afficher :</span>${YA_LAY.map(([q, l]) => `<button type="button" data-yalay="${q}" aria-pressed="${!!L[q]}">${l}</button>`).join('')}</div>` : ''}` : '') + plot(yaUnits(c, 'eqUnit', s.eqUnit));
   }
@@ -4834,12 +4835,13 @@ function yaRenderX(noDraw) {
   const c = ctx(); ['xeq', 'xdd', 'xpa', 'xmo'].forEach(yaKill);
   const used = L.rows.flat();
   panel.classList.toggle('solo', used.length === 1);
-  panel.innerHTML = yxBar(c) + yxStatsHtml(c) + `<div class="yx-rows">${L.rows.map(r => `<div class="yx-row" style="--n:${r.length}">${r.map(k => `<section class="yx-tile" data-tile="${k}">${yaCardHtml(c, k, true)}</section>`).join('')}</div>`).join('')}</div>`;
+  panel.innerHTML = yxBar(c) + `<div class="yx-rows">${L.rows.map(r => `<div class="yx-row" style="--n:${r.length}">${r.map(k => `<section class="yx-tile" data-tile="${k}">${yaCardHtml(c, k, true)}</section>`).join('')}</div>`).join('')}</div>`;
   yxWire(); yxStatsWire();
   if (!noDraw) { used.forEach(k => yaDrawCard(c, k, 'x')); yxStatsFill(null); }
 }
 // fixed cards above the charts: their figures follow the mouse on the curves (the last trade when the mouse is away)
 const YX_CURVES = ['eq', 'dd', 'pa'];
+const yxStatsHost = () => { const L = state.yaL; if (!L) return null; return YX_CURVES.includes(L.base) ? L.base : L.rows.flat().find(k => YX_CURVES.includes(k)) || null; };
 function yxStatsHtml(c) {
   const L = state.yaL; if (!L || !L.rows.flat().some(k => YX_CURVES.includes(k))) return '';
   const st = yaState(), h = st.hov, ord = st.hovOrder || [], rank = k => { const i = ord.indexOf(k); return i < 0 ? 99 + YA_HOV.findIndex(x => x[0] === k) : i; };

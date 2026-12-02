@@ -616,6 +616,9 @@ table.jt{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
 .yh2 .yh-stats{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);flex:1;align-items:center}
 .yh2::before{background:radial-gradient(50% 110% at 0% 100%,color-mix(in srgb,var(--win) 8%,transparent),transparent 65%)}
 .yh-when{display:flex;align-items:center;gap:12px}
+.yh-title{display:flex;flex-direction:column;gap:5px}
+.yh-prog{margin:-6px 0 0;flex-basis:100%;font-size:12.5px;white-space:nowrap}
+.yh-prog .dm-prog{width:70px}
 .yh-when h1{margin:0;font-family:var(--font-display);font-size:25px;white-space:nowrap;letter-spacing:-.02em;line-height:1}
 .yh-when h1 span{color:var(--accent)}
 .yh-arr{width:32px;height:32px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--muted);display:grid;place-items:center;transition:color .15s,border-color .15s}
@@ -4640,6 +4643,7 @@ function yaHero(c) {
       </div>
       <div class="yh-pre ya-pick">${pre.map(([k, l]) => `<button type="button" data-yaper="${k}" aria-pressed="${onPre && onPre[0] === k}">${l}</button>`).join('')}${yaPartial(s) && !onPre ? `<span class="ya-custom">${yaLabel(P)}<button type="button" data-yaper="year" aria-label="Revenir à toute l’année">✕</button></span>` : ''}</div>
       <button type="button" class="dm-cam yh-cam" id="ya-cam" data-tip="Capture de la page"><span>📷</span></button>
+      ${yaProgress(s.y)}
     </div>
     <div class="yh-stats">
       <div class="yh-b yh-n"><small>🔢 Trades</small><b class="num">${list.length}</b><span>${months ? `≈ ${Math.round(list.length / months)} par mois` : 'aucun'}</span></div>
@@ -4659,6 +4663,15 @@ function yaHero(c) {
         <div class="yh-pfrow"><b class="num ${S.pf == null ? '' : S.pf >= 1 ? 'pos' : 'neg'}">${pf}</b><div class="yh-pfbar"><div class="yh-split" data-tip="${S.pf == null ? '' : `Pour 1 ${u === 'cur' ? curSym(c.cur) : 'R'} perdu, tu as gagné ${pf} ${u === 'cur' ? curSym(c.cur) : 'R'}`}"><i class="w" style="flex:${gW || 0.0001}"></i><i class="l" style="flex:${gL || 0.0001}"></i></div>
         <div class="yh-ends"><em class="pos num">${f(gW)}</em><em class="neg num">${f(-gL)}</em></div></div></div></div></div>
     </div></section>`;
+}
+// the same line as the month: trading days (Mon–Fri) of the year, done and left
+function yaProgress(y) {
+  const n = new Date(), today = new Date(n.getFullYear(), n.getMonth(), n.getDate());
+  let total = 0, done = 0;
+  for (let d = new Date(y, 0, 1); d.getFullYear() === y; d.setDate(d.getDate() + 1)) if (d.getDay() % 6 !== 0) { total++; if (d <= today) done++; }
+  if (new Date(y, 11, 31) < today) return `<p class="dm-prog-txt yh-prog">Année terminée ✓ · ${total} jours de trading</p>`;
+  if (new Date(y, 0, 1) > today) return `<p class="dm-prog-txt yh-prog">Année à venir · ${total} jours de trading</p>`;
+  return `<p class="dm-prog-txt yh-prog">Jour de trading&nbsp;<b>${done}</b>&nbsp;sur ${total} · ${total - done} restant${total - done > 1 ? 's' : ''}<span class="dm-prog"><span style="width:${(done / total * 100).toFixed(1)}%"></span></span></p>`;
 }
 function yaPreset(k, y) {
   const m = {year: [0, 11], q1: [0, 2], q2: [3, 5], q3: [6, 8], q4: [9, 11], s1: [0, 5], s2: [6, 11]}[k] || [0, 11];

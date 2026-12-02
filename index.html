@@ -225,7 +225,7 @@ button{cursor:pointer}
 .me-menu .danger,.me-menu .danger svg{color:var(--loss)}
 @media (prefers-reduced-motion:no-preference){ .me-menu.enter{animation:pop .14s ease-out} @keyframes pop{from{opacity:0;transform:translateY(4px) scale(.98)}to{opacity:1;transform:none}} }
 .ptop .me-btn{width:auto;padding:0;border:0;background:transparent}
-.tip{position:fixed;z-index:70;background:var(--fg);color:var(--bg);padding:5px 9px;border-radius:7px;font-size:12px;font-weight:600;white-space:nowrap;pointer-events:none;box-shadow:var(--shadow);transform:translateY(-50%)}
+.tip{position:fixed;z-index:95;background:var(--fg);color:var(--bg);padding:5px 9px;border-radius:7px;font-size:12px;font-weight:600;white-space:nowrap;pointer-events:none;box-shadow:var(--shadow);transform:translateY(-50%)}
 /* editable photo */
 .avatar-edit{position:relative;border:0;background:none;padding:0;border-radius:50%;flex:none;cursor:pointer}
 .avatar-edit .pen{position:absolute;inset:0;border-radius:50%;background:rgba(5,8,14,.5);display:grid;place-items:center;color:#fff;opacity:0;transition:opacity .15s}
@@ -762,6 +762,11 @@ table.jt{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
 @media (max-width:1250px){.ya-recs.ov{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .m-phone .ya-recs.ov{grid-template-columns:1fr}
 .ya-exp{position:relative}
+.ya-tip.off{display:none}
+.ya-axgrid{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:6px 10px}
+.ya-yctl .dm-tog{flex-direction:column;gap:2px}
+.ya-yctl .dm-tog button{min-width:34px}
+.ya-xctl{grid-column:2;justify-self:center}
 .ya-exp-n{position:absolute;top:-6px;right:-6px;min-width:17px;height:17px;padding:0 4px;border-radius:99px;background:var(--accent);color:var(--accent-ink);font-size:10px;font-weight:800;display:grid;place-items:center;line-height:1}
 @media (max-width:1250px){.m-desk .ya-grid{grid-template-columns:1fr}}
 .m-phone .ya-grid{grid-template-columns:1fr}
@@ -791,7 +796,8 @@ table.jt{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
 .yx-name{height:36px;width:230px}
 .yx-name.bad{border-color:var(--loss);animation:cfShake .35s}
 .yx-q{font-size:13px;font-weight:600}
-.yx-pop{position:absolute;right:44px;top:46px;z-index:5;width:340px;padding:14px;border-radius:14px;background:var(--surface-2);border:1px solid var(--line-2);box-shadow:0 20px 50px -16px rgba(0,0,0,.6);display:flex;flex-direction:column;gap:8px;animation:fadein .16s ease-out}
+.yx-addw{position:relative;display:inline-flex;margin-left:2px}
+.yx-pop{position:absolute;left:0;top:44px;z-index:5;width:340px;padding:14px;border-radius:14px;background:var(--surface-2);border:1px solid var(--line-2);box-shadow:0 20px 50px -16px rgba(0,0,0,.6);display:flex;flex-direction:column;gap:8px;animation:fadein .16s ease-out}
 .yx-pop small{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
 .yx-pos{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .yx-pos button,.yx-pick button{border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:9px;padding:8px 10px;font-size:12.5px;font-weight:600;text-align:left;transition:all .15s}
@@ -2627,7 +2633,7 @@ document.addEventListener('mouseover', e => {
   root.innerHTML = `<div class="tip" style="left:${r.right + 12}px;top:${r.top + r.height / 2}px">${esc(t.dataset.tip)}</div>`;
 });
 document.addEventListener('mouseover', e => {
-  const t = e.target.closest && e.target.closest('.jt [data-tip], .fi [data-tip]');
+  const t = e.target.closest && e.target.closest('.jt [data-tip], .fi [data-tip], .dm [data-tip], .yx [data-tip]');
   if (!t) { if ($('#tip-root .tip.up')) $('#tip-root').innerHTML = ''; return; }
   const r = t.getBoundingClientRect();
   $('#tip-root').innerHTML = `<div class="tip up" style="left:${r.left + r.width / 2}px;top:${r.top - 8}px">${esc(t.dataset.tip)}</div>`;
@@ -4728,8 +4734,10 @@ function yaPreset(k, y) {
 const YA_CARDS = ['eq', 'dd', 'pa', 'mo', 'qt'];
 const YA_PRE = {eq: '', dd: 'd', pa: 'p', mo: '', qt: '', rec: ''}; // prefix of the canvases of each card on the page ('x' when enlarged)
 // what the enlarged curve shows (switched on / off with the « Afficher » buttons)
-const YA_LAY = [['movs', '🔷 Dépôts / retraits'], ['peak', '🏔️ Plus haut'], ['base', '➖ Ligne de départ'], ['months', '┆ Séparateurs de mois']];
-const yaLayers = () => ({movs: true, peak: false, base: true, months: true, ...(yaState().layers || {})});
+const YA_LAY = [['movs', '🔷 Dépôts / retraits']];
+const yaLayers = () => ({movs: true, ...(yaState().layers || {})});
+// enlarged: the unit buttons stand along the left axis, Trades / Dates under the bottom axis
+const yaAxes = (box, ySeg) => `<div class="ya-axgrid"><div class="ya-yctl">${ySeg}</div>${box}<div class="ya-xctl">${yaAxisSeg()}</div></div>`;
 const EXPAND = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>';
 // the head of a card: small = title + ⤢ ; enlarged = title + all the settings + ✕
 const yaHead = (k, title, sub, big, ctl = '') => `<div class="dm-card-head"><div><h3>${title}</h3><p>${sub.replace(/^\s*·\s*/, '').replace(/^[a-zà-ÿ]/, x => x.toUpperCase())}</p></div>${big ? `<div class="ya-ctl">${ctl}${state.yaL && state.yaL.base !== k ? `<button type="button" class="yx-x yx-rm" data-yxrm="${k}" data-tip="Retirer ce graphique" aria-label="Retirer ce graphique">✕</button>` : ''}</div>` : `<button type="button" class="ya-exp" data-yaexp="${k}" data-tip="Agrandir">${EXPAND}${yxBadge(k)}</button>`}</div>`;
@@ -4741,20 +4749,21 @@ function yaCardHtml(c, k, big) {
 function yaCurveCard(c, k, big) {
   const s = yaState(), ser = yaSeries(c, yaRange(k)), n = ser.pts.length - 1, pre = big ? 'x' : YA_PRE[k], last = ser.pts[n], first = ser.pts[0];
   const box = n ? `<div class="ya-cbox"><canvas id="${pre}ya-${k}-cv"></canvas><div class="ya-tip" id="${pre}ya-${k}-tip" hidden></div></div>` : `<div class="dm-box">${dmEmpty()}</div>`;
+  const plot = ySeg => big && n ? yaAxes(box, ySeg) : box;
   if (k === 'eq') {
     const u = yaU(c, s.eqUnit), L = yaLayers();
     const head = !n ? '' : u === 'cur' ? `${money(first.bal, c.cur)} → <b>${money(last.bal, c.cur)}</b> · <span class="${sgnCls(last.pct)}">${yaFmt(last.pct, 'pct', c)}</span>` : u === 'R' ? `<b class="${sgnCls(last.cr)}">${fR(last.cr)}</b> sur ${n} trades` : `<b class="${sgnCls(last.pct)}">${yaFmt(last.pct, 'pct', c)}</b> sur ${n} trades`;
-    return yaHead(k, '📈 Equity curve', `${yaSub(k)}${head ? ' · ' + head : ''}`, big, yaAxisSeg() + yaUnits(c, 'eqUnit', s.eqUnit) + yaSyncBtn(k))
-      + (big ? `<div class="ya-hov"><span>Afficher :</span>${YA_LAY.map(([q, l]) => `<button type="button" data-yalay="${q}" aria-pressed="${!!L[q]}"${q === 'movs' && u !== 'cur' ? ' disabled data-tip="Visible en $ seulement"' : ''}>${l}</button>`).join('')}</div>${yaHovRow(c)}` : '') + box;
+    return yaHead(k, '📈 Equity curve', `${yaSub(k)}${head ? ' · ' + head : ''}`, big, yaSyncBtn(k))
+      + (big ? `${u === 'cur' ? `<div class="ya-hov"><span>Afficher :</span>${YA_LAY.map(([q, l]) => `<button type="button" data-yalay="${q}" aria-pressed="${!!L[q]}">${l}</button>`).join('')}</div>` : ''}${yaHovRow(c)}` : '') + plot(yaUnits(c, 'eqUnit', s.eqUnit));
   }
   if (k === 'dd') {
     const du = yaU(c, s.ddUnit), mdd = ser.pts.reduce((a, p) => Math.min(a, yaDdVal(p, du)), 0), now = yaDdVal(last, du);
-    return yaHead(k, '📉 Drawdown', `${yaSub(k)} · pire <b class="${mdd < 0 ? 'neg' : ''}">${yaFmt(mdd, du, c)}</b> · aujourd’hui <b class="${now < 0 ? 'neg' : ''}">${yaFmt(now, du, c)}</b>`, big,
-      yaAxisSeg() + yaSeg('ddUnit', du, [{v: 'pct', l: '%', off: !c.cur}, {v: 'cur', l: esc(curLabel(c)), off: !c.cur}, {v: 'R', l: 'R'}]) + yaSyncBtn(k)) + (big ? yaHovRow(c) : '') + box;
+    return yaHead(k, '📉 Drawdown', `${yaSub(k)} · pire <b class="${mdd < 0 ? 'neg' : ''}">${yaFmt(mdd, du, c)}</b> · aujourd’hui <b class="${now < 0 ? 'neg' : ''}">${yaFmt(now, du, c)}</b>`, big, yaSyncBtn(k))
+      + (big ? yaHovRow(c) : '') + plot(yaSeg('ddUnit', du, [{v: 'pct', l: '%', off: !c.cur}, {v: 'cur', l: esc(curLabel(c)), off: !c.cur}, {v: 'R', l: 'R'}]));
   }
   const pu = yaU(c, s.plUnit);
-  return yaHead(k, '📊 P&L par trade', `${yaSub(k)} · ${n} trade${n > 1 ? 's' : ''}`, big, yaAxisSeg() + yaUnits(c, 'plUnit', s.plUnit) + yaSyncBtn(k))
-    + (big ? `<div class="ya-hov"><span>Afficher :</span>${[['rt', '▬ R/Trade'], ['cum', '〰️ Cumul']].map(([q, l]) => `<button type="button" data-yalg="${q}" aria-pressed="${!s.plHide[q] && (q !== 'rt' || pu === 'R')}"${q === 'rt' && pu !== 'R' ? ' disabled data-tip="Visible en R seulement"' : ''}>${l}</button>`).join('')}</div>${yaHovRow(c)}` : '') + box;
+  return yaHead(k, '📊 P&L par trade', `${yaSub(k)} · ${n} trade${n > 1 ? 's' : ''}`, big, yaSyncBtn(k))
+    + (big ? `<div class="ya-hov"><span>Afficher :</span>${[['rt', '▬ R/Trade'], ['cum', '〰️ Cumul']].map(([q, l]) => `<button type="button" data-yalg="${q}" aria-pressed="${!s.plHide[q] && (q !== 'rt' || pu === 'R')}"${q === 'rt' && pu !== 'R' ? ' disabled data-tip="Visible en R seulement"' : ''}>${l}</button>`).join('')}</div>${yaHovRow(c)}` : '') + plot(yaUnits(c, 'plUnit', s.plUnit));
 }
 /* ---------- the enlarged window and its layouts (« mises en page ») ----------
    state.yaL = the layout on screen: {base, id, name, rows: [[chart, …], …], set: its own settings (null = the page settings), dirty}
@@ -4809,17 +4818,16 @@ function yaRenderX(noDraw) {
 }
 function yxBar(c) {
   const L = state.yaL, lays = yxLays(L.base), ask = state.yxAsk, used = L.rows.flat(), left = YX_TYPES.filter(k => !used.includes(k)), multi = used.length > 1;
-  const list = `<span class="yx-lbl">📐 Mes mises en page :</span><button type="button" class="yx-lay" data-yxlay="" aria-pressed="${!L.id && !multi}">Graphique seul</button>${lays.map(l => `<button type="button" class="yx-lay" data-yxlay="${l.id}" aria-pressed="${L.id === l.id}">${esc(l.name)}${L.id === l.id && L.dirty ? ' •' : ''}</button>`).join('')}${!L.id && multi ? '<span class="yx-draft">Nouvelle mise en page · non enregistrée</span>' : ''}`;
-  let acts;
-  if (ask === 'del') acts = `<span class="yx-q">Supprimer « ${esc(L.name)} » ?</span><button type="button" class="yx-b danger" data-yxok>Supprimer</button><button type="button" class="yx-b" data-yxno>Annuler</button>`;
-  else if (ask) acts = `<input class="field yx-name" id="yx-name" maxlength="40" autocomplete="off" placeholder="Nom de la mise en page" value="${ask === 'ren' ? esc(L.name) : ''}"><button type="button" class="yx-b primary" data-yxok>${ask === 'ren' ? 'Renommer' : 'Enregistrer'}</button><button type="button" class="yx-b" data-yxno>Annuler</button>`;
-  else acts = `${left.length ? `<button type="button" class="acc-add yx-add" data-yxadd data-tip="Ajouter un graphique" aria-label="Ajouter un graphique">${PLUS}</button>` : ''}
-    ${multi && !L.id ? `<button type="button" class="yx-b primary" data-yxsave>💾 Enregistrer</button>` : ''}
-    ${L.id ? `<button type="button" class="yx-b${L.dirty ? ' primary' : ''}" data-yxsave${L.dirty ? '' : ' disabled'}>💾 Enregistrer</button><button type="button" class="yx-ic" data-yxren data-tip="Renommer" aria-label="Renommer">✏️</button><button type="button" class="yx-ic" data-yxdel data-tip="Supprimer" aria-label="Supprimer">🗑️</button>` : ''}`;
   const p = state.yxPos || 'below';
   const pop = left.length ? `<div class="yx-pop" id="yx-pop" hidden><small>Où le placer ?</small><div class="yx-pos">${[['above', '↑ Au-dessus'], ['below', '↓ En dessous'], ['left', '← À gauche'], ['right', '→ À droite']].map(([v, l]) => `<button type="button" data-yxpos="${v}" aria-pressed="${p === v}">${l}</button>`).join('')}</div>
     <small>Quel graphique ?</small><div class="yx-pick">${left.map(k => `<button type="button" data-yxk="${k}">${YX_NAMES[k]}</button>`).join('')}</div></div>` : '';
-  return `<div class="yx-bar"><div class="yx-lays">${list}</div><div class="yx-acts">${acts}<button type="button" class="yx-x" data-yaexp="close" aria-label="Fermer">✕</button></div>${pop}</div>`;
+  const list = `<span class="yx-lbl">📐 Mes mises en page :</span><button type="button" class="yx-lay" data-yxlay="" aria-pressed="${!L.id && !multi}">Graphique seul</button>${lays.map(l => `<button type="button" class="yx-lay" data-yxlay="${l.id}" aria-pressed="${L.id === l.id}">${esc(l.name)}${L.id === l.id && L.dirty ? ' •' : ''}</button>`).join('')}${!L.id && multi ? '<span class="yx-draft">Nouvelle mise en page · non enregistrée</span>' : ''}${!ask && left.length ? `<span class="yx-addw"><button type="button" class="acc-add yx-add" data-yxadd data-tip="Ajouter un graphique" aria-label="Ajouter un graphique">${PLUS}</button>${pop}</span>` : ''}`;
+  let acts;
+  if (ask === 'del') acts = `<span class="yx-q">Supprimer « ${esc(L.name)} » ?</span><button type="button" class="yx-b danger" data-yxok>Supprimer</button><button type="button" class="yx-b" data-yxno>Annuler</button>`;
+  else if (ask) acts = `<input class="field yx-name" id="yx-name" maxlength="40" autocomplete="off" placeholder="Nom de la mise en page" value="${ask === 'ren' ? esc(L.name) : ''}"><button type="button" class="yx-b primary" data-yxok>${ask === 'ren' ? 'Renommer' : 'Enregistrer'}</button><button type="button" class="yx-b" data-yxno>Annuler</button>`;
+  else acts = `${multi && !L.id ? `<button type="button" class="yx-b primary" data-yxsave>💾 Enregistrer</button>` : ''}
+    ${L.id ? `<button type="button" class="yx-b${L.dirty ? ' primary' : ''}" data-yxsave${L.dirty ? '' : ' disabled'}>💾 Enregistrer</button><button type="button" class="yx-ic" data-yxren data-tip="Renommer" aria-label="Renommer">✏️</button><button type="button" class="yx-ic" data-yxdel data-tip="Supprimer" aria-label="Supprimer">🗑️</button>` : ''}`;
+  return `<div class="yx-bar"><div class="yx-lays">${list}</div><div class="yx-acts">${acts}<button type="button" class="yx-x" data-yaexp="close" aria-label="Fermer">✕</button></div></div>`;
 }
 function yxWire() {
   const inp = $('#yx-name'); if (!inp) return;
@@ -4900,8 +4908,18 @@ const yaCross = {id: 'yaCross',
   afterDatasetsDraw(ch, _a, op) {
     const i = ch.$hi; if (i == null) return;
     const a = ch.chartArea, g = ch.ctx, pt = ch.getDatasetMeta(0).data[i]; if (!pt) return;
-    const px = ch.scales.x.getPixelForValue(i);
-    g.save(); g.strokeStyle = css('--fg') + '55'; g.lineWidth = 1; g.setLineDash([4, 4]); g.beginPath(); g.moveTo(px, a.top); g.lineTo(px, a.bottom); g.stroke(); g.setLineDash([]);
+    const px = ch.scales.x.getPixelForValue(i), T = op && op.tag ? op.tag(i) : null;
+    g.save(); g.strokeStyle = css('--fg') + '55'; g.lineWidth = 1; g.setLineDash([4, 4]); g.beginPath(); g.moveTo(px, a.top); g.lineTo(px, a.bottom); g.stroke();
+    const py = T && T.v != null && isFinite(T.v) ? ch.scales.y.getPixelForValue(T.v) : null;
+    if (py != null && py >= a.top - 1 && py <= a.bottom + 1) { g.beginPath(); g.moveTo(a.left, py); g.lineTo(a.right, py); g.stroke(); }
+    g.setLineDash([]);
+    if (T) {
+      const pill = (txt, x, y, align) => { g.font = "600 11px 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif"; const w = g.measureText(txt).width + 12, h = 19;
+        let x0 = align === 'right' ? x - w : x - w / 2; x0 = Math.max(2, Math.min(ch.width - w - 2, x0));
+        g.fillStyle = css('--fg'); g.beginPath(); g.roundRect(x0, y, w, h, 5); g.fill(); g.fillStyle = css('--bg'); g.textBaseline = 'middle'; g.textAlign = 'left'; g.fillText(txt, x0 + 6, y + h / 2 + .5); };
+      if (T.x) pill(T.x, px, a.bottom + 4, 'center');
+      if (py != null && T.y && py >= a.top - 1 && py <= a.bottom + 1) pill(T.y, a.left - 4, py - 9.5, 'right');
+    }
     if (op && op.line) { g.restore(); return; }
     const col = (op && op.dot) ? op.dot(i) : css('--fg');
     g.fillStyle = col + '33'; g.beginPath(); g.arc(pt.x, pt.y, 9, 0, Math.PI * 2); g.fill();
@@ -4931,15 +4949,16 @@ function yaKill(k) { const ch = yaCh[k]; if (ch) { const i = charts.indexOf(ch);
 function yaDrawCurves(c, pre, k) {
   const K = {eq: pre + 'eq', dd: pre + 'dd', pa: pre + 'pa'}; yaKill(K[k]);
   const s = yaState(), cv = k === 'eq' && $('#' + pre + 'ya-eq-cv'), dv = k === 'dd' && $('#' + pre + 'ya-dd-cv'), pv = k === 'pa' && $('#' + pre + 'ya-pa-cv'), any = cv || dv || pv; if (!any) return;
-  const L = pre === 'x' ? yaLayers() : {movs: true, base: true, months: true};
+  const L = pre === 'x' ? yaLayers() : {movs: true};
   const r = yaRange(k), ser = yaSeries(c, r), P = ser.pts, u = yaU(c, s.eqUnit), du = yaU(c, s.ddUnit), pu = yaU(c, s.plUnit);
   const fg = css('--fg'), win = css('--win'), loss = css('--loss'), muted = css('--muted'), line = css('--line'), accent = css('--accent');
   const vals = P.map(p => yaEqVal(p, u)), dds = P.map(p => yaDdVal(p, du)), base = u === 'cur' ? ser.start : 0;
   const bounds = []; for (let k = 2; k < P.length; k++) if (P[k].t.date.slice(0, 7) !== P[k - 1].t.date.slice(0, 7)) bounds.push(k);
-  const byDate = s.axis === 'date', seps = byDate && L.months ? bounds : [];
+  const byDate = s.axis === 'date', seps = [];
   // dates: a month name where the month starts, skipped when it would touch the previous one
   const gap = Math.ceil(46 / Math.max(((any.clientWidth || 800) - 90) / Math.max(P.length, 1), 0.01)), shown = new Set(); let lastK = -1e9;
-  for (let k = 1; k < P.length; k++) if (k === 1 || P[k].t.date.slice(0, 7) !== P[k - 1].t.date.slice(0, 7)) { if (k - lastK >= gap) { shown.add(k); lastK = k; } }
+  for (let k = 1; k < P.length; k++) if (k === 1 || P[k].t.date.slice(0, 7) !== P[k - 1].t.date.slice(0, 7)) shown.add(k); // every month of the period
+  const xTag = i => !P[i] || !P[i].t ? 'Départ' : byDate ? dShort(P[i].t.date) : `Trade ${i}`;
   const font = {family: "'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif", size: 11.5};
   const xTicks = {color: muted, font, maxRotation: 0, autoSkip: !byDate, maxTicksLimit: byDate ? 400 : 14,
     callback: v => byDate ? (shown.has(v) ? MONTHS_FR[+P[v].t.date.slice(5, 7) - 1] : '') : v === 0 ? 'Départ' : String(v)};
@@ -4954,14 +4973,14 @@ function yaDrawCurves(c, pre, k) {
   if (cv) { yaCh[K.eq] = new Chart(cv, {type: 'line', plugins: [yaCross, yaMarks], data: {labels, datasets: [{data: vals, borderColor: fg, borderWidth: 2.4, tension: 0.32, cubicInterpolationMode: 'monotone', pointRadius: 0,
       fill: {target: {value: base}, above: win + '24', below: loss + '2e'}}]},
     options: {...common, scales: {x: xShown, y: {grid: {color: line}, border: {display: false}, afterFit: yFit, ticks: {color: muted, font, maxTicksLimit: 6, callback: v => yaFmt0(v, u, c)}}},
-      plugins: {legend: {display: false}, tooltip: {enabled: false}, yaCross: {bounds: seps, dot: i => vals[i] >= base ? win : loss},
-        yaMarks: {glow: fg + '40', base: L.base ? base : null, movs, mark: L.peak && pk > 0 && vals[pk] > base ? {i: pk, txt: `Plus haut · ${yaFmt(vals[pk], u, c, u !== 'cur')}`, color: win} : null, end: vals[vals.length - 1] >= base ? win : loss}}}});
+      plugins: {legend: {display: false}, tooltip: {enabled: false}, yaCross: {bounds: seps, dot: i => vals[i] >= base ? win : loss, tag: i => ({x: xTag(i), v: vals[i], y: u === 'cur' ? money(vals[i], c.cur) : yaFmt(vals[i], u, c)})},
+        yaMarks: {glow: fg + '40', base: null, movs, mark: null, end: vals[vals.length - 1] >= base ? win : loss}}}});
   charts.push(yaCh[K.eq]); }
   const wi = dds.reduce((b, v, i) => v < dds[b] ? i : b, 0);
   if (dv) { yaCh[K.dd] = new Chart(dv, {type: 'line', plugins: [yaCross, yaMarks], data: {labels, datasets: [{data: dds, borderColor: loss, borderWidth: 1.6, tension: 0.3, cubicInterpolationMode: 'monotone', pointRadius: 0, fill: {target: 'origin', below: loss + '30', above: 'transparent'}}]},
     options: {...common, layout: {padding: {top: 4, right: 12, left: 0}}, scales: {x: xShown,
       y: {max: 0, grid: {color: line}, border: {display: false}, afterFit: yFit, ticks: {color: muted, font, maxTicksLimit: 3, callback: v => yaFmt0(v, du, c)}}},
-      plugins: {legend: {display: false}, tooltip: {enabled: false}, yaCross: {bounds: seps, dot: () => loss}, yaMarks: {mark: dds[wi] < 0 ? {i: wi, txt: `Pire · ${yaFmt(dds[wi], du, c)}`, color: loss, below: true} : null}}}});
+      plugins: {legend: {display: false}, tooltip: {enabled: false}, yaCross: {bounds: seps, dot: () => loss, tag: i => ({x: xTag(i), v: dds[i], y: yaFmt(dds[i], du, c)})}, yaMarks: {mark: dds[wi] < 0 ? {i: wi, txt: `Pire · ${yaFmt(dds[wi], du, c)}`, color: loss, below: true} : null}}}});
   charts.push(yaCh[K.dd]); }
   // P&L of each trade, in the slot of its point on the curve (slot 0 = the start, no bar)
   const colOf = t => t.res === 'win' ? win : t.res === 'loss' ? loss : muted;
@@ -4983,7 +5002,7 @@ function yaDrawCurves(c, pre, k) {
     options: {...common, layout: {padding: {top: 6, right: 12, left: 0}}, scales: {x: {offset: true, grid: {display: false}, border: {color: line}, ticks: xTicks},
       y: {min: lo, max: hi, grid: {color: line}, border: {display: false}, afterFit: yFit, ticks: {color: muted, font, stepSize: step, maxTicksLimit: 9, callback: v => yaFmt0(v, pu, c)}},
       ycum: yc},
-      plugins: {legend: {display: false}, tooltip: {enabled: false}, yaCross: {bounds: seps, line: true}}}});
+      plugins: {legend: {display: false}, tooltip: {enabled: false}, yaCross: {bounds: seps, line: true, tag: i => ({x: xTag(i), v: barV[i], y: barV[i] == null ? '' : yaFmt(barV[i], pu, c)})}}}});
   charts.push(yaCh[K.pa]); }
   // the mouse: same trade on the three charts, a card with the chosen details, drag on the curve to choose a period
   const idx = (ch, e) => { const x = ch.scales.x, b = ch.canvas.getBoundingClientRect(); return Math.max(0, Math.min(P.length - 1, Math.round(x.getValueForPixel(e.clientX - b.left)))); };
@@ -5019,10 +5038,10 @@ function yaTipFill(pre = '') {
   const t = p.t, u = yaU(c, s.eqUnit), du = yaU(c, s.ddUnit);
   const row = (ico, l, v, cls = '') => `<div class="ya-tr"><span>${ico} ${l}</span><b class="num ${cls}">${v}</b></div>`;
   let html = '';
-  if (!t) html = `<div class="ya-th">Début de la période</div>${c.cur ? row('💰', 'Solde', money(p.bal, c.cur)) : ''}`;
+  if (!t) html = h.bal && c.cur ? row('💰', 'Solde de départ', money(p.bal, c.cur)) : '';
   else {
     const top = [h.date ? `<span>${dLong(t.date)}${t.time ? ' · ' + t.time : ''}</span>` : '', h.asset ? `<span class="ya-ta">${classOf(t.asset_class).emoji} ${esc(t.asset)} <i class="${t.side === 'short' ? 'sh' : 'lg'}">${t.side === 'short' ? 'Short' : 'Long'}</i></span>` : ''].filter(Boolean).join('');
-    html = `<div class="ya-th">${top || `Trade n°${i}`}<small>Trade n°${i}</small></div>`;
+    html = top ? `<div class="ya-th">${top}</div>` : '';
     if (h.bal && c.cur) html += row('💰', 'Solde', money(p.bal, c.cur));
     if (h.tcur && c.cur) html += row('💵', 'Trade', money(t.net, c.cur, true), sgnCls(t.net));
     if (h.tR) html += row('🎯', 'Trade', fR(t.rReal), sgnCls(t.rReal));
@@ -5031,7 +5050,7 @@ function yaTipFill(pre = '') {
     if (h.dd) { const v = yaDdVal(p, du); html += row('📉', 'Drawdown', v ? yaFmt(v, du, c) : 'au plus haut', v ? 'neg' : 'pos'); }
     if (p.mov && c.cur) html += row(p.mov > 0 ? '🔷' : '🔶', p.mov > 0 ? 'Dépôt avant' : 'Retrait avant', money(p.mov, c.cur, true));
   }
-  tip.innerHTML = html;
+  tip.innerHTML = html; tip.classList.toggle('off', !html); if (!html) return;
   const box = tip.parentElement.getBoundingClientRect(), w = tip.offsetWidth, a = ch.chartArea, m = ch.getDatasetMeta(0).data[i];
   const pt = {x: ch.scales.x.getPixelForValue(i), y: m && isFinite(m.y) ? m.y : (a.top + a.bottom) / 2};
   let x = pt.x + 18; if (x + w > box.width - 6) x = pt.x - w - 18;

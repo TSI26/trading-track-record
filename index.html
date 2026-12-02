@@ -5042,7 +5042,8 @@ function yaDrawCurves(c, pre, k) {
   const byDate = s.axis === 'date', seps = [];
   // dates: a month name where the month starts, skipped when it would touch the previous one
   const gap = Math.ceil(46 / Math.max(((any.clientWidth || 800) - 90) / Math.max(P.length, 1), 0.01)), shown = new Set(); let lastK = -1e9;
-  for (let k = 1; k < P.length; k++) if (k === 1 || P[k].t.date.slice(0, 7) !== P[k - 1].t.date.slice(0, 7)) shown.add(k); // every month of the period
+  // enlarged: every month of the period · on the page: a month is skipped when it would touch the previous one
+  for (let k = 1; k < P.length; k++) if (k === 1 || P[k].t.date.slice(0, 7) !== P[k - 1].t.date.slice(0, 7)) { if (pre === 'x' || k - lastK >= gap) { shown.add(k); lastK = k; } }
   const xTag = i => !P[i] || !P[i].t ? 'Départ' : byDate ? dShort(P[i].t.date) : `Trade ${i}`;
   const font = {family: "'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif", size: 11.5};
   const xTicks = {color: muted, font, maxRotation: 0, autoSkip: !byDate, maxTicksLimit: byDate ? 400 : 14,
@@ -5111,6 +5112,8 @@ function yaUp(e) {
 function yaHi(i, ser, c, pre = '', k) {
   ['eq', 'dd', 'pa'].forEach(q => { const ch = yaCh[pre + q]; if (!ch || !ch.canvas || !ch.canvas.isConnected) return; if (ch.$hi !== i || ch.$sel) { ch.$hi = i; if (!ch.$raf) ch.$raf = requestAnimationFrame(() => { ch.$raf = 0; if (ch.canvas && ch.canvas.isConnected) ch.update('none'); }); } });
   if (pre === 'x') return yxStatsFill(i, ser, c);
+  ['eq', 'dd', 'pa'].forEach(q => { const t = $('#' + pre + 'ya-' + q + '-tip'); if (t) t.hidden = true; });
+  if (pre !== 'x') return; // on the page: the crosshair only, no card
   // the card of details sits on the chart under the mouse (the line goes through all of them)
   ['eq', 'dd', 'pa'].forEach(q => { const t = $('#' + pre + 'ya-' + q + '-tip'); if (t && (i == null || q !== k)) t.hidden = true; });
   if (i == null || !ser || !k) return;

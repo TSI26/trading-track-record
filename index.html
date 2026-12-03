@@ -303,7 +303,17 @@ button{cursor:pointer}
 .acc-foot svg{width:17px;height:17px;color:var(--muted)}
 
 /* ===== account window ===== */
-.panel.wide{max-width:640px}
+.panel.wide{max-width:940px}
+/* the account window: the main settings on the left, the details on the right → everything fits on the screen */
+.acc-cols{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:0 26px}
+.acc-col{min-width:0}
+.acc-col+.acc-col{border-left:1px solid var(--line);padding-left:26px}
+.acc-col+.acc-col .fsec-title{margin-top:2px}
+.m-phone .acc-cols{grid-template-columns:1fr}
+.m-phone .acc-col+.acc-col{border-left:0;padding-left:0}
+.m-phone .acc-col+.acc-col .fsec{border-top:1px solid var(--line);margin-top:12px;padding-top:4px}
+.m-phone .acc-col+.acc-col .fsec-title{margin-top:12px}
+@media (max-width:820px){.acc-cols{grid-template-columns:1fr}.acc-col+.acc-col{border-left:0;padding-left:0}.acc-col+.acc-col .fsec{border-top:1px solid var(--line);margin-top:12px;padding-top:4px}.acc-col+.acc-col .fsec-title{margin-top:12px}}
 .panel-sub{margin:3px 0 0;font-size:12.5px;color:var(--muted)}
 .req{color:var(--accent);font-weight:700}
 .fsec{border-top:1px solid var(--line);padding-top:4px;margin-top:12px}
@@ -339,7 +349,12 @@ button{cursor:pointer}
 .prof-head h2{margin:0;font-family:var(--font-display);font-size:21px}
 .prof-head p{margin:2px 0 0;color:var(--muted);font-size:13px}
 .prof-grid{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));margin-top:10px}
-.prof-form{display:flex;flex-direction:column;gap:10px;max-width:440px}
+.prof-form{display:flex;flex-direction:column;gap:10px;max-width:520px}
+.prof-col{display:flex;flex-direction:column;gap:10px}
+.prof-col>.set-block:first-child{flex:1}
+.pf-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pf-two .a-field em{font-style:normal;font-weight:500;color:var(--muted);font-size:11.5px;margin-left:4px}
+.m-phone .pf-two{grid-template-columns:1fr}
 .prof-form .a-field .field{font-size:15px;padding:10px 12px;background:var(--bg)}
 .prof-msg{font-size:13.5px;line-height:1.4}
 .prof-msg.err{color:var(--loss)} .prof-msg.ok{color:var(--win)}
@@ -1095,6 +1110,7 @@ body.yx-open{overflow:hidden}
 .fi-pics.drag{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 6%,var(--surface))}
 .fi-grid{display:grid;grid-template-columns:repeat(var(--cols,4),minmax(0,1fr));gap:14px}
 .fi-img{position:relative;margin:0;aspect-ratio:16 / 10;border-radius:12px;overflow:hidden;background:var(--surface-2);border:1px solid var(--line);cursor:zoom-in}
+.m-desk .wrap:has(.prof-top){padding-bottom:20px}
 .prof-top{display:flex;gap:20px;align-items:stretch}
 .prof-me{flex:1;min-width:0}
 .prof-sess{flex:none;width:300px;padding:16px 18px;border-radius:14px;border:1px solid var(--line);background:var(--surface-2);display:flex;flex-direction:column;align-items:flex-start}
@@ -3814,6 +3830,7 @@ function renderProfile() {
       </div>` : ''}
     </div>
     ${cloud ? `<div class="prof-grid">
+      <div class="prof-col">
       <div class="set-block" style="margin:0">
         <h3>Changer d’adresse e-mail</h3>
         <p>Tu recevras un lien de confirmation. Le changement ne se fait qu’après ton clic (Supabase peut aussi demander une confirmation sur ton ancienne adresse).</p>
@@ -3823,26 +3840,25 @@ function renderProfile() {
           ${msg(prof.msgE)}
         </form>
       </div>
+      ${state.isAdmin ? '' : `<div class="set-block pf-danger" style="margin:0">
+        <h3>Supprimer mon compte</h3>
+        <p>Efface définitivement ton compte : ton adresse e-mail, ton mot de passe, tes comptes de trading, tous tes trades, tes captures et tes réglages. <b>Rien ne pourra être récupéré.</b></p>
+        <button class="ghost danger-ghost" type="button" data-act="delme">🗑️ Supprimer mon compte</button>
+      </div>`}
+      </div>
       <div class="set-block" style="margin:0">
         <h3>Changer de mot de passe</h3>
-        <p>Pour ta sécurité, ton mot de passe actuel t’est demandé. L’œil affiche ce que tu tapes pendant 10 secondes.</p>
+        <p>Pour ta sécurité, ton mot de passe actuel t’est demandé. Le nouveau doit faire 6 caractères minimum. L’œil affiche ce que tu tapes pendant 10 secondes.</p>
         <form class="prof-form" id="f-pass" novalidate>
           ${pwField('pf-cur', 'Mot de passe actuel', 'new-password')}
           <div class="pf-forgot">${prof.busyR ? '<span class="a-hint">Envoi du lien…</span>' : `<button class="a-link" type="button" data-act="pfforgot"${prof.sentAt && Date.now() - prof.sentAt < 60000 ? ' disabled' : ''}>Mot de passe oublié ?</button>`}</div>
           ${msg(prof.msgR)}
-          ${pwField('pf-n1', 'Nouveau mot de passe', 'new-password')}
-          <div class="a-hint" style="margin-top:-4px">6 caractères minimum.</div>
-          ${pwField('pf-n2', 'Confirme le nouveau mot de passe', 'new-password')}
+          <div class="pf-two">${pwField('pf-n1', 'Nouveau mot de passe', 'new-password')}${pwField('pf-n2', 'Confirme le nouveau', 'new-password')}</div>
           <button class="primary" type="submit" ${prof.busyP ? 'disabled' : ''}>${prof.busyP ? 'Vérification…' : 'Changer de mot de passe'}</button>
           ${msg(prof.msgP)}
         </form>
       </div>
-    </div>
-    ${state.isAdmin ? '' : `<div class="set-block pf-danger" style="margin-top:10px">
-      <h3>Supprimer mon compte</h3>
-      <p>Efface définitivement ton compte : ton adresse e-mail, ton mot de passe, tes comptes de trading, tous tes trades, tes captures et tes réglages. <b>Rien ne pourra être récupéré.</b></p>
-      <button class="ghost danger-ghost" type="button" data-act="delme">🗑️ Supprimer mon compte</button>
-    </div>`}` : ''}`;
+    </div>` : ''}`;
   if (!cloud) return;
   [['pf-email', 'email'], ['pf-cur', 'cur'], ['pf-n1', 'n1'], ['pf-n2', 'n2']].forEach(([id, k]) => { const n = document.getElementById(id); n.value = prof[k]; n.addEventListener('input', () => { prof[k] = n.value; }); });
   $('#f-email').addEventListener('submit', e => { e.preventDefault(); changeEmail(); });
@@ -6169,6 +6185,7 @@ function accountPanelHtml(c) {
   return `
     <div class="panel-head"><h2 id="p-title">${f.id ? 'Modifier le compte' : 'Nouveau compte de trading'}</h2><button class="x" type="button" data-close aria-label="Fermer">${X_ICON}</button></div>
 
+    <div class="acc-cols"><div class="acc-col">
     <section class="fsec">
       <label class="fl" for="a-name">Nom du compte ${req}</label>
       <input id="a-name" class="field" maxlength="40" placeholder="Ex. IC Markets, FTMO 100K…" value="${esc(f.name)}" autocomplete="off">
@@ -6209,6 +6226,7 @@ function accountPanelHtml(c) {
       <p class="fhint">En % du capital de départ, comme les annoncent les prop firms.</p>
     </section>
 
+    </div><div class="acc-col">
     <section class="fsec">
       <div class="fsec-title">Détails <em>facultatif</em></div>
       <div class="row2">
@@ -6222,6 +6240,7 @@ function accountPanelHtml(c) {
       <div class="fl">Couleur</div>
       <div class="swatches" role="radiogroup" aria-label="Couleur du compte">${ACC_COLORS.map(col => `<button type="button" role="radio" class="swatch" data-acolor="${col}" style="--c:${col}" aria-checked="${f.color === col}" aria-label="Couleur ${col}"></button>`).join('')}</div>
     </section>
+    </div></div>
 
     ${f.id ? `<label class="check" style="margin-top:14px"><input id="a-archived" type="checkbox" ${f.archived ? 'checked' : ''}>Compte archivé : il reste dans l’historique mais n’est plus proposé pour saisir des trades</label>` : ''}
     <div class="err" id="p-err" role="alert">${esc(f.err)}</div>

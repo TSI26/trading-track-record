@@ -1095,6 +1095,10 @@ body.yx-open{overflow:hidden}
 .fi-pics.drag{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 6%,var(--surface))}
 .fi-grid{display:grid;grid-template-columns:repeat(var(--cols,4),minmax(0,1fr));gap:14px}
 .fi-img{position:relative;margin:0;aspect-ratio:16 / 10;border-radius:12px;overflow:hidden;background:var(--surface-2);border:1px solid var(--line);cursor:zoom-in}
+.fi-hint{font-size:12px;font-weight:500;color:var(--muted);margin-left:8px;letter-spacing:0;text-transform:none}
+.fi-img.drag{box-shadow:0 0 0 2px var(--accent),0 18px 40px rgba(0,0,0,.4);transform:scale(1.03);cursor:grabbing}
+.fi-img.fi-ph{border:2px dashed color-mix(in srgb,var(--accent) 55%,var(--line));background:color-mix(in srgb,var(--accent) 7%,transparent);cursor:default}
+body.fi-dragging,body.fi-dragging *{cursor:grabbing!important;user-select:none}
 .fi-img img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .35s cubic-bezier(.2,.8,.3,1)}
 .fi-img:hover img{transform:scale(1.03)}
 .fi-img.broken{cursor:default}
@@ -2751,8 +2755,8 @@ function render() {
   applyMode();
   if (state.view === 'admin' && !state.isAdmin) state.view = 'dash';
   if (state.view === 'more' && state.mode === 'desk') state.view = 'dash';
-  document.querySelectorAll('.side-nav [data-view]').forEach(b => { if (b.dataset.view === state.view || (state.view === 'fiche' && b.dataset.view === 'journal')) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
-  document.querySelectorAll('.mtab[data-view]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.view === state.view || (state.view === 'fiche' && b.dataset.view === 'journal') || (b.dataset.view === 'more' && MORE_VIEWS.includes(state.view)))));
+  document.querySelectorAll('.side-nav [data-view]').forEach(b => { if (b.dataset.view === state.view || (state.view === 'fiche' && b.dataset.view === (ficheFrom() === 'dash' ? 'dash' : 'journal'))) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  document.querySelectorAll('.mtab[data-view]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.view === state.view || (state.view === 'fiche' && b.dataset.view === (ficheFrom() === 'dash' ? 'dash' : 'journal')) || (b.dataset.view === 'more' && MORE_VIEWS.includes(state.view)))));
   destroyCharts();
   const c = ctx();
   renderSideBal(c);
@@ -3982,7 +3986,20 @@ function renderAdmin() {
 const FI_MAX = 5; // pictures per trade
 const FI_EXPLAIN = '📊 Contexte du marché :\n\n\n🎯 Pourquoi je suis entré :\n\n\n🛡️ Gestion du trade (stop, objectif) :\n\n\n🚪 Sortie :\n';
 const fi = {saving: 0, saved: 0, timer: null, pending: {}, uploads: 0};
-function openFiche(id) { if (state.view === 'fiche' && state.ficheId !== id) flushFiche(state.ficheId); state.ficheId = id; lsSet('ttr-fiche', id); go('fiche'); }
+// from = where « Retour » goes back to: 'journal' (Mes trades) or 'dash' (the monthly dashboard, at the same place in the page)
+// the arrows ‹ › between trades keep where the fiche was opened from
+function openFiche(id, from) {
+  if (state.view === 'fiche' && state.ficheId !== id) flushFiche(state.ficheId);
+  if (from || state.view !== 'fiche') { state.ficheFrom = from || 'journal'; lsSet('ttr-fiche-from', state.ficheFrom); }
+  if (state.ficheFrom === 'dash' && state.view === 'dash') state.ficheBackY = scrollY;
+  state.ficheId = id; lsSet('ttr-fiche', id); go('fiche');
+}
+const ficheFrom = () => state.ficheFrom || (state.ficheFrom = lsGet('ttr-fiche-from', 'journal'));
+function ficheBack() {
+  if (ficheFrom() !== 'dash') return go('journal');
+  const y = state.ficheBackY || 0; go('dash');
+  if (y) requestAnimationFrame(() => scrollTo(0, y));
+}
 function ficheTrade(c) {
   const d = data(), raw = d.trades.find(t => t.id === state.ficheId);
   if (!raw) return null;
@@ -4028,7 +4045,7 @@ function renderFiche(c) {
     </section>`;
   el.innerHTML = `${demoFlag()}<div class="fi" data-id="${t.id}" data-sig="${esc(sig)}">
     <div class="fi-top">
-      <button type="button" class="fi-back" data-view="journal"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M9 2L4 7l5 5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>Mes trades</button>
+      <button type="button" class="fi-back" data-ficheback><svg width="14" height="14" viewBox="0 0 14 14"><path d="M9 2L4 7l5 5" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/></svg>${ficheFrom() === 'dash' ? ({overview: 'Vue d’ensemble', month: 'Dashboard mensuel', year: 'Dashboard annuel'}[state.dtab || lsGet('ttr-dtab', 'overview')] || 'Dashboard') : 'Mes trades'}</button>
       <div class="fi-nav">${arrow(-1, nb.older)}<span class="num">${nb.pos > -1 ? `${nb.n - nb.pos} / ${nb.n}` : ''}</span>${arrow(1, nb.newer)}</div>
       <span class="fi-save" id="fi-save" aria-live="polite"></span>
       ${ro ? '' : `<div class="fi-acts">${t.open ? `<button type="button" class="jt-close" data-trclose="${t.id}">Clôturer</button>` : ''}<button type="button" class="ghost" data-edit="${t.id}">✏️ Modifier</button><button type="button" class="ghost fi-del" data-trdel="${t.id}">🗑️</button></div>`}
@@ -4051,9 +4068,9 @@ function renderFiche(c) {
       </div>
     </section>
     <section class="fi-card fi-pics" id="fi-pics">
-      <div class="fi-card-head"><h3>📸 Captures <span class="fi-count">${imgs.length} / ${FI_MAX}</span></h3>${!ro && imgs.length + fi.uploads < FI_MAX ? `<button type="button" class="acc-add fi-plus" id="fi-add" aria-label="Ajouter une capture" data-tip="Ajouter une capture (ou Ctrl + V)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>` : ''}</div>
+      <div class="fi-card-head"><h3>📸 Captures <span class="fi-count">${imgs.length} / ${FI_MAX}</span>${!ro && imgs.length > 1 ? '<span class="fi-hint">· maintiens une capture pour la déplacer</span>' : ''}</h3>${!ro && imgs.length + fi.uploads < FI_MAX ? `<button type="button" class="acc-add fi-plus" id="fi-add" aria-label="Ajouter une capture" data-tip="Ajouter une capture (ou Ctrl + V)"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>` : ''}</div>
       <div class="fi-grid" style="--cols:${Math.max(4, imgs.length + fi.uploads)}">
-        ${imgs.map((x, i) => `<figure class="fi-img" data-fimg="${i}"><img alt="Capture ${i + 1}" data-path="${esc(x.p)}" ${imgCached(x.p) ? `src="${esc(imgCached(x.p))}"` : ''} decoding="async">${ro ? '' : `<button type="button" class="fi-img-del" data-fimgdel="${i}" aria-label="Supprimer cette capture" data-tip="Supprimer">✕</button>`}</figure>`).join('')}
+        ${imgs.map((x, i) => `<figure class="fi-img" data-fimg="${i}"><img alt="Capture ${i + 1}" draggable="false" data-path="${esc(x.p)}" ${imgCached(x.p) ? `src="${esc(imgCached(x.p))}"` : ''} decoding="async">${ro ? '' : `<button type="button" class="fi-img-del" data-fimgdel="${i}" aria-label="Supprimer cette capture" data-tip="Supprimer">✕</button>`}</figure>`).join('')}
         ${Array.from({length: fi.uploads}, () => `<figure class="fi-img up"><span class="fi-spin"></span><small>Compression…</small></figure>`).join('')}
         ${!ro && !imgs.length && !fi.uploads ? `<p class="fi-empty">Aucune capture pour l’instant. Fais Ctrl + V sur la page pour coller une capture TradingView, ou clique sur le <b>+</b>.</p>` : ''}
         ${ro && !imgs.length ? `<p class="fi-empty">Aucune capture.</p>` : ''}
@@ -4151,6 +4168,48 @@ function bindFiche(t) {
     box.addEventListener('dragleave', e => { if (!box.contains(e.relatedTarget)) box.classList.remove('drag'); });
     box.addEventListener('drop', e => { e.preventDefault(); box.classList.remove('drag'); addPictures(t.id, [...(e.dataTransfer.files || [])]); });
   }
+  if (!ro) fiPicsMove(t);
+}
+// hold a capture and drag it: it follows the mouse, the others slide aside, it is saved in its new place when let go
+function fiPicsMove(t) {
+  const grid = $('.fi-grid'); if (!grid) return;
+  grid.addEventListener('pointerdown', e => {
+    const fig = e.target.closest('.fi-img[data-fimg]'); if (e.button !== 0 || !fig || e.target.closest('button') || (t.imgs || []).length < 2) return;
+    e.preventDefault();
+    const x0 = e.clientX, y0 = e.clientY; let on = false, ph = null, dx = 0, dy = 0, lock = 0;
+    const flip = fn => { const els = [...grid.querySelectorAll('.fi-img[data-fimg]:not(.drag), .fi-ph')], before = new Map(els.map(x => [x, x.getBoundingClientRect()]));
+      fn(); els.forEach(x => { const a = before.get(x), b = x.getBoundingClientRect(), mx = a.left - b.left, my = a.top - b.top; if (!mx && !my) return;
+        x.style.transition = 'none'; x.style.transform = `translate(${mx}px,${my}px)`; void x.offsetWidth; x.style.transition = 'transform .24s cubic-bezier(.2,.85,.25,1)'; x.style.transform = ''; });
+      lock = Date.now() + 120; };
+    const move = ev => {
+      if (!on) { if (Math.hypot(ev.clientX - x0, ev.clientY - y0) < 6) return; on = true;
+        const r = fig.getBoundingClientRect(); dx = x0 - r.left; dy = y0 - r.top;
+        ph = document.createElement('figure'); ph.className = 'fi-img fi-ph'; grid.insertBefore(ph, fig);
+        fig.classList.add('drag'); document.body.classList.add('fi-dragging');
+        Object.assign(fig.style, {position: 'fixed', left: r.left + 'px', top: r.top + 'px', width: r.width + 'px', height: r.height + 'px', zIndex: 80, pointerEvents: 'none', margin: 0}); }
+      fig.style.left = (ev.clientX - dx) + 'px'; fig.style.top = (ev.clientY - dy) + 'px';
+      if (Date.now() < lock) return;
+      const hit = document.elementFromPoint(ev.clientX, ev.clientY), over = hit && hit.closest('.fi-grid .fi-img[data-fimg]:not(.drag)');
+      if (!over) return;
+      const r = over.getBoundingClientRect(), after = ev.clientX > r.left + r.width / 2;
+      if (after ? over.nextElementSibling === ph : over.previousElementSibling === ph) return;
+      flip(() => grid.insertBefore(ph, after ? over.nextElementSibling : over));
+    };
+    const up = () => { removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
+      if (!on) return;
+      // a click right after a drag must not open the big view
+      const eat = ev => { ev.stopPropagation(); ev.preventDefault(); }; addEventListener('click', eat, {capture: true, once: true}); setTimeout(() => removeEventListener('click', eat, {capture: true}), 0);
+      const tr = ph.getBoundingClientRect();
+      fig.style.transition = 'left .2s cubic-bezier(.2,.85,.25,1), top .2s cubic-bezier(.2,.85,.25,1)'; fig.style.left = tr.left + 'px'; fig.style.top = tr.top + 'px';
+      setTimeout(() => {
+        const order = [...grid.querySelectorAll(':scope > .fi-img[data-fimg], :scope > .fi-ph')].map(x => x === ph ? +fig.dataset.fimg : +x.dataset.fimg);
+        grid.insertBefore(fig, ph); ph.remove(); fig.classList.remove('drag'); fig.style.cssText = ''; document.body.classList.remove('fi-dragging');
+        const cur = data().trades.find(x => x.id === t.id) || t, imgs = cur.imgs || [];
+        if (order.some((v, i) => v !== i) && order.length === imgs.length) saveFiche(t.id, {imgs: order.map(i => imgs[i])}).then(() => render());
+      }, 210);
+    };
+    addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', up);
+  });
 }
 // Ctrl + V of a screenshot anywhere on the page
 document.addEventListener('paste', e => {
@@ -4619,6 +4678,9 @@ function plDraw(cv, plList, inR, hide0, c) {
     o.plugins.tooltip.enabled = false; // the numbers are written next to each part instead (see plHover)
     o.hover = {mode: 'index', intersect: false};
     o.onHover = (e, els, ch) => { const out = e && (e.type === 'mouseout' || (e.native && e.native.type === 'mouseout')), a = ch.chartArea, inside = e && a && e.x >= a.left && e.x <= a.right && e.y >= a.top && e.y <= a.bottom; const i = !out && inside && els.length ? els[0].index : null; plSetHi(ch, i); };
+    // a click on a column opens the fiche of that trade (« Retour » comes back here)
+    o.onClick = (e, els, ch) => { const a = ch.chartArea; if (!a || e.x < a.left || e.x > a.right || e.y < a.top || e.y > a.bottom) return; const el = els.find(x => x.datasetIndex === 1) || els[0]; const t = el && plList[el.index]; if (t) setTimeout(() => openFiche(t.id, 'dash'), 0); }; // after Chart.js has finished with the click
+    { const hov = o.onHover; o.onHover = (e, els, ch) => { hov(e, els, ch); const a = ch.chartArea, inside = e && a && e.x >= a.left && e.x <= a.right && e.y >= a.top && e.y <= a.bottom; ch.canvas.style.cursor = inside && els.length ? 'pointer' : ''; }; }
     o.plugins.plHover = {list: plList, inR, cur: c.cur, hide, fmtBar: v => inR ? fR(v) : money(v, c.cur, true), fmtCum: v => inR ? fR(v) : money(v, c.cur, true)};
     o.plugins.tooltip.callbacks = {title: it => { const t = plList[it[0].dataIndex]; return `Trade n°${it[0].dataIndex + 1} · ${t.asset} · ${fmtDate(t.date)}`; },
       label: x => { const t = plList[x.dataIndex]; return x.datasetIndex === 0 ? ` Cumul : ${inR ? fR(x.parsed.y) : money(x.parsed.y, c.cur, true)}` : x.datasetIndex === 1 ? (inR ? ` R réel : ${fR(t.rReal)}` : ` Résultat : ${money(t.net, accCur(c, t.account_id), true)}`) : ` R/Trade : ${nf2.format(t.rTrade || 0).replace(/^(?!-)/, (t.rTrade || 0) > 0 ? '+' : '')} R/T`; }};
@@ -6203,7 +6265,7 @@ function confirmDeleteTrade(tr) {
   openConfirm({icon: '🗑️', title: `Supprimer ce trade ${esc(tr.asset)} ?`,
     html: `Trade ${tr.side === 'long' ? 'Long' : 'Short'} du ${fmtDate(tr.date)}${acc ? ' sur « ' + esc(acc.name) + ' »' : ''}${tr.open ? ' (en cours)' : ''}. Ses images et notes seront supprimées aussi. C’est définitif.`,
     buttons: [{id: 'cancel', label: 'Annuler'}, {id: 'delete', label: 'Supprimer', cls: 'danger'}],
-    onPick: async () => { try { if (state.view === 'fiche' && state.ficheId === tr.id) { fi.pending = {}; clearTimeout(fi.timer); go('journal'); } await deleteRow('trades', tr.id); toast('Trade supprimé'); } catch (e) { toast('Suppression impossible : ' + errText(e)); } }});
+    onPick: async () => { try { if (state.view === 'fiche' && state.ficheId === tr.id) { fi.pending = {}; clearTimeout(fi.timer); ficheBack(); } await deleteRow('trades', tr.id); toast('Trade supprimé'); } catch (e) { toast('Suppression impossible : ' + errText(e)); } }});
 }
 function confirmDeleteMovement(id) {
   if (blockedWrite()) return;
@@ -6592,7 +6654,8 @@ document.addEventListener('click', async e => {
   if (ds.movdelete) return confirmDeleteMovement(ds.movdelete);
   if (ds.movfilter) { state.movFilter = ds.movfilter; render(); return; }
   if (ds.movedit) { const m = ctx().d.movements.find(x => x.id === ds.movedit); if (m) { if (readOnly()) return toast('Lecture seule.'); openMovement(m); } return; }
-  if (ds.fiche && !form) { openFiche(ds.fiche); return; }
+  if (ds.ficheback !== undefined) { ficheBack(); return; }
+  if (ds.fiche && !form) { openFiche(ds.fiche, state.view === 'dash' ? 'dash' : state.view === 'journal' ? 'journal' : undefined); return; }
   if (ds.trdel && !form) { const tr = data().trades.find(x => x.id === ds.trdel); if (tr) confirmDeleteTrade(tr); return; }
   if (ds.trclose && !form) { const tr = data().trades.find(x => x.id === ds.trclose); if (tr) openTrade(tr, {closeOnly: true}); return; }
   if (ds.trcard) { toast('La fiche du trade arrive bientôt 🙂'); return; }

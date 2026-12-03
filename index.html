@@ -1095,6 +1095,9 @@ body.yx-open{overflow:hidden}
 .fi-pics.drag{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 6%,var(--surface))}
 .fi-grid{display:grid;grid-template-columns:repeat(var(--cols,4),minmax(0,1fr));gap:14px}
 .fi-img{position:relative;margin:0;aspect-ratio:16 / 10;border-radius:12px;overflow:hidden;background:var(--surface-2);border:1px solid var(--line);cursor:zoom-in}
+.pf-forgot{margin:-6px 0 2px;text-align:right}
+.pf-forgot .a-link{font-size:12.5px}
+.pf-forgot .a-link:disabled{opacity:.45;cursor:default}
 .fi-hint{font-size:12px;font-weight:500;color:var(--muted);margin-left:8px;letter-spacing:0;text-transform:none}
 .fi-img.drag{box-shadow:0 0 0 2px var(--accent),0 18px 40px rgba(0,0,0,.4);transform:scale(1.03);cursor:grabbing}
 .fi-img.fi-ph{border:2px dashed color-mix(in srgb,var(--accent) 55%,var(--line));background:color-mix(in srgb,var(--accent) 7%,transparent);cursor:default}
@@ -3806,6 +3809,8 @@ function renderProfile() {
         <p>Pour ta sécurité, ton mot de passe actuel t’est demandé. L’œil affiche ce que tu tapes pendant 10 secondes.</p>
         <form class="prof-form" id="f-pass" novalidate>
           ${pwField('pf-cur', 'Mot de passe actuel', 'new-password')}
+          <div class="pf-forgot">${prof.busyR ? '<span class="a-hint">Envoi du lien…</span>' : `<button class="a-link" type="button" data-act="pfforgot"${prof.sentAt && Date.now() - prof.sentAt < 60000 ? ' disabled' : ''}>Mot de passe oublié ?</button>`}</div>
+          ${msg(prof.msgR)}
           ${pwField('pf-n1', 'Nouveau mot de passe', 'new-password')}
           <div class="a-hint" style="margin-top:-4px">6 caractères minimum.</div>
           ${pwField('pf-n2', 'Confirme le nouveau mot de passe', 'new-password')}
@@ -3857,6 +3862,18 @@ async function changeEmail() {
     prof.msgE = {kind: 'ok', text: `Un lien de confirmation vient de partir vers ${email} (regarde aussi dans les indésirables). Ton adresse changera après ton clic.`};
   } catch (e) { prof.msgE = {kind: 'err', text: authError(e)}; }
   prof.busyE = false; profRender();
+}
+// forgot the current one: Supabase sends a link to the account's e-mail; the link opens the site on « Choisis un nouveau mot de passe »
+async function profForgot() {
+  if (prof.busyR || (prof.sentAt && Date.now() - prof.sentAt < 60000)) return;
+  prof.busyR = true; prof.msgR = null; profRender();
+  try {
+    const {error} = await sb.auth.resetPasswordForEmail(state.myEmail, {redirectTo: appUrl()});
+    if (error) throw error;
+    prof.sentAt = Date.now(); setTimeout(profRender, 60500);
+    prof.msgR = {kind: 'ok', text: `Lien envoyé à ${state.myEmail}. Ouvre l’e-mail et clique sur le lien : tu arriveras sur le site pour choisir un nouveau mot de passe (pense à regarder dans les spams).`};
+  } catch (e) { prof.msgR = {kind: 'err', text: authError(e)}; }
+  prof.busyR = false; profRender();
 }
 async function changePassword() {
   prof.msgP = null;
@@ -6621,6 +6638,7 @@ document.addEventListener('click', async e => {
   if (ds.themeSet) return setTheme(ds.themeSet);
   if (ds.mode) { state.mode = ds.mode; lsSet('ttr-mode', state.mode); render(); window.scrollTo(0, 0); return; }
   if (ds.view) { go(ds.view); if (ds.view === 'admin' && state.adminLoaded && Date.now() - (state.adminFetchedAt || 0) > 30000) fetchAdmin(); return; }
+  if (ds.act === 'pfforgot') { profForgot(); return; }
   if (ds.act === 'logout') { state.menuOpen = false; renderMe(); if (sb) await logout(); else toast('Pas de compte connecté en mode local.'); return; }
   if (ds.act === 'stopview') { state.viewAs = null; state.tmpSel = 'all'; go('admin'); return; }
   if (ds.see) { const u = state.admin.users.find(x => x.id === ds.see); if (u) { state.viewAs = u.id === state.me ? null : {id: u.id, email: u.email}; state.tmpSel = 'all'; go('dash'); } return; }

@@ -1095,6 +1095,10 @@ body.yx-open{overflow:hidden}
 .fi-pics.drag{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 6%,var(--surface))}
 .fi-grid{display:grid;grid-template-columns:repeat(var(--cols,4),minmax(0,1fr));gap:14px}
 .fi-img{position:relative;margin:0;aspect-ratio:16 / 10;border-radius:12px;overflow:hidden;background:var(--surface-2);border:1px solid var(--line);cursor:zoom-in}
+.pf-danger{border-color:color-mix(in srgb,var(--loss) 30%,var(--line))}
+.pf-danger h3{color:var(--loss)}
+.danger-ghost{color:var(--loss)!important;border-color:color-mix(in srgb,var(--loss) 45%,var(--line))!important}
+.danger-ghost:hover{background:color-mix(in srgb,var(--loss) 10%,transparent)!important}
 .pf-forgot{margin:-6px 0 2px;text-align:right}
 .pf-forgot .a-link{font-size:12.5px}
 .pf-forgot .a-link:disabled{opacity:.45;cursor:default}
@@ -3823,7 +3827,12 @@ function renderProfile() {
       <h3>Session</h3>
       <p>Tu es connecté sur cet appareil. Les autres appareils restent connectés.</p>
       <button class="ghost" type="button" data-act="logout">Se déconnecter</button>
-    </div>` : ''}`;
+    </div>
+    ${state.isAdmin ? '' : `<div class="set-block pf-danger" style="margin-top:10px">
+      <h3>Supprimer mon compte</h3>
+      <p>Efface définitivement ton compte : ton adresse e-mail, ton mot de passe, tes comptes de trading, tous tes trades, tes captures et tes réglages. <b>Rien ne pourra être récupéré.</b></p>
+      <button class="ghost danger-ghost" type="button" data-act="delme">🗑️ Supprimer mon compte</button>
+    </div>`}` : ''}`;
   if (!cloud) return;
   [['pf-email', 'email'], ['pf-cur', 'cur'], ['pf-n1', 'n1'], ['pf-n2', 'n2']].forEach(([id, k]) => { const n = document.getElementById(id); n.value = prof[k]; n.addEventListener('input', () => { prof[k] = n.value; }); });
   $('#f-email').addEventListener('submit', e => { e.preventDefault(); changeEmail(); });
@@ -3874,6 +3883,33 @@ async function profForgot() {
     prof.msgR = {kind: 'ok', text: `Lien envoyé à ${state.myEmail}. Ouvre l’e-mail et clique sur le lien : tu arriveras sur le site pour choisir un nouveau mot de passe (pense à regarder dans les spams).`};
   } catch (e) { prof.msgR = {kind: 'err', text: authError(e)}; }
   prof.busyR = false; profRender();
+}
+// delete my own account: my pictures first (a user who still owns files can't be removed), then everything else in one go (SQL « delete_my_account »)
+function confirmDeleteMe() {
+  if (state.isAdmin) return toast('Le compte administrateur ne peut pas être supprimé d’ici.');
+  const d = data(), nA = d.accounts.length, nT = d.trades.length, nI = d.trades.reduce((a, t) => a + ((t.imgs || []).length), 0);
+  openConfirm({icon: '🗑️', title: 'Supprimer ton compte ?', confirmWord: 'SUPPRIMER',
+    html: `Ton compte <strong>${esc(state.myEmail)}</strong> sera supprimé, avec <strong>${nA} compte${nA > 1 ? 's' : ''} de trading</strong>, <strong>${nT} trade${nT > 1 ? 's' : ''}</strong>${nI ? ` et <strong>${nI} capture${nI > 1 ? 's' : ''}</strong>` : ''}, ainsi que ton adresse e-mail et ton mot de passe. <strong>C’est définitif</strong>, rien ne pourra être récupéré.<br><br>Pour confirmer, écris <b>SUPPRIMER</b> :<input class="field cf-word" id="cf-word" autocomplete="off" spellcheck="false">`,
+    buttons: [{id: 'cancel', label: 'Annuler'}, {id: 'ok', label: 'Supprimer définitivement', cls: 'danger'}],
+    onPick: () => deleteMe()});
+}
+async function deleteMe() {
+  const me = state.me, email = state.myEmail; if (!sb || !me) return;
+  toast('Suppression de ton compte…');
+  try {
+    const B = sb.storage.from('trade-images'), paths = [];
+    const top = await B.list(me, {limit: 1000}); if (top.error) throw top.error;
+    for (const f of top.data || []) {
+      if (f.id) { paths.push(`${me}/${f.name}`); continue; }
+      const sub = await B.list(`${me}/${f.name}`, {limit: 1000}); if (sub.error) throw sub.error;
+      (sub.data || []).forEach(x => paths.push(`${me}/${f.name}/${x.name}`));
+    }
+    for (let i = 0; i < paths.length; i += 100) { const r = await B.remove(paths.slice(i, i + 100)); if (r.error) throw r.error; }
+    const r = await sb.rpc('delete_my_account'); if (r.error) throw r.error;
+  } catch (e) { toast('Suppression impossible : ' + (/delete_my_account|could not find the function/i.test(errText(e)) ? 'le code SQL n°7 (« supprimer mon compte ») n’a pas encore été exécuté dans Supabase.' : errText(e))); return; }
+  try { ['ttr-fiche', 'ttr-fiche-from', 'ttr-yav'].forEach(k => localStorage.removeItem(k)); } catch (x) {}
+  await logout();
+  showAuth(`Le compte ${email} a été supprimé avec toutes ses données.`, 'ok');
 }
 async function changePassword() {
   prof.msgP = null;
@@ -6639,6 +6675,7 @@ document.addEventListener('click', async e => {
   if (ds.mode) { state.mode = ds.mode; lsSet('ttr-mode', state.mode); render(); window.scrollTo(0, 0); return; }
   if (ds.view) { go(ds.view); if (ds.view === 'admin' && state.adminLoaded && Date.now() - (state.adminFetchedAt || 0) > 30000) fetchAdmin(); return; }
   if (ds.act === 'pfforgot') { profForgot(); return; }
+  if (ds.act === 'delme') { confirmDeleteMe(); return; }
   if (ds.act === 'logout') { state.menuOpen = false; renderMe(); if (sb) await logout(); else toast('Pas de compte connecté en mode local.'); return; }
   if (ds.act === 'stopview') { state.viewAs = null; state.tmpSel = 'all'; go('admin'); return; }
   if (ds.see) { const u = state.admin.users.find(x => x.id === ds.see); if (u) { state.viewAs = u.id === state.me ? null : {id: u.id, email: u.email}; state.tmpSel = 'all'; go('dash'); } return; }

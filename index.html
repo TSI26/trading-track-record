@@ -1125,6 +1125,9 @@ body.yx-open{overflow:hidden}
 .pf-danger .danger-ghost{flex:none}
 .m-phone .pf-danger{flex-direction:column;align-items:flex-start;gap:12px}
 .pf-danger h3{color:var(--loss)}
+.pf-danger.off{opacity:.55;filter:grayscale(1);border-color:var(--line)}
+.pf-danger.off .danger-ghost{cursor:not-allowed}
+.pf-danger.off .danger-ghost:hover{background:none!important}
 .danger-ghost{color:var(--loss)!important;border-color:color-mix(in srgb,var(--loss) 45%,var(--line))!important}
 .danger-ghost:hover{background:color-mix(in srgb,var(--loss) 10%,transparent)!important}
 .pf-forgot{margin:-6px 0 2px;text-align:right}
@@ -2323,7 +2326,8 @@ function stopRealtime() {
 async function checkAdmin() {
   try { const b = await sb.rpc('am_i_blocked'); if (b.data === true) return kickBlocked(); } catch (e) {}
   const {data: row} = await sb.from('admins').select('user_id').eq('user_id', state.me).maybeSingle();
-  state.isAdmin = !!row;
+  state.isAdmin = !!row; state.adminKnown = true;
+  if (state.view === 'profile') render(); // « Supprimer mon compte » waits to know whether this is the admin
   document.querySelectorAll('.admin-only').forEach(b => { b.hidden = !state.isAdmin; });
   if (state.isAdmin && state.view === 'admin') fetchAdmin();
   else if (!state.isAdmin && state.view === 'admin') { state.view = 'dash'; render(); }
@@ -2354,7 +2358,7 @@ async function kickBlocked() {
 function signedOut() {
   stopRealtime();
   state.store = 'pending'; state.db = {accounts: [], trades: [], movements: []}; state.settings = {}; state.loaded = false;
-  state.me = null; state.user = null; state.myEmail = ''; state.menuOpen = false; state.isAdmin = false; state.admin = {users: [], accounts: [], trades: [], movements: [], settings: {}}; state.adminLoaded = false; state.viewAs = null;
+  state.me = null; state.user = null; state.myEmail = ''; state.menuOpen = false; state.isAdmin = false; state.adminKnown = false; state.admin = {users: [], accounts: [], trades: [], movements: [], settings: {}}; state.adminLoaded = false; state.viewAs = null;
   document.querySelectorAll('.admin-only').forEach(b => { b.hidden = true; });
   if (state.view === 'admin') state.view = 'dash';
   closePanel();
@@ -3855,7 +3859,11 @@ function renderProfile() {
         </form>
       </div>
     </div>
-    ${state.isAdmin ? '' : `<div class="set-block pf-danger" style="margin-top:10px">
+    ${!state.adminKnown ? '' : state.isAdmin ? `<div class="set-block pf-danger off" style="margin-top:10px">
+      <div class="pf-danger-txt"><h3>Supprimer mon compte</h3>
+      <p>Impossible pour le compte administrateur : sans lui, plus personne ne pourrait gérer les membres. <b>Ton compte et tes données restent protégés.</b></p></div>
+      <button class="ghost danger-ghost" type="button" disabled data-tip="Impossible pour le compte administrateur">🔒 Supprimer mon compte</button>
+    </div>` : `<div class="set-block pf-danger" style="margin-top:10px">
       <div class="pf-danger-txt"><h3>Supprimer mon compte</h3>
       <p>Efface définitivement ton compte : ton adresse e-mail, ton mot de passe, tes comptes de trading, tous tes trades, tes captures et tes réglages. <b>Rien ne pourra être récupéré.</b></p></div>
       <button class="ghost danger-ghost" type="button" data-act="delme">🗑️ Supprimer mon compte</button>

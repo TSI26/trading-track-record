@@ -785,6 +785,9 @@ body.ya-sizing-l,body.ya-sizing-l *{cursor:nesw-resize!important;user-select:non
 .ya-size.l{right:auto;left:26px}
 .ym-stats .yx-st{min-width:132px}
 .ym-stats .yx-st:first-child{min-width:156px}
+.ya-h3row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.dm-card-head .ya-tt .dm-tog{padding:2px;border-radius:8px;gap:1px}
+.dm-card-head .ya-tt .dm-tog button{font-size:10.5px!important;padding:2px 8px!important;min-height:0!important;height:20px!important;border-radius:6px!important;line-height:1!important}
 /* 🧭 quarters: ribbons of months */
 .yq-list{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:space-around;gap:6px;padding:4px 2px}
 .yq-row{display:grid;grid-template-columns:78px minmax(0,1fr) 118px;align-items:center;gap:14px}
@@ -5089,7 +5092,9 @@ const EXPAND = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stro
 // an eye; when clicked a bar is drawn across it, then the card goes away
 const YA_EYE = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="eye-bar" d="M4 4l16 16" pathLength="1"/></svg>';
 const YA_NOSUB = ['eq', 'dd']; // on the page these cards show no sub-title (it stays in the enlarged view)
-const yaHead = (k, title, sub, big, ctl = '') => `<div class="dm-card-head"><div><h3>${title}</h3>${!big && YA_NOSUB.includes(k) ? '' : `<p>${sub.replace(/^\s*·\s*/, '').replace(/^[a-zà-ÿ]/, x => x.toUpperCase())}</p>`}</div>${big ? `<div class="ya-ctl">${ctl}${state.yaL && state.yaL.base !== k ? `<button type="button" class="yx-x yx-rm" data-yxrm="${k}" data-tip="Retirer ce graphique" aria-label="Retirer ce graphique">✕</button>` : ''}</div>` : `<div class="ya-hbtns"><button type="button" class="ya-hide" data-yahide="${k}" data-tip="Masquer dans cette mise en page" aria-label="Masquer">${YA_EYE}</button><button type="button" class="ya-exp" data-yaexp="${k}" data-tip="Agrandir">${EXPAND}${yxBadge(k)}</button></div>`}</div>`;
+// small buttons on the right of the head (before 👁 and ⤢), on the page only (in the enlarged view they sit with the other settings)
+const YA_TITLETOG = {mo: () => yaSeg('moView', yaState().moView === 'casc' ? 'casc' : 'caps', [{v: 'caps', l: 'Capsules'}, {v: 'casc', l: 'Cascade'}])};
+const yaHead = (k, title, sub, big, ctl = '') => `<div class="dm-card-head"><div><h3>${title}</h3>${!big && YA_NOSUB.includes(k) ? '' : `<p>${sub.replace(/^\s*·\s*/, '').replace(/^[a-zà-ÿ]/, x => x.toUpperCase())}</p>`}</div>${big ? `<div class="ya-ctl">${ctl}${state.yaL && state.yaL.base !== k ? `<button type="button" class="yx-x yx-rm" data-yxrm="${k}" data-tip="Retirer ce graphique" aria-label="Retirer ce graphique">✕</button>` : ''}</div>` : `<div class="ya-hbtns">${YA_TITLETOG[k] ? `<span class="ya-tt">${YA_TITLETOG[k]()}</span>` : ''}<button type="button" class="ya-hide" data-yahide="${k}" data-tip="Masquer dans cette mise en page" aria-label="Masquer">${YA_EYE}</button><button type="button" class="ya-exp" data-yaexp="${k}" data-tip="Agrandir">${EXPAND}${yxBadge(k)}</button></div>`}</div>`;
 const yaAxisSeg = () => yaSeg('axis', yaState().axis, [{v: 'trade', l: 'Trades'}, {v: 'date', l: 'Dates'}]);
 const yaHovRow = c => { const s = yaState(); return `<div class="ya-hov"><span>Au survol :</span>${YA_HOV.map(([k, l]) => { const off = !c.cur && (k === 'bal' || k === 'pct' || k === 'tcur'); return `<button type="button" data-yahov="${k}" aria-pressed="${!!s.hov[k] && !off}"${off ? ` disabled data-tip="${MULTI_TIP}"` : ''}>${k === 'tcur' && c.cur ? `💵 Trade ${esc(curSym(c.cur))}` : l}</button>`; }).join('')}</div>`; };
 function yaCardHtml(c, k, big) {

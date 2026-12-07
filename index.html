@@ -838,6 +838,40 @@ body.ya-sizing-l,body.ya-sizing-l *{cursor:nesw-resize!important;user-select:non
 .yr-li{display:flex;justify-content:space-between;gap:10px;padding:5px 2px;border-bottom:1px solid var(--line);font-size:12.5px;cursor:pointer}
 .yr-li:hover{background:color-mix(in srgb,var(--fg) 5%,transparent)}
 .yr-li span{color:var(--muted)}
+/* 📆 calendar: wall · bubbles · ring */
+.yc-wrap{flex:1;min-height:0;display:flex;min-width:0}
+.yq-ax{grid-template-rows:minmax(0,1fr)}
+.yq-ax>.yc-wrap,.yq-ax>.yq-list{height:100%;min-height:0}
+.yx .yca svg,.yx .ycb svg{max-height:calc(100vh - 290px)}
+.yx .ycm{max-height:calc(100vh - 290px)}
+.ycm{flex:1;min-height:0;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;align-content:start;padding:2px;scrollbar-width:thin}
+.ycm-m{background:var(--surface-2);border:1px solid var(--line);border-radius:13px;padding:9px 10px}
+.ycm-m.none{opacity:.55}
+.ycm-h{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;font-size:12px}
+.ycm-h small{color:var(--muted)}
+.ycm-g{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.ycm-g small{font-size:8.5px;color:var(--muted);text-align:center;font-weight:600}
+.ycm-g i{display:block;aspect-ratio:1;border-radius:4px}
+.ycm-g i.e{background:color-mix(in srgb,var(--fg) 6%,transparent)}
+.ycm-g i.we{border:1px dashed color-mix(in srgb,var(--fg) 8%,transparent)}
+.ycm-g i.off{background:color-mix(in srgb,var(--fg) 3%,transparent)}
+.ycm-g i.t{cursor:pointer;transition:transform .12s,opacity .12s}
+.ycm-g i.t:hover{transform:scale(1.25);position:relative;z-index:2}
+.ycm-g i.best{outline:2px solid #fff;outline-offset:-1px;box-shadow:0 0 12px var(--g)}
+.ycb,.yca{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;min-width:0}
+.ycb svg,.yca svg{width:100%;height:100%;display:block}
+.ycb-m,.ycb-l{fill:var(--muted);font-size:9.5px;font-weight:600}
+.ycb-e{fill:color-mix(in srgb,var(--fg) 12%,transparent)}.ycb-e.off{opacity:.4}
+.ycb-d{cursor:pointer;transition:opacity .12s}
+.ycb-best{fill:none;stroke:#fff;stroke-width:1.4}
+.yca-c{fill:var(--surface-2);stroke:var(--line)}
+.yca-t{stroke:var(--line)}
+.yca-l{fill:var(--muted);font-size:11px;font-weight:600;text-anchor:middle}
+.yca-r{stroke-width:2.6;stroke-linecap:round;cursor:pointer;transition:opacity .12s}
+.yca-1{fill:var(--muted);font-size:12px;text-anchor:middle}
+.yca-2{font-size:24px;font-weight:800;text-anchor:middle;fill:var(--fg)}.yca-2.pos{fill:var(--win)}.yca-2.neg{fill:var(--loss)}
+.yca-3{fill:var(--muted);font-size:11px;text-anchor:middle}
+.yc-wrap .dim{opacity:.3}
 /* 📆 calendar of the year */
 .yc-box{flex:1;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:10px;padding:4px 2px 0}
 .yc{display:grid;grid-template-columns:16px repeat(var(--w),minmax(0,1fr));grid-auto-rows:auto;gap:3px;align-content:center}
@@ -4946,7 +4980,7 @@ function yaBase() {
   return state.ya;
 }
 // the settings a layout keeps for itself (units, axis, what is shown…)
-const YA_SETKEYS = ['axis', 'eqUnit', 'ddUnit', 'plUnit', 'moUnit', 'qtUnit', 'calUnit', 'asUnit', 'asBy', 'fqUnit', 'wgN', 'moView', 'moCum', 'moCards', 'qtCards', 'mtUnit', 'mrUnit', 'hov', 'hovOrder', 'layers', 'plHide', 'sync'];
+const YA_SETKEYS = ['axis', 'eqUnit', 'ddUnit', 'plUnit', 'moUnit', 'qtUnit', 'calUnit', 'asUnit', 'asBy', 'fqUnit', 'wgN', 'moView', 'moCum', 'moCards', 'qtCards', 'calView', 'calCards', 'mtUnit', 'mrUnit', 'hov', 'hovOrder', 'layers', 'plHide', 'sync'];
 function yaState() { const b = yaBase(), L = state.yaL; return L && L.set ? {...b, ...L.set} : b; }
 const yaSave = p => {
   const L = state.yaL, b = yaBase(), q = {};
@@ -5095,7 +5129,7 @@ const EXPAND = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stro
 const YA_EYE = '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="eye-bar" d="M4 4l16 16" pathLength="1"/></svg>';
 const YA_NOSUB = ['eq', 'dd']; // on the page these cards show no sub-title (it stays in the enlarged view)
 // small buttons on the right of the head (before 👁 and ⤢), on the page only (in the enlarged view they sit with the other settings)
-const YA_TITLETOG = {mo: () => yaSeg('moView', yaState().moView === 'casc' ? 'casc' : 'caps', [{v: 'caps', l: 'Capsules'}, {v: 'casc', l: 'Cascade'}])};
+const YA_TITLETOG = {mo: () => yaSeg('moView', yaState().moView === 'casc' ? 'casc' : 'caps', [{v: 'caps', l: 'Capsules'}, {v: 'casc', l: 'Cascade'}]), cal: () => yaSeg('calView', ['mur', 'bul', 'ann'].includes(yaState().calView) ? yaState().calView : 'mur', YA_CALV)};
 const yaHead = (k, title, sub, big, ctl = '') => `<div class="dm-card-head"><div><h3>${title}</h3>${!big && YA_NOSUB.includes(k) ? '' : `<p>${sub.replace(/^\s*·\s*/, '').replace(/^[a-zà-ÿ]/, x => x.toUpperCase())}</p>`}</div>${big ? `<div class="ya-ctl">${ctl}${state.yaL && state.yaL.base !== k ? `<button type="button" class="yx-x yx-rm" data-yxrm="${k}" data-tip="Retirer ce graphique" aria-label="Retirer ce graphique">✕</button>` : ''}</div>` : `<div class="ya-hbtns">${YA_TITLETOG[k] ? `<span class="ya-tt">${YA_TITLETOG[k]()}</span>` : ''}<button type="button" class="ya-hide" data-yahide="${k}" data-tip="Masquer dans cette mise en page" aria-label="Masquer">${YA_EYE}</button><button type="button" class="ya-exp" data-yaexp="${k}" data-tip="Agrandir">${EXPAND}${yxBadge(k)}</button></div>`}</div>`;
 const yaAxisSeg = () => yaSeg('axis', yaState().axis, [{v: 'trade', l: 'Trades'}, {v: 'date', l: 'Dates'}]);
 const yaHovRow = c => { const s = yaState(); return `<div class="ya-hov"><span>Au survol :</span>${YA_HOV.map(([k, l]) => { const off = !c.cur && (k === 'bal' || k === 'pct' || k === 'tcur'); return `<button type="button" data-yahov="${k}" aria-pressed="${!!s.hov[k] && !off}"${off ? ` disabled data-tip="${MULTI_TIP}"` : ''}>${k === 'tcur' && c.cur ? `💵 Trade ${esc(curSym(c.cur))}` : l}</button>`; }).join('')}</div>`; };
@@ -5315,6 +5349,7 @@ function yaDrawCard(c, k, pre) {
   if (k === 'eq' || k === 'dd' || k === 'pa') yaDrawCurves(c, pre, k);
   else if (k === 'mo') yaDrawMo(c, pre);
   else if (k === 'qt') yaQtWire(pre);
+  else if (k === 'cal') yaCalWire(pre);
   else if (k === 'rd') yaDrawRd(c, pre);
   else if (k === 'wg') yaDrawWg(c, pre);
   else if (k === 'fq') yaDrawFq(c, pre);
@@ -5537,6 +5572,7 @@ function yaMonths(c, r, u) {
 // YA_SC[id] = {key: the setting that keeps the order, defs: [[k, label]…], fill: the last fill function (set when the chart is drawn)}
 const YA_SC = {
   mo: {key: 'moCards', defs: [['m', '📅 Mois'], ['v', '💵 Résultat'], ['cum', '〰️ Cumul'], ['n', '🔢 Trades'], ['wr', '🎯 Réussite']]},
+  cal: {key: 'calCards', defs: [['d', '📅 Jour'], ['v', '💵 Résultat'], ['n', '🔢 Trades'], ['m', '📆 Mois']]},
   qt: {key: 'qtCards', defs: [['m', '📅 Mois'], ['v', '💵 Résultat du mois'], ['q', '🧭 Trimestre'], ['n', '🔢 Trades'], ['wr', '🎯 Réussite']]}
 };
 const yaScOn = id => { const D = YA_SC[id], o = yaState()[D.key]; return Array.isArray(o) ? o.filter(k => D.defs.some(x => x[0] === k)) : D.defs.map(x => x[0]); };
@@ -5735,40 +5771,71 @@ function yaGoMonth(y, m) {
 
 /* 📆 the whole year, one small square a day */
 function yaCalCard(c, big) {
-  const s = yaState(), u = yaU(c, s.calUnit || 'cur'), r = yaRange('cal'), y = s.y, list = yaTrades(c, {from: `${y}-01-01`, to: `${y}-12-31`});
+  const s = yaState(), u = yaU(c, s.calUnit || 'cur'), r = yaRange('cal'), y = s.y, view = ['mur', 'bul', 'ann'].includes(s.calView) ? s.calView : 'mur';
+  const list = yaTrades(c, {from: `${y}-01-01`, to: `${y}-12-31`});
   const days = new Map(); list.forEach(t => { const d = days.get(t.date) || {v: 0, n: 0}; d.v += yaTv(t, u); d.n++; days.set(t.date, d); });
-  const inR = d => d >= r.from && d <= r.to;
-  const vals = [...days].filter(([d]) => inR(d)).map(([, x]) => Math.abs(x.v)).sort((a, b) => a - b);
-  const cap = vals.length ? vals[Math.min(vals.length - 1, Math.floor(vals.length * .9))] || vals[vals.length - 1] : 1;
-  const wkend = [...days.keys()].some(d => { const w = parseD(d).getDay(); return w === 0 || w === 6; });
-  const rows = wkend ? [1, 2, 3, 4, 5, 6, 0] : [1, 2, 3, 4, 5], RN = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
-  const jan1 = new Date(y, 0, 1), start = new Date(y, 0, 1 - ((jan1.getDay() + 6) % 7)); // the Monday of the first week
-  const weeks = []; for (let d = new Date(start); d.getFullYear() <= y; d.setDate(d.getDate() + 7)) { if (d.getFullYear() === y || weeks.length === 0) weeks.push(new Date(d)); }
-  const today = ymd(new Date());
-  let cells = '', months = '';
-  weeks.forEach((w0, wi) => {
-    rows.forEach((wd, ri) => {
-      const d = new Date(w0); d.setDate(w0.getDate() + ((wd + 6) % 7)); const k = ymd(d);
-      if (d.getFullYear() !== y) { cells += `<i class="yc-c out" style="grid-column:${wi + 2};grid-row:${ri + 2}"></i>`; return; }
-      const x = days.get(k), on = inR(k);
-      let cls = 'yc-c', st = '';
-      if (!on) cls += ' off';
-      else if (x && x.n) { const lv = Math.min(1, Math.abs(x.v) / (cap || 1)); cls += x.v > 0 ? ' p' : x.v < 0 ? ' n' : ' z'; st = `--a:${Math.round(28 + lv * 72)}%`; }
-      if (k === today) cls += ' today';
-      const tip = `${dLong(k)}${x && x.n ? ` · ${yaNum(x.v, u, c)} · ${x.n} trade${x.n > 1 ? 's' : ''}` : ' · pas de trade'}`;
-      cells += `<i class="${cls}" style="grid-column:${wi + 2};grid-row:${ri + 2};${st}" data-tip="${esc(tip)}"${x && x.n && on ? ` data-yacal="${k}"` : ''}></i>`;
-      if (ri === 0 && d.getDate() <= 7 && d.getFullYear() === y) months += `<span style="grid-column:${wi + 2} / span 3">${MONTHS_FR[d.getMonth()].replace('.', '')}</span>`;
-    });
-  });
-  const inList = [...days].filter(([d]) => inR(d)), green = inList.filter(([, x]) => x.v > 0).length, red = inList.filter(([, x]) => x.v < 0).length;
-  const best = inList.reduce((a, b) => !a || b[1].v > a[1].v ? b : a, null), worst = inList.reduce((a, b) => !a || b[1].v < a[1].v ? b : a, null);
-  const sub = inList.length ? `${inList.length} jour${inList.length > 1 ? 's' : ''} tradé${inList.length > 1 ? 's' : ''} · <b class="pos">${green} vert${green > 1 ? 's' : ''}</b> · <b class="neg">${red} rouge${red > 1 ? 's' : ''}</b>` : 'Aucun jour tradé';
-  return yaHead('cal', '📆 Calendrier de l’année', `${yaSub('cal')} · ${sub}`, big, yaUnitSeg(c, 'calUnit') + yaSyncBtn('cal')) + `
-    <div class="yc-box"><div class="yc" style="--w:${weeks.length}">
-      <div class="yc-m">${months}</div>${rows.map((wd, ri) => `<b class="yc-d" style="grid-row:${ri + 2}">${ri % 2 === 0 || rows.length === 5 ? RN[(wd + 6) % 7] : ''}</b>`).join('')}${cells}
-    </div>
-    <div class="yc-foot">${best && best[1].v > 0 ? `<span>🏆 Meilleur jour : <b class="pos">${yaNum(best[1].v, u, c)}</b> le ${dShort(best[0])}</span>` : '<span></span>'}${worst && worst[1].v < 0 ? `<span>Pire jour : <b class="neg">${yaNum(worst[1].v, u, c)}</b> le ${dShort(worst[0])}</span>` : ''}
-      <span class="yc-leg">Perte <i class="yc-c n" style="--a:100%"></i><i class="yc-c n" style="--a:45%"></i><i class="yc-c"></i><i class="yc-c p" style="--a:45%"></i><i class="yc-c p" style="--a:100%"></i> Gain</span></div></div>`;
+  const inR = d => d >= r.from && d <= r.to, live = [...days].filter(([d]) => inR(d));
+  const abs = live.map(([, x]) => Math.abs(x.v)).sort((a, b) => a - b), cap = abs.length ? abs[Math.min(abs.length - 1, Math.floor(abs.length * .9))] || abs[abs.length - 1] : 1;
+  const best = live.reduce((a, b) => !a || b[1].v > a[1].v ? b : a, null), bestK = best && best[1].v > 0 ? best[0] : null;
+  const green = live.filter(([, x]) => x.v > 0).length, red = live.filter(([, x]) => x.v < 0).length, tot = live.reduce((a, [, x]) => a + x.v, 0);
+  const col = v => yaMoCol(v, cap);
+  // what an enlarged view needs to fill its cards when the mouse is on a day
+  const info = (k, x) => big ? ` data-ci="${esc(JSON.stringify({d: dLong(k), v: x ? yaFmt(x.v, u, c) : '—', vc: x ? sgnCls(x.v) : '', n: x ? String(x.n) : '0', m: MONTHS_LONG[+k.slice(5, 7) - 1]}))}"` : '';
+  const ymd2 = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+  let body = '';
+  if (view === 'mur') {
+    // 🧱 the wall calendar: the 12 months, a rounded square a day
+    body = `<div class="ycm">${Array.from({length: 12}, (_, m) => {
+      const first = new Date(y, m, 1), nd = new Date(y, m + 1, 0).getDate(), off = (first.getDay() + 6) % 7;
+      let mt = 0, mn = 0; const cells = [...Array(off)].map(() => '<i class="o"></i>');
+      for (let d = 1; d <= nd; d++) { const k = ymd2(new Date(y, m, d)), x = days.get(k), wd = (new Date(y, m, d).getDay() + 6) % 7, on = inR(k);
+        if (x && on) { mt += x.v; mn++; }
+        cells.push(x && on ? `<i class="t${k === bestK ? ' best' : ''}" style="background:${col(x.v)}${k === bestK ? `;--g:${col(x.v)}` : ''}" data-yacal="${k}"${info(k, x)}></i>` : `<i class="${!on ? 'off' : wd > 4 ? 'we' : 'e'}"${on ? info(k, null) : ''}></i>`); }
+      return `<div class="ycm-m${mn ? '' : ' none'}"><div class="ycm-h"><b>${MONTHS_LONG[m]}</b>${mn ? `<b class="${sgnCls(mt)}">${yaFmt0(mt, u, c).replace(/^(?=\d)/, mt > 0 ? '+' : '')}</b>` : '<small>—</small>'}</div>
+        <div class="ycm-g">${['L', 'M', 'M', 'J', 'V', 'S', 'D'].map(l => `<small>${l}</small>`).join('')}${cells.join('')}</div></div>`; }).join('')}</div>`;
+  } else if (view === 'bul') {
+    // 🫧 bubbles: a column a week, a bubble a day, its size = how much the day weighed
+    const wkend = [...days.keys()].some(d => { const w = parseD(d).getDay(); return w === 0 || w === 6; }), rows = wkend ? 7 : 5;
+    const start = new Date(y, 0, 1 - ((new Date(y, 0, 1).getDay() + 6) % 7)), cw = 22, rh = 24, X0 = 22, Y0 = 26;
+    let svg = '', wk = 0, lastM = -1;
+    for (let d = new Date(start); d.getFullYear() <= y; d.setDate(d.getDate() + 1)) {
+      const wd = (d.getDay() + 6) % 7; wk = Math.floor((d - start) / 864e5 / 7);
+      if (d.getFullYear() !== y || wd >= rows) continue;
+      const k = ymd2(d), x = days.get(k), cx = X0 + wk * cw + cw / 2, cy = Y0 + wd * rh, on = inR(k);
+      if (d.getMonth() !== lastM && wd === 0 || (d.getMonth() !== lastM && d.getDate() <= 7 && wd === 0)) { lastM = d.getMonth(); svg += `<text class="ycb-m" x="${cx - cw / 2}" y="12">${MONTHS_FR[lastM].replace('.', '')}</text>`; }
+      if (x && on) { const rr = 3.5 + 7 * Math.min(1, Math.abs(x.v) / (cap || 1));
+        svg += `<circle class="ycb-d" cx="${cx}" cy="${cy}" r="${rr.toFixed(1)}" fill="${col(x.v)}" data-yacal="${k}"${info(k, x)}/>${k === bestK ? `<circle cx="${cx}" cy="${cy}" r="${(rr + 4).toFixed(1)}" class="ycb-best"/>` : ''}`; }
+      else svg += `<circle cx="${cx}" cy="${cy}" r="1.8" class="ycb-e${on ? '' : ' off'}"/>`;
+    }
+    const W = X0 + (wk + 1) * cw + 4, H = Y0 + (rows - 1) * rh + 14;
+    body = `<div class="ycb"><svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">${['L', 'M', 'M', 'J', 'V', 'S', 'D'].slice(0, rows).map((l, i) => `<text class="ycb-l" x="4" y="${Y0 + i * rh + 3.5}">${l}</text>`).join('')}${svg}</svg></div>`;
+  } else {
+    // ☀️ the ring: the 365 days around a circle, a ray a day traded
+    const C = 200, R0 = 112, R1 = 182, nDays = (new Date(y, 11, 31) - new Date(y, 0, 1)) / 864e5 + 1, mx = Math.max(...live.map(([, x]) => Math.abs(x.v)), 1e-9);
+    let svg = `<circle cx="${C}" cy="${C}" r="${R0 - 6}" class="yca-c"/>`;
+    for (let m = 0; m < 12; m++) { const i = (new Date(y, m, 1) - new Date(y, 0, 1)) / 864e5, a = -Math.PI / 2 + i / nDays * 2 * Math.PI, am = a + Math.PI / 12;
+      svg += `<line x1="${(C + (R0 - 4) * Math.cos(a)).toFixed(1)}" y1="${(C + (R0 - 4) * Math.sin(a)).toFixed(1)}" x2="${(C + (R1 + 4) * Math.cos(a)).toFixed(1)}" y2="${(C + (R1 + 4) * Math.sin(a)).toFixed(1)}" class="yca-t"/>
+        <text class="yca-l" x="${(C + (R1 + 15) * Math.cos(am)).toFixed(1)}" y="${(C + (R1 + 15) * Math.sin(am) + 4).toFixed(1)}">${MONTHS_FR[m].replace('.', '')}</text>`; }
+    live.forEach(([k, x]) => { const i = (parseD(k) - new Date(y, 0, 1)) / 864e5, a = -Math.PI / 2 + i / nDays * 2 * Math.PI, r2 = R0 + 6 + Math.abs(x.v) / mx * (R1 - R0 - 6);
+      svg += `<line class="yca-r" x1="${(C + (R0 + 2) * Math.cos(a)).toFixed(1)}" y1="${(C + (R0 + 2) * Math.sin(a)).toFixed(1)}" x2="${(C + r2 * Math.cos(a)).toFixed(1)}" y2="${(C + r2 * Math.sin(a)).toFixed(1)}" stroke="${col(x.v)}" data-yacal="${k}"${info(k, x)}/>`; });
+    svg += `<text class="yca-1" x="${C}" y="${C - 10}">${yaSub('cal') ? 'Période' : y}</text><text class="yca-2 ${sgnCls(tot)}" x="${C}" y="${C + 16}">${yaFmt0(tot, u, c).replace(/^(?=\d)/, tot > 0 ? '+' : '')}</text><text class="yca-3" x="${C}" y="${C + 36}">${live.length} jour${live.length > 1 ? 's' : ''} tradé${live.length > 1 ? 's' : ''}</text>`;
+    body = `<div class="yca"><svg viewBox="-14 -14 428 428">${svg}</svg></div>`;
+  }
+  const sub = live.length ? `${live.length} jour${live.length > 1 ? 's' : ''} tradé${live.length > 1 ? 's' : ''} · <b class="pos">${green} vert${green > 1 ? 's' : ''}</b> · <b class="neg">${red} rouge${red > 1 ? 's' : ''}</b>` : 'Aucun jour tradé';
+  return yaHead('cal', '📆 Calendrier de l’année', `${yaSub('cal')} · ${sub}${big ? ' · clique un jour pour ouvrir son mois' : ''}`, big, yaSeg('calView', view, YA_CALV) + yaSyncBtn('cal'))
+    + (big ? yaScHtml('cal') + `<div class="ya-axgrid yq-ax"><div class="ya-yctl">${yaUnitSeg(c, 'calUnit')}</div><div class="yc-wrap k-cal">${body}</div></div>` : `<div class="yc-wrap k-cal">${body}</div>`);
+}
+const YA_CALV = [{v: 'mur', l: 'Mural'}, {v: 'bul', l: 'Bulles'}, {v: 'ann', l: 'Anneau'}];
+// enlarged calendar: the day under the mouse fills the cards (the best day when the mouse is away)
+function yaCalWire(pre) {
+  if (pre !== 'x') return; const box = $('#yx-card .yc-wrap'); if (!box) return;
+  const els = [...box.querySelectorAll('[data-ci][data-yacal]')], best = box.querySelector('.best[data-ci], [data-ci][data-yacal]');
+  const pick = els.slice().sort((a, b) => a.dataset.yacal < b.dataset.yacal ? 1 : -1)[0];
+  const fill = el => { const t = el || pick; els.forEach(e => e.classList.toggle('dim', !!el && e !== el)); if (!t) return; const d = JSON.parse(t.dataset.ci);
+    yaScSet('cal', 'd', d.d); yaScSet('cal', 'v', d.v, d.vc); yaScSet('cal', 'n', d.n); yaScSet('cal', 'm', d.m); };
+  els.forEach(e => e.addEventListener('mouseenter', () => fill(e)));
+  box.addEventListener('mouseleave', () => fill(null));
+  YA_SC.cal.fill = () => fill(null); fill(null); yaScWire('cal');
 }
 
 /* 🪙 the result of each asset (or each kind of asset), best to worst */
@@ -5930,7 +5997,7 @@ function yaDrawWr(c) {
 const YA_GDEF = [{k: 'eq', x: 0, y: 0, w: 54, h: 86}, {k: 'dd', x: 54, y: 0, w: 46, h: 86}, {k: 'pa', x: 0, y: 86, w: 100, h: 68}, {k: 'mo', x: 0, y: 154, w: 54, h: 78}, {k: 'qt', x: 54, y: 154, w: 46, h: 78}];
 const YA_GW = [25, 100], YA_GH = [40, 160];
 // the size a new card takes when it is added with ＋
-const YA_GNEW = {mt: {k: 'mt', w: 100, h: 76}, mr: {k: 'mr', w: 50, h: 90}, cal: {k: 'cal', w: 100, h: 54}, as: {k: 'as', w: 50, h: 78}, rd: {k: 'rd', w: 50, h: 78}, wg: {k: 'wg', w: 50, h: 78}, fq: {k: 'fq', w: 100, h: 74}};
+const YA_GNEW = {mt: {k: 'mt', w: 100, h: 76}, mr: {k: 'mr', w: 50, h: 90}, cal: {k: 'cal', w: 100, h: 90}, as: {k: 'as', w: 50, h: 78}, rd: {k: 'rd', w: 50, h: 78}, wg: {k: 'wg', w: 50, h: 78}, fq: {k: 'fq', w: 100, h: 74}};
 const yaHitG = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 // the cards in « fixed » keep their place, the others go down until nothing overlaps
 function yaSettle(list, fixed = []) {
@@ -6350,7 +6417,7 @@ function yaClick(e) {
   if (ds.yscadd) { const pp = $(`#ysc-${ds.yscadd}-pop`); if (pp) pp.hidden = !pp.hidden; return; }
   if (b.dataset.yamocum !== undefined) { yaSave({moCum: yaState().moCum === false}); return yaRepaint(['mo']); }
   if (ds.yahide) { if (b.classList.contains('off')) return; b.classList.add('off'); return setTimeout(() => yaHideCard(ds.yahide), 280); }
-  if (ds.yaseg) { const [k, v] = ds.yaseg.split(':'); yaSave({[k]: v}); const card = {axis: ['eq', 'dd', 'pa'], eqUnit: ['eq'], ddUnit: ['dd'], moUnit: ['mo'], qtUnit: ['qt'], plUnit: ['pa'], calUnit: ['cal'], asUnit: ['as'], asBy: ['as'], fqUnit: ['fq'], wgN: ['wg'], moView: ['mo'], mtUnit: ['mt'], mrUnit: ['mr']}[k]; return yaRepaint(card || []); }
+  if (ds.yaseg) { const [k, v] = ds.yaseg.split(':'); yaSave({[k]: v}); const card = {axis: ['eq', 'dd', 'pa'], eqUnit: ['eq'], ddUnit: ['dd'], moUnit: ['mo'], qtUnit: ['qt'], plUnit: ['pa'], calUnit: ['cal'], calView: ['cal'], asUnit: ['as'], asBy: ['as'], fqUnit: ['fq'], wgN: ['wg'], moView: ['mo'], mtUnit: ['mt'], mrUnit: ['mr']}[k]; return yaRepaint(card || []); }
   if (ds.yasync) { yaSave({sync: {...s.sync, [ds.yasync]: !s.sync[ds.yasync]}}); return yaRepaint([ds.yasync]); }
   if (ds.yahov) { yaSave({hov: {...s.hov, [ds.yahov]: !s.hov[ds.yahov]}}); document.querySelectorAll(`[data-yahov="${ds.yahov}"]`).forEach(x => x.setAttribute('aria-pressed', String(!!yaState().hov[ds.yahov]))); return yaTipFill('x'); }
   if (ds.yxst) { yaSave({hov: {...s.hov, [ds.yxst]: false}}); yxStatsRow(); if (state.yaL && state.yaL.id) yxBarOnly(); return; }

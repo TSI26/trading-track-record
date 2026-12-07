@@ -5117,7 +5117,7 @@ function yaPreset(k, y) {
   return {from: ymd(new Date(y, m[0], 1)), to: ymd(new Date(y, m[1] + 1, 0))};
 }
 /* 📈 the cards of the yearly page: equity, drawdown, P&L par trade, months, quarters, records */
-const YA_CARDS = ['eq', 'dd', 'pa', 'mo', 'qt', 'mt', 'mr', 'cal', 'ca', 'as', 'rd', 'wg', 'fq'];
+const YA_CARDS = ['eq', 'dd', 'pa', 'mo', 'qt', 'cal', 'ca', 'rd', 'wg', 'fq']; // 🗓️ tiles (mt), 🎡 wheel (mr) and 🪙 by asset (as) are kept aside, not offered here
 const YA_PRE = {eq: '', dd: 'd', pa: 'p', mo: '', qt: '', rec: '', cal: '', ca: '', as: '', rd: '', wg: '', fq: '', mt: '', mr: ''}; // prefix of the canvases of each card on the page ('x' when enlarged)
 // what the enlarged curve shows (switched on / off with the « Afficher » buttons)
 const YA_LAY = [['movs', '🔷 Dépôts / retraits']];
@@ -5160,7 +5160,7 @@ function yaCurveCard(c, k, big) {
 /* ---------- the enlarged window and its layouts (« mises en page ») ----------
    state.yaL = the layout on screen: {base, id, name, rows: [[chart, …], …], set: its own settings (null = the page settings), dirty}
    a saved layout lives in settings().layouts and only shows in the window of its first chart (base) */
-const YX_TYPES = ['eq', 'dd', 'pa', 'mo', 'qt', 'mt', 'mr', 'cal', 'ca', 'as', 'rd', 'wg', 'fq'];
+const YX_TYPES = ['eq', 'dd', 'pa', 'mo', 'qt', 'cal', 'ca', 'as', 'rd', 'wg', 'fq'];
 const YX_NAMES = {eq: '📈 Equity curve', dd: '📉 Drawdown', pa: '📊 P&L par trade', mo: '📅 Mois par mois', qt: '🧭 Trimestres', mt: '🗓️ Tuiles des mois', mr: '🎡 Roue de l’année', cal: '📆 Calendrier de l’année', ca: '☀️ Anneau de l’année', as: '🪙 P&L par actif', rd: '📊 Distribution des R', wg: '🎯 Win rate glissant', fq: '⚖️ Fréquence / performance'};
 const PLUS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>';
 const yxLays = base => (settings().layouts || []).filter(l => l.base === base);
@@ -6001,7 +6001,8 @@ function yaDrawWr(c) {
    grid of 100 columns (1 % each) × rows of 5px; a card = {k, x, y, w, h} (x / w in %, y / h in rows).
    A card can be put in any empty place; a card it lands on slides down out of the way.
    Saved in settings().yaGrid3 (yaGrid2 / yaGrid = the older versions: only an order + sizes) */
-const YA_GDEF = [{k: 'eq', x: 0, y: 0, w: 54, h: 86}, {k: 'dd', x: 54, y: 0, w: 46, h: 86}, {k: 'pa', x: 0, y: 86, w: 100, h: 68}, {k: 'mo', x: 0, y: 154, w: 54, h: 78}, {k: 'qt', x: 54, y: 154, w: 46, h: 78}];
+const YA_GDEF = [{k: 'eq', x: 0, y: 0, w: 54, h: 86}, {k: 'dd', x: 54, y: 0, w: 46, h: 86}, {k: 'pa', x: 0, y: 86, w: 100, h: 68}, {k: 'mo', x: 0, y: 154, w: 54, h: 78}, {k: 'qt', x: 54, y: 154, w: 46, h: 78},
+  {k: 'cal', x: 0, y: 232, w: 100, h: 57}, {k: 'ca', x: 0, y: 289, w: 50, h: 90}, {k: 'rd', x: 50, y: 289, w: 50, h: 90}, {k: 'wg', x: 0, y: 379, w: 50, h: 78}, {k: 'fq', x: 50, y: 379, w: 50, h: 78}];
 const YA_GW = [25, 100], YA_GH = [40, 160], YA_GHMIN = {cal: 57};
 const yaGhMin = k => YA_GHMIN[k] || YA_GH[0];
 // the size a new card takes when it is added with ＋
@@ -6042,7 +6043,7 @@ const yaGFix = list => {
 const yaViews = () => settings().yaViews || [];
 const yaViewObj = () => { const id = state.yaView == null ? (state.yaView = lsGet('ttr-yav', '')) : state.yaView; return id ? yaViews().find(v => v.id === id) || null : null; };
 const yaGStored = () => { const v = yaViewObj(); if (v) return v.grid; const S = settings();
-  if (S.yaGrid3) return S.yaGrid3;
+  if (S.yaGrid3) { if ((S.yaGridV || 1) >= 2) return S.yaGrid3; let g = S.yaGrid3.filter(x => YA_CARDS.includes(x.k)); YA_GDEF.filter(d => !g.some(x => x.k === d.k)).forEach(d => { g = [...g, yaGFree(g, d)]; }); return g; }
   if (S.yaGrid2) return yaGFlow(S.yaGrid2);
   if (S.yaGrid) return yaGFlow(S.yaGrid.map(g => ({k: g.k, w: Math.round(g.w / 24 * 100), h: g.h * 2})));
   return null; };
@@ -6152,7 +6153,7 @@ async function yaSetPut(patch, what) {
 function yaGridPersist(list) {
   const v = yaViewObj();
   if (v) return yaSetPut({yaViews: yaViews().map(x => x.id === v.id ? {...x, grid: list} : x)}, 'Mise en page');
-  return yaSetPut({yaGrid: undefined, yaGrid2: undefined, yaGrid3: list || undefined}, 'Mise en page');
+  return yaSetPut({yaGrid: undefined, yaGrid2: undefined, yaGrid3: list || undefined, yaGridV: list ? 2 : undefined}, 'Mise en page');
 }
 // a hidden card comes back in the first free place big enough (else at the bottom)
 function yaGFree(list, d) {

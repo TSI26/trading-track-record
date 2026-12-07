@@ -799,6 +799,8 @@ body.ya-sizing-l,body.ya-sizing-l *{cursor:nesw-resize!important;user-select:non
 .yq-p.p{background:linear-gradient(180deg,var(--win),color-mix(in srgb,var(--win) 70%,#000));color:#04210f}
 .yq-p.n{background:repeating-linear-gradient(135deg,var(--loss) 0 5px,color-mix(in srgb,var(--loss) 55%,transparent) 5px 10px);border:1.5px solid var(--loss);color:#fff;text-shadow:0 1px 2px #000}
 .yq-p.none,.yq-p.off{background:color-mix(in srgb,var(--fg) 7%,transparent);color:var(--muted);box-shadow:none;flex:0 0 58px!important;max-width:58px}
+.yq-p.dim{opacity:.4}
+.yq-ax{flex:1;min-height:0}
 .yq-p[data-yamo]{cursor:pointer}.yq-p[data-yamo]:hover{transform:translateY(-2px);filter:brightness(1.12)}
 .yq-g{display:flex;align-items:center;gap:10px;margin-top:7px}
 .yq-gb{display:block;height:6px;border-radius:99px;background:repeating-linear-gradient(135deg,var(--loss) 0 4px,color-mix(in srgb,var(--loss) 50%,transparent) 4px 8px);overflow:hidden;min-width:20px}
@@ -4944,7 +4946,7 @@ function yaBase() {
   return state.ya;
 }
 // the settings a layout keeps for itself (units, axis, what is shown…)
-const YA_SETKEYS = ['axis', 'eqUnit', 'ddUnit', 'plUnit', 'moUnit', 'qtUnit', 'calUnit', 'asUnit', 'asBy', 'fqUnit', 'wgN', 'moView', 'moCum', 'moCards', 'mtUnit', 'mrUnit', 'hov', 'hovOrder', 'layers', 'plHide', 'sync'];
+const YA_SETKEYS = ['axis', 'eqUnit', 'ddUnit', 'plUnit', 'moUnit', 'qtUnit', 'calUnit', 'asUnit', 'asBy', 'fqUnit', 'wgN', 'moView', 'moCum', 'moCards', 'qtCards', 'mtUnit', 'mrUnit', 'hov', 'hovOrder', 'layers', 'plHide', 'sync'];
 function yaState() { const b = yaBase(), L = state.yaL; return L && L.set ? {...b, ...L.set} : b; }
 const yaSave = p => {
   const L = state.yaL, b = yaBase(), q = {};
@@ -5312,6 +5314,7 @@ async function yxPersist(list) {
 function yaDrawCard(c, k, pre) {
   if (k === 'eq' || k === 'dd' || k === 'pa') yaDrawCurves(c, pre, k);
   else if (k === 'mo') yaDrawMo(c, pre);
+  else if (k === 'qt') yaQtWire(pre);
   else if (k === 'rd') yaDrawRd(c, pre);
   else if (k === 'wg') yaDrawWg(c, pre);
   else if (k === 'fq') yaDrawFq(c, pre);
@@ -5530,19 +5533,24 @@ function yaMonths(c, r, u) {
   const out = []; for (let m = a; m <= b; m++) { const ts = list.filter(t => +t.date.slice(5, 7) - 1 === m); const S = yaSum(c, ts, ser); out.push({m, y, ...S, v: S[u]}); }
   return out;
 }
-// the fixed cards of the enlarged « Mois par mois »: ✕ to take one away, ＋ to bring it back, drag to change the order
-const YA_MOC = [['m', '📅 Mois'], ['v', '💵 Résultat'], ['cum', '〰️ Cumul'], ['n', '🔢 Trades'], ['wr', '🎯 Réussite']];
-const yaMoOn = () => { const o = yaState().moCards; return Array.isArray(o) ? o.filter(k => YA_MOC.some(x => x[0] === k)) : YA_MOC.map(x => x[0]); };
-function yaMoStatsHtml() {
-  const on = yaMoOn(), off = YA_MOC.filter(([k]) => !on.includes(k)), L = k => YA_MOC.find(x => x[0] === k)[1];
-  return `<div class="yx-stats ym-stats" id="ymo-stats">${on.map(k => `<div class="yx-st" data-st="${k}" draggable="true"><small>${L(k)}</small><b class="num" id="ymo-${k}">—</b><button type="button" class="yx-st-x" data-ymox="${k}" aria-label="Retirer cette carte">✕</button></div>`).join('')}
-    ${off.length ? `<span class="yx-staddw"><button type="button" class="yx-st-add" data-ymoadd data-tip="Ajouter une carte" aria-label="Ajouter une carte">${PLUS}</button><div class="yx-stpop" id="ymo-pop" hidden>${off.map(([k, l]) => `<button type="button" data-ymoon="${k}">${l}</button>`).join('')}</div></span>` : ''}</div>`;
+// fixed cards above an enlarged chart (Mois par mois, Trimestres…): ✕ to take one away, ＋ to bring it back, drag to change the order
+// YA_SC[id] = {key: the setting that keeps the order, defs: [[k, label]…], fill: the last fill function (set when the chart is drawn)}
+const YA_SC = {
+  mo: {key: 'moCards', defs: [['m', '📅 Mois'], ['v', '💵 Résultat'], ['cum', '〰️ Cumul'], ['n', '🔢 Trades'], ['wr', '🎯 Réussite']]},
+  qt: {key: 'qtCards', defs: [['m', '📅 Mois'], ['v', '💵 Résultat du mois'], ['q', '🧭 Trimestre'], ['n', '🔢 Trades'], ['wr', '🎯 Réussite']]}
+};
+const yaScOn = id => { const D = YA_SC[id], o = yaState()[D.key]; return Array.isArray(o) ? o.filter(k => D.defs.some(x => x[0] === k)) : D.defs.map(x => x[0]); };
+function yaScHtml(id) {
+  const D = YA_SC[id], on = yaScOn(id), off = D.defs.filter(([k]) => !on.includes(k)), L = k => D.defs.find(x => x[0] === k)[1];
+  return `<div class="yx-stats ym-stats" id="ysc-${id}">${on.map(k => `<div class="yx-st" data-st="${k}" draggable="true"><small>${L(k)}</small><b class="num" id="ysc-${id}-${k}">—</b><button type="button" class="yx-st-x" data-yscx="${id}:${k}" aria-label="Retirer cette carte">✕</button></div>`).join('')}
+    ${off.length ? `<span class="yx-staddw"><button type="button" class="yx-st-add" data-yscadd="${id}" data-tip="Ajouter une carte" aria-label="Ajouter une carte">${PLUS}</button><div class="yx-stpop" id="ysc-${id}-pop" hidden>${off.map(([k, l]) => `<button type="button" data-yscon="${id}:${k}">${l}</button>`).join('')}</div></span>` : ''}</div>`;
 }
-function yaMoStatsWire() {
-  const row = $('#ymo-stats'); if (!row || row.$w) return; row.$w = true; let drag = null;
+const yaScSet = (id, k, v, cls = '') => { const el = $(`#ysc-${id}-${k}`); if (el) { el.innerHTML = v; el.className = 'num ' + cls; } };
+function yaScWire(id) {
+  const row = $('#ysc-' + id); if (!row || row.$w) return; row.$w = true; let drag = null;
   row.querySelectorAll('.yx-st').forEach(card => {
     card.addEventListener('dragstart', e => { drag = card; card.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', card.dataset.st); } catch (x) {} });
-    card.addEventListener('dragend', () => { card.classList.remove('dragging'); drag = null; const order = [...row.querySelectorAll('.yx-st')].map(x => x.dataset.st); if (order.join() !== yaMoOn().join()) yaSave({moCards: order}); });
+    card.addEventListener('dragend', () => { card.classList.remove('dragging'); drag = null; const order = [...row.querySelectorAll('.yx-st')].map(x => x.dataset.st); if (order.join() !== yaScOn(id).join()) yaSave({[YA_SC[id].key]: order}); });
   });
   row.addEventListener('dragover', e => {
     if (!drag) return; e.preventDefault();
@@ -5552,7 +5560,7 @@ function yaMoStatsWire() {
     first.forEach(([x, l]) => { const d = l - x.getBoundingClientRect().left; if (d && x !== drag) x.animate([{transform: `translateX(${d}px)`}, {transform: 'none'}], {duration: 180, easing: 'ease-out'}); });
   });
 }
-function yaMoStatsRow() { const el = $('#ymo-stats'); if (!el) return; el.outerHTML = yaMoStatsHtml(); yaMoStatsWire(); const ch = yaCh.xmo; if (ch && ch.$fill) ch.$fill(null); }
+function yaScRow(id) { const el = $('#ysc-' + id); if (!el) return; el.outerHTML = yaScHtml(id); yaScWire(id); if (YA_SC[id].fill) YA_SC[id].fill(null); }
 function yaMoCard(c, big) {
   const s = yaState(), u = yaU(c, s.moUnit), r = yaRange('mo'), ms = yaMonths(c, r, u), view = s.moView === 'casc' ? 'casc' : 'caps';
   const tot = yaSum(c, yaTrades(c, r), yaSeries(c, r));
@@ -5560,7 +5568,7 @@ function yaMoCard(c, big) {
   return yaHead('mo', '📅 Mois par mois', `${yaSub('mo')} · total <b class="${sgnCls(tot[u])}">${yaFmt(tot[u], u, c)}</b>${big ? ' · clique un mois pour l’ouvrir' : ''}`, big,
     yaSeg('moView', view, [{v: 'caps', l: 'Capsules'}, {v: 'casc', l: 'Cascade'}]) + yaSyncBtn('mo'))
     + (!big ? box : (view === 'caps' ? `<div class="ya-hov"><span>Afficher :</span><button type="button" data-yamocum aria-pressed="${s.moCum !== false}">〰️ Cumul</button></div>` : '')
-      + yaMoStatsHtml()
+      + yaScHtml('mo')
       + `<div class="ya-axgrid">${'<div class="ya-yctl">' + yaUnits(c, 'moUnit', s.moUnit) + '</div>'}${box}</div>`);
 }
 // the colour of a month by its weight (t = 0 → 1 of the biggest month): pale for a tiny one, classic in the middle, extreme for the biggest
@@ -5596,7 +5604,7 @@ function yaDrawMo(c, pre = '') {
     label: x => { if (x.datasetIndex === 1) return ` Cumul : ${yaFmt(x.raw, u, c)}`; const m = ms[x.dataIndex]; if (!m) return ` ${yaFmt(cum[cum.length - 1], u, c)}`; return m.n ? [` ${yaFmt(m.v, u, c)}`, ` ${m.n} trade${m.n > 1 ? 's' : ''} · ${m.wr == null ? '—' : Math.round(m.wr * 100) + ' %'} réussite`] : ' Pas de trade'; }};
   o.plugins.tooltip.filter = x => !(x.datasetIndex === 1 && casc);
   // enlarged: the figures go into the fixed cards above the chart (no floating box)
-  const fill = i => { if (!pre) return; const L = i == null ? ms.reduce((b, m, j) => m.n ? j : b, null) : i, m = ms[L], set = (k, v, cls = '') => { const el = $('#ymo-' + k); if (el) { el.innerHTML = v; el.className = 'num ' + cls; } };
+  const fill = i => { if (!pre) return; const L = i == null ? ms.reduce((b, m, j) => m.n ? j : b, null) : i, m = ms[L], set = (k, v, cls = '') => yaScSet('mo', k, v, cls);
     if (L == null || L >= ms.length) { const T = cum[cum.length - 1] || 0; set('m', `Total ${s.y}`); set('v', yaFmt(T, u, c), sgnCls(T)); set('cum', yaFmt(T, u, c), sgnCls(T)); const n = ms.reduce((a, x) => a + x.n, 0); set('n', String(n)); const w = ms.reduce((a, x) => a + (x.w || 0), 0), l = ms.reduce((a, x) => a + (x.l || 0), 0); set('wr', w + l ? Math.round(w / (w + l) * 100) + ' %' : '—'); return; }
     set('m', `${MONTHS_LONG[m.m]} ${s.y}`); set('v', m.n ? yaFmt(m.v, u, c) : '—', m.n ? sgnCls(m.v) : ''); set('cum', yaFmt(cum[L], u, c), sgnCls(cum[L])); set('n', String(m.n)); set('wr', m.wr == null ? '—' : Math.round(m.wr * 100) + ' %'); };
   o.plugins.tooltip.enabled = false;
@@ -5639,7 +5647,7 @@ function yaDrawMo(c, pre = '') {
   }
   yaCh[K] = new Chart(cv, {plugins, data, options: o});
   yaCh[K].canvas.addEventListener('mouseleave', () => { const ch = yaCh[K]; if (ch && ch.$hi != null) { ch.$hi = null; ch.update('none'); fill(null); } });
-  yaCh[K].$fill = fill; charts.push(yaCh[K]); fill(null); if (pre) yaMoStatsWire();
+  if (pre) YA_SC.mo.fill = fill; charts.push(yaCh[K]); fill(null); if (pre) yaScWire('mo');
 }
 /* 🧭 quarters: a ribbon of its 3 months in order (losing months hatched), and under it the gains kept vs eaten by the losing months */
 function yaQtCard(c, big) {
@@ -5653,18 +5661,30 @@ function yaQtCard(c, big) {
     return {q, on: mIn.length > 0, months, g, l, ...yaSum(c, ts, ser)};
   });
   const tmax = Math.max(...qs.map(q => q.g + q.l), 1e-9);
-  return yaHead('qt', '🧭 Trimestres', `${yaSub('qt')} · les mois rouges <b class="neg">mangent</b> les gains du trimestre`, big, yaUnits(c, 'qtUnit', s.qtUnit) + yaSyncBtn('qt')) + `
+  return yaHead('qt', '🧭 Trimestres', `${yaSub('qt')} · les mois rouges <b class="neg">mangent</b> les gains du trimestre`, big, yaSyncBtn('qt'))
+    + (big ? yaScHtml('qt') + `<div class="ya-axgrid yq-ax"><div class="ya-yctl">${yaUnits(c, 'qtUnit', s.qtUnit)}</div>` : '') + `
     <div class="yq-list">${qs.map(q => { const v = q[u];
       const pills = q.months.map(m => { const w = m.n ? Math.abs(m.v) / tmax * 100 : 0, cls = !m.on ? 'off' : !m.n ? 'none' : m.v >= 0 ? 'p' : 'n';
         const tip = `${MONTHS_LONG[m.m]} ${s.y} · ${!m.on ? 'hors période' : m.n ? `${yaFmt(m.v, u, c)} · ${m.n} trade${m.n > 1 ? 's' : ''}${m.wr == null ? '' : ` · ${Math.round(m.wr * 100)} %`}` : 'pas de trade'}`;
- return `<span class="yq-p ${cls}" style="flex:${m.n && m.on ? Math.abs(m.v).toFixed(2) : 0} 1 0" data-tip="${esc(tip)}"${m.n && m.on ? ` data-yamo="${m.m}"` : ''}><b>${MONTHS_FR[m.m].replace('.', '')}</b>${m.n ? `<em>${yaFmt0(m.v, u, c).replace(/^(?=\d)/, m.v > 0 ? '+' : '')}</em>` : ''}</span>`; }).join('');
+        const info = big && m.on ? ` data-qi="${esc(JSON.stringify({m: `${MONTHS_LONG[m.m]} ${s.y}`, v: m.n ? yaFmt(m.v, u, c) : '—', vc: m.n ? sgnCls(m.v) : '', q: q.n ? yaFmt(q[u], u, c) : '—', qc: q.n ? sgnCls(q[u]) : '', n: String(m.n), wr: m.wr == null ? '—' : Math.round(m.wr * 100) + ' %'}))}"` : '';
+        return `<span class="yq-p ${cls}" style="flex:${m.n && m.on ? Math.abs(m.v).toFixed(2) : 0} 1 0"${info}${m.n && m.on ? ` data-yamo="${m.m}"` : ''}><b>${MONTHS_FR[m.m].replace('.', '')}</b>${m.n ? `<em>${yaFmt0(m.v, u, c).replace(/^(?=\d)/, m.v > 0 ? '+' : '')}</em>` : ''}</span>`; }).join('');
       const eat = q.g ? Math.round(q.l / q.g * 100) : (q.l ? 100 : 0), keep = q.g ? Math.max(0, (q.g - q.l) / q.g * 100) : 0;
       return `<div class="yq-row${q.on ? '' : ' off'}">
         <div class="yq-h"><b>T${q.q + 1}</b><small>${MONTHS_FR[q.q * 3].replace('.', '')} – ${MONTHS_FR[q.q * 3 + 2].replace('.', '')}</small></div>
         <div class="yq-mid">${!q.on ? '<span class="yq-none">Hors période</span>' : !q.n ? '<span class="yq-none">Pas de trade</span>' : `<div class="yq-rib" style="width:max(${q.months.length * 64}px, ${(q.g + q.l) / tmax * 100}%)">${pills}</div>
           ${q.g && q.l ? `<div class="yq-g"><span class="yq-gb" style="width:${Math.max(q.g, q.l) / tmax * 100}%"><i style="width:${q.g >= q.l ? keep : 0}%"></i></span>${!q.l ? '<small class="pos">aucun mois rouge 👌</small>' : !q.g ? '<small class="neg">aucun mois vert</small>' : q.l >= q.g ? '<small class="neg">tous les gains mangés</small>' : `<small class="neg">${eat} % des gains mangés</small>`}</div>` : ''}`}</div>
         <div class="yq-v">${q.on && q.n ? `<b class="num ${sgnCls(v)}">${yaFmt(v, u, c)}</b><small>${q.n} trade${q.n > 1 ? 's' : ''} · ${q.wr == null ? '—' : Math.round(q.wr * 100) + ' %'}</small>` : ''}</div>
-      </div>`; }).join('')}</div>`;
+      </div>`; }).join('')}</div>${big ? '</div>' : ''}`;
+}
+// enlarged Trimestres: the month under the mouse fills the cards (the last month traded when the mouse is away)
+function yaQtWire(pre) {
+  if (pre !== 'x') return; const list = $('#yx-card .yq-list'); if (!list) return;
+  const pills = [...list.querySelectorAll('.yq-p[data-qi]')], last = pills.filter(p => p.dataset.yamo).pop();
+  const fill = el => { const d0 = el || last; pills.forEach(p => p.classList.toggle('dim', !!el && p !== el)); if (!d0) return; const d = JSON.parse(d0.dataset.qi);
+    yaScSet('qt', 'm', d.m); yaScSet('qt', 'v', d.v, d.vc); yaScSet('qt', 'q', d.q, d.qc); yaScSet('qt', 'n', d.n); yaScSet('qt', 'wr', d.wr); };
+  pills.forEach(p => p.addEventListener('mouseenter', () => fill(p)));
+  list.addEventListener('mouseleave', () => fill(null));
+  YA_SC.qt.fill = () => fill(null); fill(null); yaScWire('qt');
 }
 /* 🗓️ one tile a month: result, a small curve of the month, trades and win rate */
 function yaMtCard(c, big) {
@@ -6325,9 +6345,9 @@ function yaClick(e) {
   const b = e.target.closest('button'); if (!b || b.disabled) return;
   const ds = b.dataset, s = yaState();
   if (ds.yagreset !== undefined) return yaGridReset();
-  if (ds.ymox) { yaSave({moCards: yaMoOn().filter(k => k !== ds.ymox)}); return yaMoStatsRow(); }
-  if (ds.ymoon) { yaSave({moCards: [...yaMoOn(), ds.ymoon]}); return yaMoStatsRow(); }
-  if ('ymoadd' in ds) { const pp = $('#ymo-pop'); if (pp) pp.hidden = !pp.hidden; return; }
+  if (ds.yscx) { const [id, k] = ds.yscx.split(':'); yaSave({[YA_SC[id].key]: yaScOn(id).filter(x => x !== k)}); return yaScRow(id); }
+  if (ds.yscon) { const [id, k] = ds.yscon.split(':'); yaSave({[YA_SC[id].key]: [...yaScOn(id), k]}); return yaScRow(id); }
+  if (ds.yscadd) { const pp = $(`#ysc-${ds.yscadd}-pop`); if (pp) pp.hidden = !pp.hidden; return; }
   if (b.dataset.yamocum !== undefined) { yaSave({moCum: yaState().moCum === false}); return yaRepaint(['mo']); }
   if (ds.yahide) { if (b.classList.contains('off')) return; b.classList.add('off'); return setTimeout(() => yaHideCard(ds.yahide), 280); }
   if (ds.yaseg) { const [k, v] = ds.yaseg.split(':'); yaSave({[k]: v}); const card = {axis: ['eq', 'dd', 'pa'], eqUnit: ['eq'], ddUnit: ['dd'], moUnit: ['mo'], qtUnit: ['qt'], plUnit: ['pa'], calUnit: ['cal'], asUnit: ['as'], asBy: ['as'], fqUnit: ['fq'], wgN: ['wg'], moView: ['mo'], mtUnit: ['mt'], mrUnit: ['mr']}[k]; return yaRepaint(card || []); }

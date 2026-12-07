@@ -5730,7 +5730,7 @@ function yaQtWire(pre) {
   const pills = [...list.querySelectorAll('.yq-p[data-qi]')], last = pills.filter(p => p.dataset.yamo).pop();
   const fill = el => { const d0 = el || last; pills.forEach(p => p.classList.toggle('dim', !!el && p !== el)); if (!d0) return; const d = JSON.parse(d0.dataset.qi);
     yaScSet('qt', 'm', d.m); yaScSet('qt', 'v', d.v, d.vc); yaScSet('qt', 'q', d.q, d.qc); yaScSet('qt', 'n', d.n); yaScSet('qt', 'wr', d.wr); };
-  pills.forEach(p => p.addEventListener('mouseenter', () => fill(p)));
+  pills.forEach(p => { p.addEventListener('mouseenter', () => fill(p)); p.addEventListener('mouseleave', () => fill(null)); });
   list.addEventListener('mouseleave', () => fill(null));
   YA_SC.qt.fill = () => fill(null); fill(null); yaScWire('qt');
 }
@@ -5852,7 +5852,7 @@ function yaCalWire(pre, K = 'cal') {
   const pick = els.slice().sort((a, b) => a.dataset.yacal < b.dataset.yacal ? 1 : -1)[0];
   const fill = el => { const t = el || pick; els.forEach(e => e.classList.toggle('dim', !!el && e !== el)); if (!t) return; const d = JSON.parse(t.dataset.ci);
     yaScSet(K, 'd', d.d); yaScSet(K, 'v', d.v, d.vc); yaScSet(K, 'n', d.n); yaScSet(K, 'm', d.m); };
-  els.forEach(e => e.addEventListener('mouseenter', () => fill(e)));
+  els.forEach(e => { e.addEventListener('mouseenter', () => fill(e)); e.addEventListener('mouseleave', () => fill(null)); }); // everything comes back as soon as the mouse leaves a day
   box.addEventListener('mouseleave', () => fill(null));
   YA_SC[K].fill = () => fill(null); fill(null); yaScWire(K);
 }

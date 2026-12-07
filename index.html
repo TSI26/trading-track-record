@@ -4324,7 +4324,7 @@ function fiPicsMove(t) {
       const tr = ph.getBoundingClientRect();
       fig.style.transition = 'left .2s cubic-bezier(.2,.85,.25,1), top .2s cubic-bezier(.2,.85,.25,1)'; fig.style.left = tr.left + 'px'; fig.style.top = tr.top + 'px';
       setTimeout(() => {
-        const order = [...grid.querySelectorAll(':scope > .fi-img[data-fimg], :scope > .fi-ph')].map(x => x === ph ? +fig.dataset.fimg : +x.dataset.fimg);
+        const order = [...grid.querySelectorAll(':scope > .fi-img[data-fimg]:not(.drag), :scope > .fi-ph')].map(x => x === ph ? +fig.dataset.fimg : +x.dataset.fimg);
         grid.insertBefore(fig, ph); ph.remove(); fig.classList.remove('drag'); fig.style.cssText = ''; document.body.classList.remove('fi-dragging');
         const cur = data().trades.find(x => x.id === t.id) || t, imgs = cur.imgs || [];
         if (order.some((v, i) => v !== i) && order.length === imgs.length) saveFiche(t.id, {imgs: order.map(i => imgs[i])}).then(() => render());

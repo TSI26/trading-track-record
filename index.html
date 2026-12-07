@@ -5662,7 +5662,7 @@ function yaQtCard(c, big) {
       return `<div class="yq-row${q.on ? '' : ' off'}">
         <div class="yq-h"><b>T${q.q + 1}</b><small>${MONTHS_FR[q.q * 3].replace('.', '')} – ${MONTHS_FR[q.q * 3 + 2].replace('.', '')}</small></div>
         <div class="yq-mid">${!q.on ? '<span class="yq-none">Hors période</span>' : !q.n ? '<span class="yq-none">Pas de trade</span>' : `<div class="yq-rib" style="width:max(${q.months.length * 64}px, ${(q.g + q.l) / tmax * 100}%)">${pills}</div>
-          ${q.g || q.l ? `<div class="yq-g"><span class="yq-gb" style="width:${Math.max(q.g, q.l) / tmax * 100}%"><i style="width:${q.g >= q.l ? keep : 0}%"></i></span>${!q.l ? '<small class="pos">aucun mois rouge 👌</small>' : !q.g ? '<small class="neg">aucun mois vert</small>' : q.l >= q.g ? '<small class="neg">tous les gains mangés</small>' : `<small class="neg">${eat} % des gains mangés</small>`}</div>` : ''}`}</div>
+          ${q.g && q.l ? `<div class="yq-g"><span class="yq-gb" style="width:${Math.max(q.g, q.l) / tmax * 100}%"><i style="width:${q.g >= q.l ? keep : 0}%"></i></span>${!q.l ? '<small class="pos">aucun mois rouge 👌</small>' : !q.g ? '<small class="neg">aucun mois vert</small>' : q.l >= q.g ? '<small class="neg">tous les gains mangés</small>' : `<small class="neg">${eat} % des gains mangés</small>`}</div>` : ''}`}</div>
         <div class="yq-v">${q.on && q.n ? `<b class="num ${sgnCls(v)}">${yaFmt(v, u, c)}</b><small>${q.n} trade${q.n > 1 ? 's' : ''} · ${q.wr == null ? '—' : Math.round(q.wr * 100) + ' %'}</small>` : ''}</div>
       </div>`; }).join('')}</div>`;
 }

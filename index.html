@@ -844,7 +844,10 @@ body.ya-sizing-l,body.ya-sizing-l *{cursor:nesw-resize!important;user-select:non
 .yq-ax>.yc-wrap,.yq-ax>.yq-list{height:100%;min-height:0}
 .yx .yca svg,.yx .ycb svg{max-height:calc(100vh - 290px)}
 .ycm{flex:1;min-height:0;overflow:hidden;display:flex;align-items:center;justify-content:center;gap:10px;padding:2px;container-type:inline-size;--cs:clamp(6px, calc((100cqw - 30px - 12 * 10px) / var(--wk) - 2px), 18px)}
-.yx .ycm{--cs:clamp(6px, calc((100cqw - 30px - 12 * 10px) / var(--wk) - 3px), 26px)}
+.yx .ycm{--cs:clamp(8px, calc((100cqw - 30px - 6 * 14px) / var(--wk) - 3px), 34px);gap:14px}
+.ycm2{flex:1;display:flex;flex-direction:column;justify-content:center;gap:22px;min-width:0}
+.yx.solo .yc-wrap{min-height:min(58vh,600px)}
+.yx .ycm-h{font-size:13px}.yx .ycm-f{font-size:12px}.yx .ycm-days small{font-size:min(11px,calc(var(--cs) * .6))}
 .ycm-days{display:grid;grid-template-rows:repeat(7,var(--cs));gap:2px;padding-top:21px;margin-bottom:20px}
 .ycm-days small{font-size:min(9px,calc(var(--cs) * .75));line-height:var(--cs);color:var(--muted);font-weight:700;text-align:right}
 .ycm-m{min-width:0;display:flex;flex-direction:column;align-items:flex-start}
@@ -863,8 +866,11 @@ body.ya-sizing-l,body.ya-sizing-l *{cursor:nesw-resize!important;user-select:non
 .ycb svg,.yca svg{width:100%;height:100%;display:block}
 .ycb-m,.ycb-l{fill:var(--muted);font-size:9.5px;font-weight:600}
 .ycb-e{fill:color-mix(in srgb,var(--fg) 12%,transparent)}.ycb-e.off{opacity:.4}
-.ycb-d{cursor:pointer;transition:opacity .12s}
-.ycb-best{fill:none;stroke:#fff;stroke-width:1.4}
+.ycb-d{cursor:pointer}
+.ycb-d{transform-box:fill-box;transform-origin:center;transition:transform .18s cubic-bezier(.3,1.6,.5,1),filter .18s,opacity .15s}
+.ycb-d:hover{transform:scale(1.55);filter:drop-shadow(0 0 5px currentColor) drop-shadow(0 0 2px currentColor);stroke:#fff;stroke-width:.8}
+.ycb svg:has(.ycb-d:hover) .ycb-d:not(:hover){opacity:.45}
+.ycb-d.best{filter:drop-shadow(0 0 4px currentColor)}
 .yca-c{fill:var(--surface-2);stroke:var(--line)}
 .yca-t{stroke:var(--line)}
 .yca-l{fill:var(--muted);font-size:11px;font-weight:600;text-anchor:middle}
@@ -5790,16 +5796,18 @@ function yaCalCard(c, big, K = 'cal') {
   if (view === 'mur') {
     // 🧱 the wall calendar: the 12 months, a rounded square a day
     // weeks as columns, the days of the week down the left side once (L, M, M, J, V, S, D)
-    let wkTot = 0;
+    const wks = [];
     const months = Array.from({length: 12}, (_, m) => {
-      const first = new Date(y, m, 1), nd = new Date(y, m + 1, 0).getDate(), off = (first.getDay() + 6) % 7, cols = Math.ceil((off + nd) / 7); wkTot += cols;
+      const first = new Date(y, m, 1), nd = new Date(y, m + 1, 0).getDate(), off = (first.getDay() + 6) % 7, cols = Math.ceil((off + nd) / 7); wks.push(cols);
       let mt = 0, mn = 0; const cells = [...Array(off)].map(() => '<i class="o"></i>');
       for (let d = 1; d <= nd; d++) { const k = ymd2(new Date(y, m, d)), x = days.get(k), wd = (new Date(y, m, d).getDay() + 6) % 7, on = inR(k);
         if (x && on) { mt += x.v; mn++; }
         cells.push(x && on ? `<i class="t${k === bestK ? ' best' : ''}" style="background:${col(x.v)}${k === bestK ? `;--g:${col(x.v)}` : ''}" data-yacal="${k}"${info(k, x)}></i>` : `<i class="${!on ? 'off' : wd > 4 ? 'we' : 'e'}"${on ? info(k, null) : ''}></i>`); }
       return `<div class="ycm-m${mn ? '' : ' none'}"><div class="ycm-h">${big ? MONTHS_LONG[m] : MONTHS_FR[m].replace('.', '')}</div><div class="ycm-g">${cells.join('')}</div>
-        <div class="ycm-f">${mn ? `<b class="${sgnCls(mt)}">${yaFmt0(mt, u, c).replace(/^(?=\d)/, mt > 0 ? '+' : '')}</b>` : '—'}</div></div>`; }).join('');
-    body = `<div class="ycm" style="--wk:${wkTot}"><div class="ycm-days">${['L', 'M', 'M', 'J', 'V', 'S', 'D'].map(l => `<small>${l}</small>`).join('')}</div>${months}</div>`;
+        <div class="ycm-f">${mn ? `<b class="${sgnCls(mt)}">${yaFmt0(mt, u, c).replace(/^(?=\d)/, mt > 0 ? '+' : '')}</b>` : '—'}</div></div>`; });
+    const row = (a, b) => `<div class="ycm" style="--wk:${wks.slice(a, b).reduce((x, n) => x + n, 0)}"><div class="ycm-days">${['L', 'M', 'M', 'J', 'V', 'S', 'D'].map(l => `<small>${l}</small>`).join('')}</div>${months.slice(a, b).join('')}</div>`;
+    // enlarged: two rows of 6 months, so the squares can be much bigger
+    body = big ? `<div class="ycm2">${row(0, 6)}${row(6, 12)}</div>` : row(0, 12);
   } else if (view === 'bul') {
     // 🫧 bubbles: a column a week, a bubble a day, its size = how much the day weighed
     const wkend = [...days.keys()].some(d => { const w = parseD(d).getDay(); return w === 0 || w === 6; }), rows = wkend ? 7 : 5;
@@ -5811,7 +5819,7 @@ function yaCalCard(c, big, K = 'cal') {
       const k = ymd2(d), x = days.get(k), cx = X0 + wk * cw + cw / 2, cy = Y0 + wd * rh, on = inR(k);
       if (d.getMonth() !== lastM && wd === 0 || (d.getMonth() !== lastM && d.getDate() <= 7 && wd === 0)) { lastM = d.getMonth(); svg += `<text class="ycb-m" x="${cx - cw / 2}" y="12">${MONTHS_FR[lastM].replace('.', '')}</text>`; }
       if (x && on) { const rr = 3.5 + 7 * Math.min(1, Math.abs(x.v) / (cap || 1));
-        svg += `<circle class="ycb-d" cx="${cx}" cy="${cy}" r="${rr.toFixed(1)}" fill="${col(x.v)}" data-yacal="${k}"${info(k, x)}/>${k === bestK ? `<circle cx="${cx}" cy="${cy}" r="${(rr + 4).toFixed(1)}" class="ycb-best"/>` : ''}`; }
+        svg += `<circle class="ycb-d${k === bestK ? ' best' : ''}" cx="${cx}" cy="${cy}" r="${rr.toFixed(1)}" fill="${col(x.v)}" style="color:${col(x.v)}" data-yacal="${k}"${info(k, x)}/>`; }
       else svg += `<circle cx="${cx}" cy="${cy}" r="1.8" class="ycb-e${on ? '' : ' off'}"/>`;
     }
     const W = X0 + (wk + 1) * cw + 4, H = Y0 + (rows - 1) * rh + 14;

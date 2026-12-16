@@ -1077,15 +1077,22 @@ body.yx-open{overflow:hidden}
 .m-desk #dm-grid>.ya-mini>.dm-box,.dmx-win>.ya-mini>.dm-box{flex:1;min-height:0;height:auto}
 }
 #dm-grid{margin-bottom:4px}
-.dm-fl{position:absolute;top:-13px;right:16px;z-index:4;display:flex;gap:4px;padding:3px;border-radius:10px;background:var(--surface);border:1px solid var(--line);box-shadow:0 6px 18px -6px rgba(0,0,0,.5);opacity:0;transform:translateY(3px);pointer-events:none;transition:opacity .15s,transform .15s}
-.ya-mini:hover>.dm-fl,.dm-fl:focus-within{opacity:1;transform:none;pointer-events:auto}
-.dm-fl .ya-hide{opacity:1;width:24px;height:24px;border:0;background:none;border-radius:7px}
-.dm-fl .ya-hide svg{width:14px;height:14px}
-.dm-fl .ya-hide:hover{background:color-mix(in srgb,var(--fg) 8%,transparent)}
-.dm-fl-x{width:24px;height:24px;display:grid;place-items:center;border:0;border-radius:7px;background:none;color:var(--muted);cursor:pointer;transition:color .15s,background .15s}
-.dm-fl-x svg{width:12px;height:12px}
-.dm-fl-x:hover{color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
-.ya-grid .ya-mini.lift>.dm-fl,.ya-grid .ya-mini.sizing>.dm-fl,body.ya-dragging .dm-fl,body.ya-sizing .dm-fl,body.ya-sizing-l .dm-fl{opacity:0!important;pointer-events:none}
+.dm-hr{display:flex;align-items:center;gap:8px;flex:none}
+.dm-hb{display:flex;align-items:center;gap:6px;opacity:0;transition:opacity .15s}
+.ya-mini:hover .dm-hb,.dm-hb:focus-within{opacity:1}
+.dm-hb .ya-hide{opacity:1;width:16px;height:16px;border:0;background:none;border-radius:4px}
+.dm-hb .ya-hide svg{width:14px;height:14px}
+.dm-hb .ya-hide:hover,.dm-hb .ya-hide.off{border:0;background:none}
+.dm-hb .ya-exp{width:28px;height:28px;border-radius:8px}
+.dm-hb .ya-exp svg{width:13px;height:13px}
+.dm-big .dm-hb{display:none}
+.ya-grid .ya-mini.lift .dm-hb,.ya-grid .ya-mini.sizing .dm-hb{opacity:0}
+/* the dot in a ring: the pointer on « Évolution du compte » */
+.dm-box.k-bal canvas{cursor:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24'%3E%3Ccircle cx='12' cy='12' r='8' fill='none' stroke='%23000' stroke-opacity='.55' stroke-width='3.5'/%3E%3Ccircle cx='12' cy='12' r='8' fill='none' stroke='%23fff' stroke-width='1.6'/%3E%3Ccircle cx='12' cy='12' r='2.6' fill='%23fff' stroke='%23000' stroke-opacity='.55' stroke-width='1'/%3E%3C/svg%3E") 12 12, crosshair}
+.dmx-win .dm-axgrid{flex:1;min-height:0;grid-template-rows:minmax(0,1fr) auto}
+.dmx-win .dm-axgrid>.dm-box{height:100%;min-height:0}
+.dmx-win .yx-stats{margin:0 0 12px}
+.yx-st[data-st="date"]{--w:178px}
 .dm-xph{border:2px dashed color-mix(in srgb,var(--accent) 35%,var(--line));border-radius:18px;width:calc(100% - 14px);align-self:start;opacity:.6}
 .dmx-win{position:relative;margin:auto;width:min(1400px,100%);height:min(860px,100%);display:flex;will-change:transform}
 .dmx-win>.ya-mini{flex:1;width:100%;height:100%!important;box-shadow:0 30px 80px -20px rgba(0,0,0,.7);padding:22px 26px}
@@ -1096,7 +1103,6 @@ body.yx-open{overflow:hidden}
 .dmx-win.narrow{width:min(640px,100%)}
 .dmx-close{position:absolute;top:16px;right:18px;z-index:5;width:32px;height:32px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--muted);font-size:14px;cursor:pointer;transition:color .15s,border-color .15s}
 .dmx-close:hover{color:var(--fg);border-color:color-mix(in srgb,var(--fg) 30%,var(--line))}
-.m-phone .dm-fl{display:none}
 .m-phone #dm-grid .ya-mini{height:auto!important}
 @media (max-width:1000px){.m-desk #dm-grid .ya-mini{height:auto!important}}
 
@@ -4755,7 +4761,7 @@ function plSetHi(ch, i, left) {
   if (left) ch.$left = true;
   ch.$want = ch.$left ? null : i;
   if (ch.$raf) return;
-  ch.$raf = requestAnimationFrame(() => { ch.$raf = 0; if (!ch.canvas || !ch.canvas.isConnected) return; if (ch.$hi !== ch.$want) { ch.$hi = ch.$want; ch.update('none'); } });
+  ch.$raf = requestAnimationFrame(() => { ch.$raf = 0; if (!ch.canvas || !ch.canvas.isConnected) return; if (ch.$hi !== ch.$want) { ch.$hi = ch.$want; ch.update('none'); if (ch.$onHi) ch.$onHi(ch.$hi); } });
 }
 // P&L par trade: when the mouse is on a trade, each number is written next to its own mark
 const plHover = {id: 'plHover',
@@ -4902,12 +4908,14 @@ const DM_GDEF = [{k: 'pl', x: 0, y: 0, w: 62, h: 77}, {k: 'bal', x: 62, y: 0, w:
   {k: 'dn-asset', x: 0, y: 191, w: 25, h: 71}, {k: 'dn-sess', x: 25, y: 191, w: 25, h: 71}, {k: 'dn-style', x: 50, y: 191, w: 25, h: 71}, {k: 'dn-side', x: 75, y: 191, w: 25, h: 71}];
 const DM_NAMES = {pl: '📊 P&L par trade', bal: '📈 Évolution du compte', cal: '📅 Calendrier', as: '🪙 Actifs', 'dn-asset': '🍩 Actifs (anneau)', 'dn-sess': '🍩 Sessions', 'dn-style': '🍩 Styles', 'dn-side': '🍩 Achat / Vente'};
 const dmCls = k => k === 'cal' ? 'dm-cal-card' : k === 'as' ? 'dm-as-card' : k.startsWith('dn-') ? 'dm-dn' : '';
-function dmCardInner(c, k) {
+function dmCardInner(c, k, big) {
   if (k === 'pl') return `<div class="dm-card-head"><div><h3>📊 P&L par trade</h3>
         <div class="dm-legend">${[['rt', 'R/Trade', 'w'], ['cum', 'Cumul', 'o']].map(([k, l, cl]) => `<button type="button" class="dm-lg ${cl}" data-dmlg="${k}" aria-pressed="${!dmState().plHide?.[k]}"${k === 'rt' && dmPlUnit(c) !== 'R' ? ' hidden' : ''}><i></i>${l}</button>`).join('')}</div></div>
         ${unitTog(c, 'dmplunit', dmPlUnit(c))}</div>
-        <div class="dm-box">${dmTrades(c, 'm').length ? '<canvas id="dm-pl"></canvas>' : dmEmpty()}</div>`;
-  if (k === 'bal') return `<div class="dm-card-head"><div><h3>📈 Évolution du compte</h3><p id="dm-bal-sub">${dmBalUnit(c) === 'cur' ? 'Solde après chaque trade' : c.cur ? 'Cumul en R après chaque trade' : 'Cumul en R (plusieurs devises)'}</p></div>${unitTog(c, 'dmbalunit', dmBalUnit(c))}</div><div class="dm-box">${dmTrades(c, 'm').length ? '<canvas id="dm-bal"></canvas>' : dmEmpty()}</div>`;
+        ${big ? yaScHtml('dmpl') : ''}<div class="dm-box">${dmTrades(c, 'm').length ? '<canvas id="dm-pl"></canvas>' : dmEmpty()}</div>`;
+  if (k === 'bal') { const box = `<div class="dm-box k-bal">${dmTrades(c, 'm').length ? '<canvas id="dm-bal"></canvas>' : dmEmpty()}</div>`, ax = dmState().balAxis === 'date' ? 'date' : 'trade';
+    return `<div class="dm-card-head"><div><h3>📈 Évolution du compte</h3><p id="dm-bal-sub">${dmBalUnit(c) === 'cur' ? 'Solde après chaque trade' : c.cur ? 'Cumul en R après chaque trade' : 'Cumul en R (plusieurs devises)'}</p></div>${big ? '' : unitTog(c, 'dmbalunit', dmBalUnit(c))}</div>`
+      + (big ? yaScHtml('dmbal') + `<div class="ya-axgrid dm-axgrid"><div class="ya-yctl">${unitTog(c, 'dmbalunit', dmBalUnit(c))}</div>${box}<div class="ya-xctl"><div class="dm-tog" role="group">${[['trade', 'Trades'], ['date', 'Dates']].map(([v, l]) => `<button type="button" data-dmbalax="${v}" aria-pressed="${ax === v}">${l}</button>`).join('')}</div></div></div>` : box); }
   if (k === 'cal') return dmCalendar(c);
   if (k === 'as') return dmAssets(c);
   return dmDonutCard(c, k.slice(3));
@@ -4917,16 +4925,20 @@ function dmMount(e, k) {
   const c = ctx(); if (k.startsWith('dn-')) e.dataset.dn = k.slice(3);
   if (k === 'pl') {
     e.querySelectorAll('[data-dmlg]').forEach(b => b.addEventListener('click', () => { const s = dmState(), h = {...(s.plHide || {})}; h[b.dataset.dmlg] = !h[b.dataset.dmlg]; state.dm = {...s, plHide: h}; lsSet('ttr-dm', state.dm); b.setAttribute('aria-pressed', String(!h[b.dataset.dmlg])); refreshPl(); }));
-    e.querySelectorAll('[data-dmplunit]').forEach(b => b.addEventListener('click', () => { state.dm = {...dmState(), plUnit: b.dataset.dmplunit}; lsSet('ttr-dm', state.dm); refreshPl(); }));
-    drawPl(c);
+    e.querySelectorAll('[data-dmplunit]').forEach(b => b.addEventListener('click', () => { state.dm = {...dmState(), plUnit: b.dataset.dmplunit}; lsSet('ttr-dm', state.dm); dmScRedo('dmpl'); refreshPl(); }));
+    yaScWire('dmpl'); drawPl(c);
   } else if (k === 'bal') {
     e.querySelectorAll('[data-dmbalunit]').forEach(b => b.addEventListener('click', () => { state.dm = {...dmState(), balUnit: b.dataset.dmbalunit}; lsSet('ttr-dm', state.dm); refreshBal(); }));
-    drawBal(c);
+    e.querySelectorAll('[data-dmbalax]').forEach(b => b.addEventListener('click', () => { state.dm = {...dmState(), balAxis: b.dataset.dmbalax}; lsSet('ttr-dm', state.dm);
+      e.querySelectorAll('[data-dmbalax]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); dmScRedo('dmbal'); refreshBal(); }));
+    yaScWire('dmbal'); drawBal(c);
   } else if (k === 'cal') bindCal();
   else if (k === 'as') bindAssets();
   else { bindDonuts([k.slice(3)]); drawDonut(c, k.slice(3)); }
   dmChrome(e);
 }
+// the row of cards again (the unit or the axis changed which cards can show)
+function dmScRedo(id) { const el = $('#ysc-' + id); if (!el) return; el.outerHTML = yaScHtml(id); yaScWire(id); }
 // the charts follow the new size of their card
 function dmDrawCard(c, k) {
   const e = $('#dmc-' + k); if (!e) return;
@@ -4934,13 +4946,17 @@ function dmDrawCard(c, k) {
 }
 function dmKill(k) {
   const e = document.querySelector(`#dm-grid > [data-k="${k}"]`); if (!e) return;
-  e.querySelectorAll('canvas').forEach(cv => { const ch = Chart.getChart(cv); if (!ch) return; const i = charts.indexOf(ch); if (i > -1) charts.splice(i, 1); ch.destroy(); });
+  dmKillIn(e);
 }
-// what every monthly card gets on top of its content: the two size handles and, on hover, 👁 and ⤢
+// what every monthly card gets: the two size handles, and 👁 ⤢ in its head (left of $ / R, seen on hover)
 function dmChrome(e) {
   if (!e || !e.dataset.k) return;
   if (!e.querySelector(':scope > .ya-rs')) e.insertAdjacentHTML('beforeend', `<span class="ya-rs l" aria-hidden="true">${RS_ICON}</span><span class="ya-rs" aria-hidden="true">${RS_ICON}</span>`);
-  if (!e.querySelector(':scope > .dm-fl')) e.insertAdjacentHTML('beforeend', `<div class="dm-fl"><button type="button" class="ya-hide" data-dmhide="${e.dataset.k}" data-tip="Masquer dans cette mise en page" aria-label="Masquer">${YA_EYE}</button><button type="button" class="dm-fl-x" data-dmexp="${e.dataset.k}" data-tip="Agrandir" aria-label="Agrandir">${EXPAND}</button></div>`);
+  const head = e.querySelector(':scope > .dm-card-head'); if (!head || head.querySelector('.dm-hr')) return;
+  const box = document.createElement('div'); box.className = 'dm-hr';
+  box.innerHTML = `<span class="dm-hb"><button type="button" class="ya-hide" data-dmhide="${e.dataset.k}" data-tip="Masquer dans cette mise en page" aria-label="Masquer">${YA_EYE}</button><button type="button" class="ya-exp" data-dmexp="${e.dataset.k}" data-tip="Agrandir" aria-label="Agrandir">${EXPAND}</button></span>`;
+  const tog = head.querySelector(':scope > .dm-tog'); if (tog) box.appendChild(tog);
+  head.appendChild(box);
 }
 function dmGridWire() {
   const grid = $('#dm-grid'); if (!grid) return;
@@ -4960,14 +4976,21 @@ function dmOpenX(k) {
   root.innerHTML = `<div class="dmx-win" id="dmx-win"><button type="button" class="dmx-close" data-dmxclose aria-label="Fermer" data-tip="Fermer">✕</button></div>`;
   document.body.appendChild(root); document.body.classList.add('yx-open');
   const win = root.firstElementChild; if (!['pl', 'bal'].includes(k)) win.classList.add('fit'); if (k.startsWith('dn-')) win.classList.add('narrow'); card.$css = card.style.cssText; card.style.cssText = ''; card.classList.add('dm-big'); win.appendChild(card);
-  dmDrawCard(null, k);
+  dmRedraw(card, k, true);
   const b = win.getBoundingClientRect();
   win.style.transformOrigin = 'top left'; win.style.transform = `translate(${a.left - b.left}px, ${a.top - b.top}px) scale(${a.width / b.width}, ${a.height / b.height})`; win.style.opacity = '.4';
   void win.offsetWidth; win.style.transition = 'transform .42s cubic-bezier(.2,.85,.25,1), opacity .3s'; win.style.transform = ''; win.style.opacity = '';
   setTimeout(() => { win.style.transition = ''; dmDrawCard(null, k); }, 450);
-  root.addEventListener('click', e => { if (e.target === root || e.target.closest('[data-dmxclose]')) dmCloseX(); });
+  root.addEventListener('click', e => { if (e.target === root || e.target.closest('[data-dmxclose]')) return dmCloseX(); const b = e.target.closest('button'); if (b && (b.dataset.yscx || b.dataset.yscon || b.dataset.yscadd)) scClick(b.dataset); });
   document.addEventListener('keydown', dmEsc);
 }
+// the card's content again, page form or big form (its charts go with it)
+function dmRedraw(card, k, big) {
+  if (!['pl', 'bal'].includes(k)) return dmDrawCard(null, k);
+  dmKillIn(card); card.querySelectorAll(':scope > :not(.ya-rs)').forEach(x => x.remove());
+  card.insertAdjacentHTML('afterbegin', dmCardInner(ctx(), k, big)); dmMount(card, k);
+}
+function dmKillIn(e) { e.querySelectorAll('canvas').forEach(cv => { const ch = Chart.getChart(cv); if (!ch) return; const i = charts.indexOf(ch); if (i > -1) charts.splice(i, 1); ch.destroy(); }); }
 function dmEsc(e) { if (e.key === 'Escape') dmCloseX(); }
 function dmCloseX() {
   const root = $('#dmx-root'), ph = $('#dmx-ph'); if (!root || root.$closing) return; root.$closing = true;
@@ -4980,14 +5003,23 @@ function dmCloseX() {
 // the card goes back to its place in the grid (at once)
 function dmXBack() {
   const root = $('#dmx-root'), ph = $('#dmx-ph'), card = root && root.querySelector('.ya-mini');
-  if (card && ph && ph.isConnected) { card.classList.remove('dm-big'); card.style.cssText = card.$css || ''; ph.replaceWith(card); dmDrawCard(null, card.dataset.k); }
+  if (card && ph && ph.isConnected) { card.classList.remove('dm-big'); card.style.cssText = card.$css || ''; ph.replaceWith(card); dmRedraw(card, card.dataset.k, false); }
   else if (ph) ph.remove();
   if (root) root.remove(); document.body.classList.remove('yx-open'); document.removeEventListener('keydown', dmEsc);
 }
 // leaving the page from inside the big window (a click on a bar opens the fiche…)
 function dmXDrop() { if ($('#dmx-root')) dmXBack(); }
 // P&L par trade (redrawn alone when its $ / R button or its legend is clicked)
-function drawPl(c) { plDraw($('#dm-pl'), dmTrades(c, 'm'), dmPlUnit(c) === 'R', dmState().plHide || {}, c); }
+function drawPl(c) {
+  plDraw($('#dm-pl'), dmTrades(c, 'm'), dmPlUnit(c) === 'R', dmState().plHide || {}, c);
+  const ch = $('#dm-pl') && Chart.getChart($('#dm-pl')); if (!ch || !$('#ysc-dmpl')) return;
+  const L = ch.$list, f = YA_SC.dmpl.fill = i => { const k = i == null ? L.length - 1 : i, t = L[k]; if (!t) return;
+    yaScSet('dmpl', 'date', `${dLong(t.date)}${t.time ? ' · ' + t.time : ''}`); yaScSet('dmpl', 'num', `Trade n°${k + 1}`);
+    yaScSet('dmpl', 'asset', `${classOf(t.asset_class).emoji} ${esc(t.asset)} <i class="${t.side === 'short' ? 'sh' : 'lg'}">${t.side === 'short' ? 'Short' : 'Long'}</i>`);
+    yaScSet('dmpl', 'cur', money(t.net, accCur(c, t.account_id), true), sgnCls(t.net)); yaScSet('dmpl', 'r', fR(t.rReal), sgnCls(t.rReal)); yaScSet('dmpl', 'rt', fRT(t.rTrade), sgnCls(t.rTrade)); };
+  ch.$onHi = f; f(null);
+}
+const fRT = v => `${(v || 0) > 0 ? '+' : ''}${nf2.format(v || 0).replace('-', '−')} R/T`;
 // the P&L par trade chart, shared by the monthly and the yearly dashboards
 // with many trades (a year), the bottom shows the months instead of each asset
 function plDraw(cv, plList, inR, hide0, c) {
@@ -5036,7 +5068,7 @@ function plDraw(cv, plList, inR, hide0, c) {
       {type: 'line', data: cumV, yAxisID: 'ycum', hidden: !!hide.cum, borderColor: accent, borderWidth: 2.2, tension: 0.25, pointRadius: 0, pointHoverRadius: 4, pointBackgroundColor: accent, order: 0},
       {type: 'bar', data: bars, backgroundColor: x => { const col = colOf(plList[x.dataIndex] || {}), hi = x.chart.$hi; return hi == null || hi === x.dataIndex ? col : col + '55'; }, borderRadius: 4, maxBarThickness: 34, order: 2},
       {type: 'scatter', yAxisID: 'yrt', hidden: !!hide.rt, data: rts.map((y, i) => ({x: i, y})), pointStyle: 'line', pointRadius: tick, pointHoverRadius: tick, borderColor: fg, borderWidth: 2.5, order: 1}]}, options: o});
-    charts.push(plChart);
+    charts.push(plChart); plChart.$list = plList;
     // the mouse leaves the chart: every bar goes back to normal
     plChart.canvas.addEventListener('mouseleave', () => plSetHi(plChart, null, true));
     plChart.canvas.addEventListener('mousemove', () => { plChart.$left = false; });
@@ -5045,22 +5077,46 @@ function plDraw(cv, plList, inR, hide0, c) {
 // Évolution du compte (redrawn alone when its $ / R button is clicked)
 function drawBal(c) {
   const win = css('--win'), loss = css('--loss'), muted = css('--muted'), fg = css('--fg');
-  const balList = dmTrades(c, 'm');
-  if ($('#dm-bal') && balList.length) {
-    const s = dmState(), from = `${s.y}-${String(s.m + 1).padStart(2, '0')}-01`, to = `${s.y}-${String(s.m + 1).padStart(2, '0')}-31`;
-    let pts, start; const inCur = dmBalUnit(c) === 'cur';
+  const balList = dmTrades(c, 'm'), cv = $('#dm-bal');
+  if (cv && balList.length) {
+    const s = dmState(), ym = `${s.y}-${String(s.m + 1).padStart(2, '0')}`, from = ym + '-01', to = ym + '-31', last = new Date(s.y, s.m + 1, 0).getDate();
+    let pts, start; const inCur = dmBalUnit(c) === 'cur', big = !!cv.closest('.dm-big'), byDate = big && s.balAxis === 'date';
     if (inCur) { const B = dmBalance(c, from, to); start = B.start; pts = B.pts; } else { let r = 0; start = 0; pts = balList.map(t => ({bal: round2(r += t.rReal || 0), t})); }
     const vals = [start, ...pts.map(p => p.bal)];
+    // in days: each point sits in its day (several the same day share it, in their order)
+    const dayOf = p => +((p.t || p.m).date.slice(8, 10)), perDay = {}, nth = {};
+    pts.forEach(p => { const d = dayOf(p); perDay[d] = (perDay[d] || 0) + 1; });
+    const xs = [0.5, ...pts.map(p => { const d = dayOf(p); nth[d] = (nth[d] || 0) + 1; return d - 0.5 + nth[d] / (perDay[d] + 1); })];
+    const nums = []; let n = 0; pts.forEach(p => { if (p.t) n++; nums.push(n); });
     const o = baseOpts({...c, unit: inCur ? 'cur' : 'R'});
-    o.scales.x.ticks.callback = (v, i) => String(i); o.scales.x.ticks.maxTicksLimit = 12;
+    if (byDate) o.scales.x = {...o.scales.x, type: 'linear', min: 0.5, max: last + 0.5, afterBuildTicks: sc => { sc.ticks = Array.from({length: last}, (_, k) => ({value: k + 1})); }, ticks: {...o.scales.x.ticks, autoSkip: true, maxTicksLimit: 31, callback: v => String(v)}};
+    else { o.scales.x.ticks.callback = (v, i) => String(i); o.scales.x.ticks.maxTicksLimit = 12; }
     o.scales.y.ticks.callback = v => inCur ? money0(v, c.cur) : nf1.format(v) + ' R';
-    o.plugins.tooltip.callbacks = {title: it => { const i = it[0].dataIndex; if (!i) return 'Début de la période'; const p = pts[i - 1]; return p.t ? `${p.t.asset} · ${fmtDate(p.t.date)}` : `${p.m.kind === 'depot' ? 'Dépôt' : 'Retrait'} · ${fmtDate(p.m.date)}`; },
-      label: x => { const i = x.dataIndex, p = pts[i - 1]; const l = [` ${inCur ? 'Solde' : 'Cumul'} : ${inCur ? money(x.parsed.y, c.cur) : fR(x.parsed.y)}`]; if (p && p.t) l.push(` Trade : ${inCur ? money(p.t.net, c.cur, true) : fR(p.t.rReal)}`); if (p && p.m) l.push(` ${money(p.m.kind === 'depot' ? p.m.amount : -p.m.amount, c.cur, true)}`); return l; }};
+    o.scales.y.afterFit = sc => { sc.width = Math.max(sc.width, 64); };
+    o.events = []; o.plugins.tooltip = {enabled: false};
+    const tagX = i => { if (!i) return 'Début du mois'; const p = pts[i - 1], d = (p.t || p.m).date; return byDate ? `${dShort(d)}${p.t && p.t.time ? ' · ' + p.t.time : ''}` : p.t ? `Trade ${nums[i - 1]}` : (p.m.kind === 'depot' ? 'Dépôt' : 'Retrait'); };
+    o.plugins.yaCross = {ptX: true, dot: i => !i ? muted : pts[i - 1].m ? css(pts[i - 1].m.kind === 'depot' ? '--dep' : '--ret') : vals[i] >= vals[i - 1] ? win : loss,
+      tag: i => ({x: tagX(i), v: vals[i], y: inCur ? money(vals[i], c.cur) : fR(vals[i])})};
     const few = vals.length <= 40;
-    charts.push(new Chart($('#dm-bal'), {type: 'line', data: {labels: vals.map((_, i) => i), datasets: [{data: vals, borderColor: fg, borderWidth: 2.2, tension: 0.25, fill: true, backgroundColor: gradientFill(fg.length === 7 ? fg : '#e7eaf0'),
-      pointRadius: vals.map((_, i) => few ? 3.5 : i === vals.length - 1 ? 4 : 0), pointBackgroundColor: vals.map((v, i) => !i ? muted : pts[i - 1].m ? css(pts[i - 1].m.kind === 'depot' ? '--dep' : '--ret') : v >= vals[i - 1] ? win : loss), pointBorderColor: css('--surface'), pointBorderWidth: 1.5, pointHoverRadius: 5}]}, options: o}));
+    const ch = new Chart(cv, {type: 'line', plugins: [yaCross], data: {labels: vals.map((_, i) => i), datasets: [{data: byDate ? vals.map((v, i) => ({x: xs[i], y: v})) : vals, borderColor: fg, borderWidth: 2.2, tension: 0.25, fill: true, backgroundColor: gradientFill(fg.length === 7 ? fg : '#e7eaf0'),
+      pointRadius: vals.map((_, i) => few ? 3.5 : i === vals.length - 1 ? 4 : 0), pointBackgroundColor: vals.map((v, i) => !i ? muted : pts[i - 1].m ? css(pts[i - 1].m.kind === 'depot' ? '--dep' : '--ret') : v >= vals[i - 1] ? win : loss), pointBorderColor: css('--surface'), pointBorderWidth: 1.5, pointHoverRadius: 3.5}]}, options: o});
+    charts.push(ch);
+    // the mouse: the closest point (left / right), the cross lines and the cards follow it
+    const fill = YA_SC.dmbal.fill = i => { if (!$('#ysc-dmbal')) return; const k = i == null ? vals.length - 1 : i, p = pts[k - 1], t = p && p.t, S = (q, v, cl) => yaScSet('dmbal', q, v, cl);
+      S('date', !p ? 'Début du mois' : `${dLong((t || p.m).date)}${t && t.time ? ' · ' + t.time : ''}`); S('num', !p ? 'Départ' : t ? `Trade n°${nums[k - 1]}` : '—');
+      S('asset', t ? `${classOf(t.asset_class).emoji} ${esc(t.asset)} <i class="${t.side === 'short' ? 'sh' : 'lg'}">${t.side === 'short' ? 'Short' : 'Long'}</i>` : p ? `${p.m.kind === 'depot' ? '🔷 Dépôt' : '🔶 Retrait'} ${money(p.m.kind === 'depot' ? p.m.amount : -p.m.amount, c.cur, true)}` : '—');
+      S('bal', inCur ? money(vals[k], c.cur) : c.cur ? money(dmBalAt(c, from, to, t), c.cur) : '—');
+      S('cur', t ? money(t.net, accCur(c, t.account_id), true) : '—', t ? sgnCls(t.net) : ''); S('r', t ? fR(t.rReal) : '—', t ? sgnCls(t.rReal) : ''); S('rt', t ? fRT(t.rTrade) : '—', t ? sgnCls(t.rTrade) : ''); };
+    const hi = i => { if (ch.$hi === i) return; ch.$hi = i; if (!ch.$raf) ch.$raf = requestAnimationFrame(() => { ch.$raf = 0; if (ch.canvas && ch.canvas.isConnected) ch.update('none'); }); fill(i); };
+    cv.addEventListener('mousemove', e => { const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, A = ch.chartArea;
+      if (!A || x < A.left - 8 || x > A.right + 8 || y < A.top - 8 || y > A.bottom + 8) return hi(null);
+      const m = ch.getDatasetMeta(0).data; let bi = 0, bd = Infinity; m.forEach((q, k) => { const d = Math.abs(q.x - x); if (d < bd) { bd = d; bi = k; } }); hi(bi); });
+    cv.addEventListener('mouseleave', () => hi(null));
+    fill(null);
   }
 }
+// the balance after a trade (in $), when the chart is in R
+function dmBalAt(c, from, to, t) { const B = dmBalance(c, from, to); let v = B.start; for (const p of B.pts) { v = p.bal; if (p.t && t && p.t.id === t.id) break; } return t ? v : B.start; }
 function refreshBal() {
   const c = ctx(), cv = $('#dm-bal'); if (!cv) return;
   const old = Chart.getChart(cv); if (old) { const k = charts.indexOf(old); if (k > -1) charts.splice(k, 1); old.destroy(); }
@@ -5488,7 +5544,7 @@ const yaCross = {id: 'yaCross',
   afterDatasetsDraw(ch, _a, op) {
     const i = ch.$hi; if (i == null) return;
     const a = ch.chartArea, g = ch.ctx, pt = ch.getDatasetMeta(0).data[i]; if (!pt) return;
-    const px = ch.scales.x.getPixelForValue(i), T = op && op.tag ? op.tag(i) : null;
+    const px = op && op.ptX ? pt.x : ch.scales.x.getPixelForValue(i), T = op && op.tag ? op.tag(i) : null;
     g.save(); g.strokeStyle = css('--fg') + '55'; g.lineWidth = 1; g.setLineDash([4, 4]); g.beginPath(); g.moveTo(px, a.top); g.lineTo(px, a.bottom); g.stroke();
     const py = T && T.v != null && isFinite(T.v) ? ch.scales.y.getPixelForValue(T.v) : null;
     if (py != null && py >= a.top - 1 && py <= a.bottom + 1) { g.beginPath(); g.moveTo(a.left, py); g.lineTo(a.right, py); g.stroke(); }
@@ -5696,11 +5752,20 @@ const YA_SC = {
   mo: {key: 'moCards', defs: [['m', '📅 Mois'], ['v', '💵 Résultat'], ['cum', '〰️ Cumul'], ['n', '🔢 Trades'], ['wr', '🎯 Réussite']]},
   ca: {key: 'caCards', defs: [['d', '📅 Jour'], ['v', '💵 Résultat'], ['n', '🔢 Trades']]},
   cal: {key: 'calCards', defs: [['d', '📅 Jour'], ['v', '💵 Résultat'], ['n', '🔢 Trades']]},
+  // 📅 monthly page, enlarged
+  dmpl: {dm: true, key: 'plCards', defs: [['date', '📅 Date'], ['num', '#️⃣ Trade'], ['asset', '🧩 Actif'], ['cur', '💵 Montant'], ['r', '🎯 R réel'], ['rt', '📐 R / Trade']],
+    vis: k => dmPlUnit(ctx()) === 'R' ? !['r', 'rt'].includes(k) : k !== 'cur'},
+  dmbal: {dm: true, key: 'balCards', defs: [['date', '📅 Date'], ['num', '#️⃣ Trade'], ['asset', '🧩 Actif'], ['bal', '💰 Solde'], ['cur', '💵 Perf. $'], ['r', '🎯 Perf. R'], ['rt', '📐 R / Trade']],
+    vis: k => dmState().balAxis === 'date' ? k !== 'date' : k !== 'num'},
   qt: {key: 'qtCards', defs: [['m', '📅 Mois'], ['v', '💵 Résultat du mois'], ['q', '🧭 Trimestre'], ['n', '🔢 Trades'], ['wr', '🎯 Réussite']]}
 };
-const yaScOn = id => { const D = YA_SC[id], o = yaState()[D.key]; return Array.isArray(o) ? o.filter(k => D.defs.some(x => x[0] === k)) : D.defs.map(x => x[0]); };
+const scGet = D => D.dm ? dmState() : yaState();
+const scPut = (D, patch) => { if (D.dm) { state.dm = {...dmState(), ...patch}; lsSet('ttr-dm', state.dm); } else yaSave(patch); };
+// the cards that can show now (some only in $, some only in R…)
+const scVis = D => D.defs.filter(x => !D.vis || D.vis(x[0]));
+const yaScOn = id => { const D = YA_SC[id], o = scGet(D)[D.key], V = scVis(D); return (Array.isArray(o) ? o : D.defs.map(x => x[0])).filter(k => V.some(x => x[0] === k)); };
 function yaScHtml(id) {
-  const D = YA_SC[id], on = yaScOn(id), off = D.defs.filter(([k]) => !on.includes(k)), L = k => D.defs.find(x => x[0] === k)[1];
+  const D = YA_SC[id], on = yaScOn(id), off = scVis(D).filter(([k]) => !on.includes(k)), L = k => D.defs.find(x => x[0] === k)[1];
   return `<div class="yx-stats ym-stats" id="ysc-${id}">${on.map(k => `<div class="yx-st" data-st="${k}" draggable="true"><small>${L(k)}</small><b class="num" id="ysc-${id}-${k}">—</b><button type="button" class="yx-st-x" data-yscx="${id}:${k}" aria-label="Retirer cette carte">✕</button></div>`).join('')}
     ${off.length ? `<span class="yx-staddw"><button type="button" class="yx-st-add" data-yscadd="${id}" data-tip="Ajouter une carte" aria-label="Ajouter une carte">${PLUS}</button><div class="yx-stpop" id="ysc-${id}-pop" hidden>${off.map(([k, l]) => `<button type="button" data-yscon="${id}:${k}">${l}</button>`).join('')}</div></span>` : ''}</div>`;
 }
@@ -5709,7 +5774,7 @@ function yaScWire(id) {
   const row = $('#ysc-' + id); if (!row || row.$w) return; row.$w = true; let drag = null;
   row.querySelectorAll('.yx-st').forEach(card => {
     card.addEventListener('dragstart', e => { drag = card; card.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; try { e.dataTransfer.setData('text/plain', card.dataset.st); } catch (x) {} });
-    card.addEventListener('dragend', () => { card.classList.remove('dragging'); drag = null; const order = [...row.querySelectorAll('.yx-st')].map(x => x.dataset.st); if (order.join() !== yaScOn(id).join()) yaSave({[YA_SC[id].key]: order}); });
+    card.addEventListener('dragend', () => { card.classList.remove('dragging'); drag = null; const order = [...row.querySelectorAll('.yx-st')].map(x => x.dataset.st); if (order.join() !== yaScOn(id).join()) scSave(id, order); });
   });
   row.addEventListener('dragover', e => {
     if (!drag) return; e.preventDefault();
@@ -5718,6 +5783,16 @@ function yaScWire(id) {
     row.insertBefore(drag, after ? over.nextSibling : over);
     first.forEach(([x, l]) => { const d = l - x.getBoundingClientRect().left; if (d && x !== drag) x.animate([{transform: `translateX(${d}px)`}, {transform: 'none'}], {duration: 180, easing: 'ease-out'}); });
   });
+}
+// save the cards shown: the ones hidden now (by the unit) keep their place in the list
+function scClick(ds) {
+  if (ds.yscx) { const [id, k] = ds.yscx.split(':'); scSave(id, yaScOn(id).filter(x => x !== k)); return yaScRow(id); }
+  if (ds.yscon) { const [id, k] = ds.yscon.split(':'); scSave(id, [...yaScOn(id), k]); return yaScRow(id); }
+  if (ds.yscadd) { const pp = $(`#ysc-${ds.yscadd}-pop`); if (pp) pp.hidden = !pp.hidden; }
+}
+function scSave(id, shown) {
+  const D = YA_SC[id], V = scVis(D).map(x => x[0]), o = scGet(D)[D.key], all = Array.isArray(o) ? o : D.defs.map(x => x[0]);
+  const keep = all.filter(k => !V.includes(k)); scPut(D, {[D.key]: [...shown, ...keep]});
 }
 function yaScRow(id) { const el = $('#ysc-' + id); if (!el) return; el.outerHTML = yaScHtml(id); yaScWire(id); if (YA_SC[id].fill) YA_SC[id].fill(null); }
 function yaMoCard(c, big) {
@@ -6557,9 +6632,7 @@ function yaClick(e) {
   const b = e.target.closest('button'); if (!b || b.disabled) return;
   const ds = b.dataset, s = yaState();
   if (ds.yagreset !== undefined) return yaGridReset();
-  if (ds.yscx) { const [id, k] = ds.yscx.split(':'); yaSave({[YA_SC[id].key]: yaScOn(id).filter(x => x !== k)}); return yaScRow(id); }
-  if (ds.yscon) { const [id, k] = ds.yscon.split(':'); yaSave({[YA_SC[id].key]: [...yaScOn(id), k]}); return yaScRow(id); }
-  if (ds.yscadd) { const pp = $(`#ysc-${ds.yscadd}-pop`); if (pp) pp.hidden = !pp.hidden; return; }
+  if (ds.yscx || ds.yscon || ds.yscadd) return scClick(ds);
   if (b.dataset.yamocum !== undefined) { yaSave({moCum: yaState().moCum === false}); return yaRepaint(['mo']); }
   if (ds.yahide) { if (b.classList.contains('off')) return; b.classList.add('off'); return setTimeout(() => yaHideCard(ds.yahide), 280); }
   if (ds.yaseg) { const [k, v] = ds.yaseg.split(':'); yaSave({[k]: v}); const card = {axis: ['eq', 'dd', 'pa'], eqUnit: ['eq'], ddUnit: ['dd'], moUnit: ['mo'], qtUnit: ['qt'], plUnit: ['pa'], calUnit: ['cal'], calView: ['cal'], caUnit: ['ca'], asUnit: ['as'], asBy: ['as'], fqUnit: ['fq'], wgN: ['wg'], moView: ['mo'], mtUnit: ['mt'], mrUnit: ['mr']}[k]; return yaRepaint(card || []); }

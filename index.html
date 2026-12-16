@@ -1072,6 +1072,34 @@ body.ya-sizing-l,body.ya-sizing-l *{cursor:nesw-resize!important;user-select:non
 .yx-x{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--muted);font-size:14px;transition:all .15s}
 .yx-x:hover{color:var(--fg);border-color:var(--line-2);background:var(--surface-2)}
 body.yx-open{overflow:hidden}
+/* 📅 the monthly cards in the grid (move, size, 👁, ⤢ on hover) */
+@media (min-width:1001px){
+.m-desk #dm-grid>.ya-mini>.dm-box,.dmx-win>.ya-mini>.dm-box{flex:1;min-height:0;height:auto}
+}
+#dm-grid{margin-bottom:4px}
+.dm-fl{position:absolute;top:-13px;right:16px;z-index:4;display:flex;gap:4px;padding:3px;border-radius:10px;background:var(--surface);border:1px solid var(--line);box-shadow:0 6px 18px -6px rgba(0,0,0,.5);opacity:0;transform:translateY(3px);pointer-events:none;transition:opacity .15s,transform .15s}
+.ya-mini:hover>.dm-fl,.dm-fl:focus-within{opacity:1;transform:none;pointer-events:auto}
+.dm-fl .ya-hide{opacity:1;width:24px;height:24px;border:0;background:none;border-radius:7px}
+.dm-fl .ya-hide svg{width:14px;height:14px}
+.dm-fl .ya-hide:hover{background:color-mix(in srgb,var(--fg) 8%,transparent)}
+.dm-fl-x{width:24px;height:24px;display:grid;place-items:center;border:0;border-radius:7px;background:none;color:var(--muted);cursor:pointer;transition:color .15s,background .15s}
+.dm-fl-x svg{width:12px;height:12px}
+.dm-fl-x:hover{color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.ya-grid .ya-mini.lift>.dm-fl,.ya-grid .ya-mini.sizing>.dm-fl,body.ya-dragging .dm-fl,body.ya-sizing .dm-fl,body.ya-sizing-l .dm-fl{opacity:0!important;pointer-events:none}
+.dm-xph{border:2px dashed color-mix(in srgb,var(--accent) 35%,var(--line));border-radius:18px;width:calc(100% - 14px);align-self:start;opacity:.6}
+.dmx-win{position:relative;margin:auto;width:min(1400px,100%);height:min(860px,100%);display:flex;will-change:transform}
+.dmx-win>.ya-mini{flex:1;width:100%;height:100%!important;box-shadow:0 30px 80px -20px rgba(0,0,0,.7);padding:22px 26px}
+.dmx-win>.ya-mini>.ya-rs,.dmx-win>.ya-mini>.dm-fl{display:none}
+.dmx-win>.ya-mini>.dm-card-head{padding-right:50px}
+.dmx-win.fit{height:auto;max-height:100%}
+.dmx-win.fit>.ya-mini{height:auto!important;max-height:100%;overflow:auto}
+.dmx-win.narrow{width:min(640px,100%)}
+.dmx-close{position:absolute;top:16px;right:18px;z-index:5;width:32px;height:32px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--muted);font-size:14px;cursor:pointer;transition:color .15s,border-color .15s}
+.dmx-close:hover{color:var(--fg);border-color:color-mix(in srgb,var(--fg) 30%,var(--line))}
+.m-phone .dm-fl{display:none}
+.m-phone #dm-grid .ya-mini{height:auto!important}
+@media (max-width:1000px){.m-desk #dm-grid .ya-mini{height:auto!important}}
+
 .m-phone ~ .yx-back,.yx-back{}
 @media (max-width:700px){.yx-back{padding:0}.yx{border-radius:0}}
 @media (max-width:1250px){.m-desk .ya-r1,.m-desk .ya-r2{grid-template-columns:1fr}}
@@ -2932,12 +2960,14 @@ function render() {
   if (state.view === 'more' && state.mode === 'desk') state.view = 'dash';
   document.querySelectorAll('.side-nav [data-view]').forEach(b => { if (b.dataset.view === state.view || (state.view === 'fiche' && b.dataset.view === (ficheFrom() === 'dash' ? 'dash' : 'journal'))) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   document.querySelectorAll('.mtab[data-view]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.view === state.view || (state.view === 'fiche' && b.dataset.view === (ficheFrom() === 'dash' ? 'dash' : 'journal')) || (b.dataset.view === 'more' && MORE_VIEWS.includes(state.view)))));
+  dmXDrop();
   destroyCharts();
   const c = ctx();
   renderSideBal(c);
   const TITLES = {fiche: 'Fiche du trade', dash: 'Dashboard', journal: 'Mes trades', stats: 'Statistiques', accounts: 'Comptes de trading', settings: 'Paramètres', admin: 'Admin', profile: 'Mon compte', more: 'Plus'};
   $('#tb-title').textContent = TITLES[state.view] || '';
   const tbt = $('#tb-tabs'); if (tbt && state.view !== 'dash') tbt.innerHTML = '';
+  if (state.view !== 'dash') { const lb = $('#ya-lay'); if (lb) lb.remove(); }
   renderSwitcher(c);
   renderMe();
   fillDatalists(c);
@@ -4533,8 +4563,8 @@ const DTABS = [['overview', '🧭', 'Vue d’ensemble'], ['month', '📅', 'Mens
 function renderDashboard(c) {
   const tab = DTABS.some(t => t[0] === state.dtab) ? state.dtab : (state.dtab = lsGet('ttr-dtab', 'overview'));
   const bar = `<div class="dtabs" role="tablist">${DTABS.map(([id, e, l]) => `<button type="button" role="tab" data-dtab="${id}" aria-selected="${tab === id}"><span>${e}</span>${l}</button>`).join('')}</div>`;
-  const yvAnim = tab === 'year' && state.yvLast !== 'year'; state.yvLast = tab; state.yvAsk = null;
-  const yv = tab === 'year' ? yvHtml(yvAnim) : ''; { const pop = $('#yv-pop'); if (pop) pop.remove(); }
+  const grid = tab === 'year' || tab === 'month', yvAnim = grid && state.yvLast !== tab; state.yvLast = tab; state.yvAsk = null; dmXDrop();
+  const yv = grid ? yvHtml(yvAnim) : ''; { const pop = $('#yv-pop'); if (pop) pop.remove(); }
   const el = $('#view'), top = state.mode === 'desk' && $('#tb-tabs');
   if (top) top.innerHTML = bar + yv; // on a computer the three buttons sit in the top bar, next to « Dashboard »
   const inPage = top ? '' : bar + yv;
@@ -4617,22 +4647,13 @@ function renderMonthDash(c, bar) {
         return `<div class="dm-k dm-g"><div class="dm-g-txt"><div class="dm-k-top"><span class="dm-k-ico">📏</span><small>Ratio gain / perte</small></div><b class="num">${rr == null ? '—' : '1 : ' + nf2.format(rr)}</b><span class="dm-k-sub">gain moyen ÷ perte moyenne</span></div>
         <div class="dm-g-viz"><canvas id="dm-g-rr" data-frac="${aw != null && al ? aw / (aw + al) : ''}"></canvas><div class="dm-g-leg"><span class="pos">⊕ ${aw == null ? '—' : f(aw)}</span><span class="neg">⊖ ${al == null ? '—' : f(al)}</span></div></div></div>`; })()}
     </section>
-    <div class="dm-row r2">
-      <section class="dm-card"><div class="dm-card-head"><div><h3>📊 P&L par trade</h3>
-        <div class="dm-legend">${[['rt', 'R/Trade', 'w'], ['cum', 'Cumul', 'o']].map(([k, l, cl]) => `<button type="button" class="dm-lg ${cl}" data-dmlg="${k}" aria-pressed="${!dmState().plHide?.[k]}"${k === 'rt' && dmPlUnit(c) !== 'R' ? ' hidden' : ''}><i></i>${l}</button>`).join('')}</div></div>
-        ${unitTog(c, 'dmplunit', dmPlUnit(c))}</div>
-        <div class="dm-box">${list.length ? '<canvas id="dm-pl"></canvas>' : dmEmpty()}</div></section>
-      <section class="dm-card"><div class="dm-card-head"><div><h3>📈 Évolution du compte</h3><p id="dm-bal-sub">${dmBalUnit(c) === 'cur' ? 'Solde après chaque trade' : c.cur ? 'Cumul en R après chaque trade' : 'Cumul en R (plusieurs devises)'}</p></div>${unitTog(c, 'dmbalunit', dmBalUnit(c))}</div><div class="dm-box">${dmTrades(c, 'm').length ? '<canvas id="dm-bal"></canvas>' : dmEmpty()}</div></section>
-    </div>
-    <div class="dm-row r2b">
-    <section class="dm-card dm-cal-card">${dmCalendar(c)}</section>
-    <section class="dm-card dm-as-card">${dmAssets(c)}</section>
-    </div>
-    <div class="dm-row r4">${DN_KEYS.map(k => `<section class="dm-card dm-dn" data-dn="${k}">${dmDonutCard(c, k)}</section>`).join('')}</div>
+    <div class="ya-grid dm-grid" id="dm-grid"><div class="ya-under" id="ya-reset-slot">${yaResetBtn()}</div>${yaGrid().map(g => `<section class="dm-card ya-mini ${dmCls(g.k)}" id="dmc-${g.k}" data-k="${g.k}"${g.k.startsWith('dn-') ? ` data-dn="${g.k.slice(3)}"` : ''} style="${yaGStyle(g)}">${dmCardInner(c, g.k)}</section>`).join('')}</div>
     <p class="dm-foot">Trading Track-Record · ${MONTHS_LONG[s.m]} ${s.y} · ${esc(accName)}</p>
   </div>`;
   bindMonthDash(c);
   drawMonthDash(c, list);
+  document.querySelectorAll('#dm-grid > .ya-mini').forEach(dmChrome);
+  yaGridWire(); yaLayBar(); dmGridWire();
 }
 // a small speedometer: green part = the good side, red part = the other side, the needle on the split
 function drawGauge(cv, frac) {
@@ -4851,19 +4872,19 @@ function bindDonuts(keys = DN_KEYS) {
     if (b.disabled) return; const s = dmState(); state.dm = {...s, dnUnit: {...(s.dnUnit || {}), [k]: b.getAttribute('data-dn' + k)}}; lsSet('ttr-dm', state.dm);
     const box = document.querySelector(`.dm-dn[data-dn="${k}"]`); if (!box) return;
     const old = $('#dm-d-' + k) && Chart.getChart($('#dm-d-' + k)); if (old) { const i = charts.indexOf(old); if (i > -1) charts.splice(i, 1); old.destroy(); }
-    box.innerHTML = dmDonutCard(ctx(), k); drawDonut(ctx(), k); bindDonuts([k]);
+    box.innerHTML = dmDonutCard(ctx(), k); drawDonut(ctx(), k); bindDonuts([k]); dmChrome(box);
   })));
 }
 function bindAssets() {
   document.querySelectorAll('[data-asunit]').forEach(b => b.addEventListener('click', () => {
     if (b.disabled) return; state.dm = {...dmState(), asUnit: b.dataset.asunit}; lsSet('ttr-dm', state.dm);
-    const box = document.querySelector('.dm-as-card'); if (!box) return; box.innerHTML = dmAssets(ctx()); bindAssets();
+    const box = document.querySelector('.dm-as-card'); if (!box) return; box.innerHTML = dmAssets(ctx()); bindAssets(); dmChrome(box);
   }));
 }
 function bindCal() {
   document.querySelectorAll('[data-calunit]').forEach(b => b.addEventListener('click', () => {
     if (b.disabled) return; state.dm = {...dmState(), calUnit: b.dataset.calunit}; lsSet('ttr-dm', state.dm);
-    const box = document.querySelector('.dm-cal-card'); if (!box) return; box.innerHTML = dmCalendar(ctx()); bindCal();
+    const box = document.querySelector('.dm-cal-card'); if (!box) return; box.innerHTML = dmCalendar(ctx()); bindCal(); dmChrome(box);
   }));
 }
 function bindMonthDash(c) {
@@ -4875,6 +4896,96 @@ function bindMonthDash(c) {
   document.querySelectorAll('[data-dmscope]').forEach(b => b.addEventListener('click', () => { const [k, v] = b.dataset.dmscope.split(':'); const s = dmState(); setDm({scope: {...s.scope, [k]: v}}); }));
   const cam = $('#dm-cam'); if (cam) cam.addEventListener('click', () => snapMonth());
 }
+/* ---------- 📅 the monthly cards: move, size, hide, layouts (same tools as the annual page, see BOARDS) ---------- */
+const DM_CARDS = ['pl', 'bal', 'cal', 'as', 'dn-asset', 'dn-sess', 'dn-style', 'dn-side'];
+const DM_GDEF = [{k: 'pl', x: 0, y: 0, w: 62, h: 77}, {k: 'bal', x: 62, y: 0, w: 38, h: 77}, {k: 'cal', x: 0, y: 77, w: 62, h: 114}, {k: 'as', x: 62, y: 77, w: 38, h: 114},
+  {k: 'dn-asset', x: 0, y: 191, w: 25, h: 71}, {k: 'dn-sess', x: 25, y: 191, w: 25, h: 71}, {k: 'dn-style', x: 50, y: 191, w: 25, h: 71}, {k: 'dn-side', x: 75, y: 191, w: 25, h: 71}];
+const DM_NAMES = {pl: '📊 P&L par trade', bal: '📈 Évolution du compte', cal: '📅 Calendrier', as: '🪙 Actifs', 'dn-asset': '🍩 Actifs (anneau)', 'dn-sess': '🍩 Sessions', 'dn-style': '🍩 Styles', 'dn-side': '🍩 Achat / Vente'};
+const dmCls = k => k === 'cal' ? 'dm-cal-card' : k === 'as' ? 'dm-as-card' : k.startsWith('dn-') ? 'dm-dn' : '';
+function dmCardInner(c, k) {
+  if (k === 'pl') return `<div class="dm-card-head"><div><h3>📊 P&L par trade</h3>
+        <div class="dm-legend">${[['rt', 'R/Trade', 'w'], ['cum', 'Cumul', 'o']].map(([k, l, cl]) => `<button type="button" class="dm-lg ${cl}" data-dmlg="${k}" aria-pressed="${!dmState().plHide?.[k]}"${k === 'rt' && dmPlUnit(c) !== 'R' ? ' hidden' : ''}><i></i>${l}</button>`).join('')}</div></div>
+        ${unitTog(c, 'dmplunit', dmPlUnit(c))}</div>
+        <div class="dm-box">${dmTrades(c, 'm').length ? '<canvas id="dm-pl"></canvas>' : dmEmpty()}</div>`;
+  if (k === 'bal') return `<div class="dm-card-head"><div><h3>📈 Évolution du compte</h3><p id="dm-bal-sub">${dmBalUnit(c) === 'cur' ? 'Solde après chaque trade' : c.cur ? 'Cumul en R après chaque trade' : 'Cumul en R (plusieurs devises)'}</p></div>${unitTog(c, 'dmbalunit', dmBalUnit(c))}</div><div class="dm-box">${dmTrades(c, 'm').length ? '<canvas id="dm-bal"></canvas>' : dmEmpty()}</div>`;
+  if (k === 'cal') return dmCalendar(c);
+  if (k === 'as') return dmAssets(c);
+  return dmDonutCard(c, k.slice(3));
+}
+// a card shown again (after 👁): its buttons and its chart
+function dmMount(e, k) {
+  const c = ctx(); if (k.startsWith('dn-')) e.dataset.dn = k.slice(3);
+  if (k === 'pl') {
+    e.querySelectorAll('[data-dmlg]').forEach(b => b.addEventListener('click', () => { const s = dmState(), h = {...(s.plHide || {})}; h[b.dataset.dmlg] = !h[b.dataset.dmlg]; state.dm = {...s, plHide: h}; lsSet('ttr-dm', state.dm); b.setAttribute('aria-pressed', String(!h[b.dataset.dmlg])); refreshPl(); }));
+    e.querySelectorAll('[data-dmplunit]').forEach(b => b.addEventListener('click', () => { state.dm = {...dmState(), plUnit: b.dataset.dmplunit}; lsSet('ttr-dm', state.dm); refreshPl(); }));
+    drawPl(c);
+  } else if (k === 'bal') {
+    e.querySelectorAll('[data-dmbalunit]').forEach(b => b.addEventListener('click', () => { state.dm = {...dmState(), balUnit: b.dataset.dmbalunit}; lsSet('ttr-dm', state.dm); refreshBal(); }));
+    drawBal(c);
+  } else if (k === 'cal') bindCal();
+  else if (k === 'as') bindAssets();
+  else { bindDonuts([k.slice(3)]); drawDonut(c, k.slice(3)); }
+  dmChrome(e);
+}
+// the charts follow the new size of their card
+function dmDrawCard(c, k) {
+  const e = $('#dmc-' + k); if (!e) return;
+  e.querySelectorAll('canvas').forEach(cv => { const ch = Chart.getChart(cv); if (ch) ch.resize(); });
+}
+function dmKill(k) {
+  const e = document.querySelector(`#dm-grid > [data-k="${k}"]`); if (!e) return;
+  e.querySelectorAll('canvas').forEach(cv => { const ch = Chart.getChart(cv); if (!ch) return; const i = charts.indexOf(ch); if (i > -1) charts.splice(i, 1); ch.destroy(); });
+}
+// what every monthly card gets on top of its content: the two size handles and, on hover, 👁 and ⤢
+function dmChrome(e) {
+  if (!e || !e.dataset.k) return;
+  if (!e.querySelector(':scope > .ya-rs')) e.insertAdjacentHTML('beforeend', `<span class="ya-rs l" aria-hidden="true">${RS_ICON}</span><span class="ya-rs" aria-hidden="true">${RS_ICON}</span>`);
+  if (!e.querySelector(':scope > .dm-fl')) e.insertAdjacentHTML('beforeend', `<div class="dm-fl"><button type="button" class="ya-hide" data-dmhide="${e.dataset.k}" data-tip="Masquer dans cette mise en page" aria-label="Masquer">${YA_EYE}</button><button type="button" class="dm-fl-x" data-dmexp="${e.dataset.k}" data-tip="Agrandir" aria-label="Agrandir">${EXPAND}</button></div>`);
+}
+function dmGridWire() {
+  const grid = $('#dm-grid'); if (!grid) return;
+  grid.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.yagreset !== undefined) return yaGridReset();
+    if (b.dataset.dmhide) { if (b.classList.contains('off')) return; b.classList.add('off'); return setTimeout(() => yaHideCard(b.dataset.dmhide), 280); }
+    if (b.dataset.dmexp) return dmOpenX(b.dataset.dmexp);
+  });
+}
+// ⤢ the card itself goes into a big window (same charts, same buttons), and comes back on close
+function dmOpenX(k) {
+  const card = $('#dmc-' + k); if (!card || $('#dmx-root')) return;
+  const a = card.getBoundingClientRect(), ph = document.createElement('div');
+  ph.className = 'dm-xph'; ph.id = 'dmx-ph'; ph.style.cssText = card.style.cssText; card.before(ph);
+  const root = document.createElement('div'); root.id = 'dmx-root'; root.className = 'yx-back dmx-back';
+  root.innerHTML = `<div class="dmx-win" id="dmx-win"><button type="button" class="dmx-close" data-dmxclose aria-label="Fermer" data-tip="Fermer">✕</button></div>`;
+  document.body.appendChild(root); document.body.classList.add('yx-open');
+  const win = root.firstElementChild; if (!['pl', 'bal'].includes(k)) win.classList.add('fit'); if (k.startsWith('dn-')) win.classList.add('narrow'); card.$css = card.style.cssText; card.style.cssText = ''; card.classList.add('dm-big'); win.appendChild(card);
+  dmDrawCard(null, k);
+  const b = win.getBoundingClientRect();
+  win.style.transformOrigin = 'top left'; win.style.transform = `translate(${a.left - b.left}px, ${a.top - b.top}px) scale(${a.width / b.width}, ${a.height / b.height})`; win.style.opacity = '.4';
+  void win.offsetWidth; win.style.transition = 'transform .42s cubic-bezier(.2,.85,.25,1), opacity .3s'; win.style.transform = ''; win.style.opacity = '';
+  setTimeout(() => { win.style.transition = ''; dmDrawCard(null, k); }, 450);
+  root.addEventListener('click', e => { if (e.target === root || e.target.closest('[data-dmxclose]')) dmCloseX(); });
+  document.addEventListener('keydown', dmEsc);
+}
+function dmEsc(e) { if (e.key === 'Escape') dmCloseX(); }
+function dmCloseX() {
+  const root = $('#dmx-root'), ph = $('#dmx-ph'); if (!root || root.$closing) return; root.$closing = true;
+  document.removeEventListener('keydown', dmEsc);
+  const win = root.firstElementChild, card = win.querySelector('.ya-mini');
+  root.classList.add('out');
+  if (ph) { const a = ph.getBoundingClientRect(), b = win.getBoundingClientRect(); win.style.transformOrigin = 'top left'; win.style.transition = 'transform .32s cubic-bezier(.4,0,.6,1), opacity .3s'; win.style.transform = `translate(${a.left - b.left}px, ${a.top - b.top}px) scale(${a.width / b.width}, ${a.height / b.height})`; win.style.opacity = '.3'; }
+  setTimeout(() => dmXBack(), 320);
+}
+// the card goes back to its place in the grid (at once)
+function dmXBack() {
+  const root = $('#dmx-root'), ph = $('#dmx-ph'), card = root && root.querySelector('.ya-mini');
+  if (card && ph && ph.isConnected) { card.classList.remove('dm-big'); card.style.cssText = card.$css || ''; ph.replaceWith(card); dmDrawCard(null, card.dataset.k); }
+  else if (ph) ph.remove();
+  if (root) root.remove(); document.body.classList.remove('yx-open'); document.removeEventListener('keydown', dmEsc);
+}
+// leaving the page from inside the big window (a click on a bar opens the fiche…)
+function dmXDrop() { if ($('#dmx-root')) dmXBack(); }
 // P&L par trade (redrawn alone when its $ / R button or its legend is clicked)
 function drawPl(c) { plDraw($('#dm-pl'), dmTrades(c, 'm'), dmPlUnit(c) === 'R', dmState().plHide || {}, c); }
 // the P&L par trade chart, shared by the monthly and the yearly dashboards
@@ -5063,7 +5174,7 @@ function renderYearDash(c, bar) {
   el.innerHTML = `${demoFlag()}${bar}
   <div class="dm ya" id="ya-cap">
     <div class="yh-wrap" id="ya-hero">${yaHero(c)}</div>
-    <div class="ya-grid" id="ya-grid"><div class="ya-under" id="ya-reset-slot">${yaResetBtn()}</div>${yaGrid().map(g => `<section class="dm-card ya-mini" id="ya-${g.k}" style="${yaGStyle(g)}">${yaCardInner(c, g.k)}</section>`).join('')}</div>
+    <div class="ya-grid" id="ya-grid"><div class="ya-under" id="ya-reset-slot">${yaResetBtn()}</div>${yaGrid().map(g => `<section class="dm-card ya-mini" id="ya-${g.k}" data-k="${g.k}" style="${yaGStyle(g)}">${yaCardInner(c, g.k)}</section>`).join('')}</div>
     <p class="dm-foot">Trading Track-Record · Année ${s.y} · ${esc(c.accs.length === 1 ? c.accs[0].name : c.accs.length === c.d.accounts.filter(a => !a.archived).length ? 'Tous les comptes' : c.accs.map(a => a.name).join(' · '))}</p>
   </div>`;
   const cap = $('#ya-cap');
@@ -6009,6 +6120,18 @@ function yaDrawWr(c) {
   box.querySelectorAll('[data-seg]').forEach(x => { x.addEventListener('mouseenter', () => list.length && data[+x.dataset.seg] && show(+x.dataset.seg)); x.addEventListener('mouseleave', () => list.length && show(null)); });
   charts.push(yaCh.wr);
 }
+/* ---------- boards: the annual page (ya) and the monthly page (dm) share the same tools: move, size, hide, layouts ---------- */
+const GWS = () => state.gw || (state.gw = {}); // the changes not saved yet, by board
+const VWS = () => state.vw || (state.vw = {}); // the layout on screen, by board (this device)
+const BOARDS = {
+  ya: {id: 'ya', grid: 'ya-grid', mkid: k => 'ya-' + k, el: k => $('#ya-' + k), get cards() { return YA_CARDS; }, get def() { return YA_GDEF; }, get add() { return YA_GNEW; }, ghmin: {cal: 57},
+    vkey: 'yaViews', skey: 'yaGrid3', ls: 'ttr-yav', get names() { return YV_NAMES; }, cls: () => '', inner: (c, k) => yaCardInner(c, k), mount: () => {},
+    draw: k => yaDrawCard(ctx(), k, YA_PRE[k]), kill: k => yaKill(YA_PRE[k] + k)},
+  dm: {id: 'dm', grid: 'dm-grid', mkid: k => 'dmc-' + k, el: k => $('#dmc-' + k), get cards() { return DM_CARDS; }, get def() { return DM_GDEF; }, add: {}, ghmin: {},
+    vkey: 'dmViews', skey: 'dmGrid', ls: 'ttr-dmv', get names() { return DM_NAMES; }, cls: k => dmCls(k), inner: (c, k) => dmCardInner(c, k), mount: (e, k) => dmMount(e, k),
+    draw: k => dmDrawCard(ctx(), k), kill: k => dmKill(k)}
+};
+const YB = () => BOARDS[state.dtab === 'month' ? 'dm' : 'ya'];
 /* ---------- the page cards: move them anywhere (drag the title) and size them (corner handle) ----------
    grid of 100 columns (1 % each) × rows of 5px; a card = {k, x, y, w, h} (x / w in %, y / h in rows).
    A card can be put in any empty place; a card it lands on slides down out of the way.
@@ -6016,7 +6139,7 @@ function yaDrawWr(c) {
 const YA_GDEF = [{k: 'eq', x: 0, y: 0, w: 54, h: 86}, {k: 'dd', x: 54, y: 0, w: 46, h: 86}, {k: 'pa', x: 0, y: 86, w: 100, h: 68}, {k: 'mo', x: 0, y: 154, w: 54, h: 78}, {k: 'qt', x: 54, y: 154, w: 46, h: 78},
   {k: 'cal', x: 0, y: 232, w: 100, h: 57}, {k: 'ca', x: 0, y: 289, w: 50, h: 90}, {k: 'rd', x: 50, y: 289, w: 50, h: 90}, {k: 'wg', x: 0, y: 379, w: 50, h: 78}, {k: 'fq', x: 50, y: 379, w: 50, h: 78}];
 const YA_GW = [25, 100], YA_GH = [40, 160], YA_GHMIN = {cal: 57};
-const yaGhMin = k => YA_GHMIN[k] || YA_GH[0];
+const yaGhMin = k => (YB().ghmin || {})[k] || YA_GH[0];
 // the size a new card takes when it is added with ＋
 const YA_GNEW = {mt: {k: 'mt', w: 100, h: 76}, mr: {k: 'mr', w: 50, h: 90}, cal: {k: 'cal', w: 100, h: 57}, ca: {k: 'ca', w: 50, h: 90}, as: {k: 'as', w: 50, h: 78}, rd: {k: 'rd', w: 50, h: 78}, wg: {k: 'wg', w: 50, h: 78}, fq: {k: 'fq', w: 100, h: 74}};
 const yaHitG = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
@@ -6044,33 +6167,33 @@ function yaGFlow(list) {
 }
 // a card left out of the list is hidden (a « Vue » can show only some cards)
 const yaGFix = list => {
-  const ok = (list || []).filter((g, i, a) => g && YA_CARDS.includes(g.k) && a.findIndex(q => q && q.k === g.k) === i).map(g => {
+  const ok = (list || []).filter((g, i, a) => g && YB().cards.includes(g.k) && a.findIndex(q => q && q.k === g.k) === i).map(g => {
     const w = Math.min(YA_GW[1], Math.max(YA_GW[0], Math.round(+g.w) || 50)), h = Math.min(YA_GH[1], Math.max(yaGhMin(g.k), Math.round(+g.h) || 78));
     return {k: g.k, x: Math.min(100 - w, Math.max(0, Math.round(+g.x) || 0)), y: Math.max(0, Math.round(+g.y) || 0), w, h};
   });
-  return ok.length ? yaGSort(yaSettle(ok)) : YA_GDEF.map(g => ({...g}));
+  return ok.length ? yaGSort(yaSettle(ok)) : YB().def.map(g => ({...g}));
 };
 /* ---------- 👁️ Vues : several layouts of the annual page (small buttons next to « Annuel » in the top bar)
-   settings().yaViews = [{id, name, grid}] · « Principale » = settings().yaGrid3 · the view on screen: state.yaView (this device) */
-const yaViews = () => settings().yaViews || [];
-const yaViewObj = () => { const id = state.yaView == null ? (state.yaView = lsGet('ttr-yav', '')) : state.yaView; return id ? yaViews().find(v => v.id === id) || null : null; };
-const yaGStored = () => { const v = yaViewObj(); if (v) return v.grid; const S = settings();
-  if (S.yaGrid3) { if ((S.yaGridV || 1) >= 2) return S.yaGrid3; let g = S.yaGrid3.filter(x => YA_CARDS.includes(x.k)); YA_GDEF.filter(d => !g.some(x => x.k === d.k)).forEach(d => { g = [...g, yaGFree(g, d)]; }); return g; }
+   settings().yaViews = [{id, name, grid}] · « Principale » = settings().yaGrid3 · the view on screen: VWS()[YB().id] (this device) */
+const yaViews = () => settings()[YB().vkey] || [];
+const yaViewObj = () => { const id = VWS()[YB().id] == null ? (VWS()[YB().id] = lsGet(YB().ls, '')) : VWS()[YB().id]; return id ? yaViews().find(v => v.id === id) || null : null; };
+const yaGStored = () => { const v = yaViewObj(); if (v) return v.grid; const S = settings(); if (YB().id !== 'ya') return S[YB().skey] || null;
+  if (S.yaGrid3) { if ((S.yaGridV || 1) >= 2) return S.yaGrid3; let g = S.yaGrid3.filter(x => YB().cards.includes(x.k)); YB().def.filter(d => !g.some(x => x.k === d.k)).forEach(d => { g = [...g, yaGFree(g, d)]; }); return g; }
   if (S.yaGrid2) return yaGFlow(S.yaGrid2);
   if (S.yaGrid) return yaGFlow(S.yaGrid.map(g => ({k: g.k, w: Math.round(g.w / 24 * 100), h: g.h * 2})));
   return null; };
-const yaGSaved = () => yaGFix(yaGStored() || YA_GDEF);
-const yaGrid = () => state.yaGridWork || yaGSaved();
+const yaGSaved = () => yaGFix(yaGStored() || YB().def);
+const yaGrid = () => GWS()[YB().id] || yaGSaved();
 const yaGStyle = g => `grid-column:${g.x + 1} / span ${g.w};grid-row:${g.y + 1} / span ${g.h};height:${g.h * 5 - 14}px`;
 const RS_ICON = '<svg viewBox="0 0 12 12" width="11" height="11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M11 4L4 11M11 8L8 11"/></svg>';
 const yaCardInner = (c, k) => yaCardHtml(c, k, false) + `<span class="ya-rs l" aria-hidden="true">${RS_ICON}</span><span class="ya-rs" aria-hidden="true">${RS_ICON}</span>`;
 const yaGNorm = list => JSON.stringify(yaGSort(list).map(g => [g.k, g.x, g.y, g.w, g.h]));
 const yaGSame = (a, b) => yaGNorm(a) === yaGNorm(b);
-const yaResetBtn = () => yaGStored() && !yaGSame(yaGSaved(), YA_GDEF) ? `<button type="button" class="ya-reset" data-yagreset>↺ Disposition d’origine</button>` : '';
+const yaResetBtn = () => yaGStored() && !yaGSame(yaGSaved(), YB().def) ? `<button type="button" class="ya-reset" data-yagreset>↺ Disposition d’origine</button>` : '';
 const yaGridOff = () => document.body.classList.contains('m-phone') || !!document.querySelector('.m-phone') || matchMedia('(max-width:1000px)').matches;
 // slide the cards (FLIP) while fn() changes their places
 function yaFlip(fn, skip) {
-  const grid = $('#ya-grid'); if (!grid) return fn();
+  const grid = $('#' + YB().grid); if (!grid) return fn();
   const els = [...grid.querySelectorAll('.ya-mini, .ya-ph')].filter(e => e !== skip), before = new Map(els.map(e => [e, e.getBoundingClientRect()]));
   fn();
   els.forEach(e => { const a = before.get(e), b = e.getBoundingClientRect(), dx = a.left - b.left, dy = a.top - b.top; if (Math.abs(dx) < 1 && Math.abs(dy) < 1) return;
@@ -6080,39 +6203,39 @@ function yaFlip(fn, skip) {
 }
 // put the cards at the places of the list (the order in the page follows, for the phone)
 function yaGridApply(list, anim = true, skip = null) {
-  const grid = $('#ya-grid'); if (!grid) return;
+  const grid = $('#' + YB().grid); if (!grid) return;
   const go = () => {
-    const sorted = yaGSort(list), now = [...grid.querySelectorAll(':scope > .ya-mini')].map(e => e.id.slice(3)).join();
-    sorted.forEach(g => { const e = $('#ya-' + g.k); if (e && e !== skip) e.style.cssText = yaGStyle(g); });
-    if (now !== sorted.map(g => g.k).join()) sorted.forEach(g => { const e = $('#ya-' + g.k); if (e) grid.appendChild(e); });
+    const sorted = yaGSort(list), now = [...grid.querySelectorAll(':scope > .ya-mini')].map(e => e.dataset.k).join();
+    sorted.forEach(g => { const e = YB().el(g.k); if (e && e !== skip) e.style.cssText = yaGStyle(g); });
+    if (now !== sorted.map(g => g.k).join()) sorted.forEach(g => { const e = YB().el(g.k); if (e) grid.appendChild(e); });
   };
   anim ? yaFlip(go, skip) : go();
 }
 // show exactly the cards of the list: hidden ones fade away, new ones fade in, the others slide to their place
 function yaGridShow(list) {
-  const grid = $('#ya-grid'); if (!grid) return;
+  const grid = $('#' + YB().grid); if (!grid) return;
   const c = ctx(), keep = new Set(list.map(g => g.k)), before = {};
-  grid.querySelectorAll(':scope > .ya-mini').forEach(e => { const k = e.id.slice(3), r = e.getBoundingClientRect(); before[k] = r.width + 'x' + r.height;
+  grid.querySelectorAll(':scope > .ya-mini').forEach(e => { const k = e.dataset.k, r = e.getBoundingClientRect(); before[k] = r.width + 'x' + r.height;
     if (keep.has(k)) return;
-    const g = grid.getBoundingClientRect(); e.id = ''; yaKill(YA_PRE[k] + k);
+    const g = grid.getBoundingClientRect(); e.id = ''; YB().kill(k);
     e.style.cssText = `position:absolute;margin:0;left:${r.left - g.left}px;top:${r.top - g.top}px;width:${r.width}px;height:${r.height}px`;
     e.classList.add('ya-out'); setTimeout(() => e.remove(), 220); });
-  const added = list.filter(g => !$('#ya-' + g.k));
+  const added = list.filter(g => !YB().el(g.k));
   yaFlip(() => {
-    added.forEach(g => { const e = document.createElement('section'); e.className = 'dm-card ya-mini ya-in'; e.id = 'ya-' + g.k; e.style.cssText = yaGStyle(g); e.innerHTML = yaCardInner(c, g.k); grid.appendChild(e); setTimeout(() => e.classList.remove('ya-in'), 320); });
+    added.forEach(g => { const e = document.createElement('section'); e.className = 'dm-card ya-mini ya-in ' + YB().cls(g.k); e.id = YB().mkid(g.k); e.dataset.k = g.k; e.style.cssText = yaGStyle(g); e.innerHTML = YB().inner(c, g.k); grid.appendChild(e); YB().mount(e, g.k); setTimeout(() => e.classList.remove('ya-in'), 320); });
     yaGridApply(list, false);
   });
   const slot = $('#ya-reset-slot'); if (slot) slot.innerHTML = yaResetBtn();
-  setTimeout(() => list.forEach(g => { const e = $('#ya-' + g.k); if (!e) return; const r = e.getBoundingClientRect();
-    if (added.includes(g) || before[g.k] !== r.width + 'x' + r.height) yaDrawCard(ctx(), g.k, YA_PRE[g.k]); }), 260);
+  setTimeout(() => list.forEach(g => { const e = YB().el(g.k); if (!e) return; const r = e.getBoundingClientRect();
+    if (added.includes(g) || before[g.k] !== r.width + 'x' + r.height) YB().draw(g.k); }), 260);
 }
-function yaGridSet(list) { state.yaGridWork = list; yaLayBar(); }
+function yaGridSet(list) { GWS()[YB().id] = list; yaLayBar(); }
 // the floating bar « Sauvegarder » : only while the cards differ from what is saved
 // the floating bar while the cards differ from what is saved:
 // Annuler · ✨ Nouvelle mise en page (keeps the one on screen as it was) · 💾 Sauvegarder (« comme principale » on the main one)
 function yaLayBar() {
-  let bar = $('#ya-lay'); const dirty = !!state.yaGridWork && !yaGSame(state.yaGridWork, yaGSaved()) && !!$('#ya-grid');
-  if (!dirty) { state.yaLayAsk = false; if (bar) { bar.classList.add('hide'); setTimeout(() => { if (bar.classList.contains('hide')) bar.remove(); }, 300); } if (state.yaGridWork && yaGSame(state.yaGridWork, yaGSaved())) state.yaGridWork = null; return; }
+  let bar = $('#ya-lay'); const dirty = !!GWS()[YB().id] && !yaGSame(GWS()[YB().id], yaGSaved()) && !!$('#' + YB().grid);
+  if (!dirty) { state.yaLayAsk = false; if (bar) { bar.classList.add('hide'); setTimeout(() => { if (bar.classList.contains('hide')) bar.remove(); }, 300); } if (GWS()[YB().id] && yaGSame(GWS()[YB().id], yaGSaved())) GWS()[YB().id] = null; return; }
   const v = yaViewObj(), fresh = !bar;
   if (!bar) { bar = document.createElement('div'); bar.id = 'ya-lay'; bar.className = 'ya-lay hide';
     bar.addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
@@ -6133,21 +6256,21 @@ function yaLayBar() {
 function yaGridSaveNew() {
   const inp = $('#ya-lay-in'), name = inp ? inp.value.trim() : '';
   if (!name) { if (inp) { inp.classList.remove('bad'); void inp.offsetWidth; inp.classList.add('bad'); inp.focus(); } return; }
-  const id = 'V' + Date.now().toString(36), grid = (state.yaGridWork || yaGrid()).map(g => ({...g}));
-  yaSetPut({yaViews: [...yaViews(), {id, name, grid}]}, 'Mise en page').then(ok => ok && toast(`Mise en page « ${name} » créée`));
-  state.yaView = id; lsSet('ttr-yav', id); state.yaGridWork = null; state.yaLayAsk = false; state.yvAsk = null;
+  const id = 'V' + Date.now().toString(36), grid = (GWS()[YB().id] || yaGrid()).map(g => ({...g}));
+  yaSetPut({[YB().vkey]: [...yaViews(), {id, name, grid}]}, 'Mise en page').then(ok => ok && toast(`Mise en page « ${name} » créée`));
+  VWS()[YB().id] = id; lsSet(YB().ls, id); GWS()[YB().id] = null; state.yaLayAsk = false; state.yvAsk = null;
   yvRefresh(); yaLayBar();
   const slot = $('#ya-reset-slot'); if (slot) slot.innerHTML = yaResetBtn();
 }
-function yaGridUndo() { state.yaGridWork = null; yaGridShow(yaGSaved()); yaLayBar(); }
+function yaGridUndo() { GWS()[YB().id] = null; yaGridShow(yaGSaved()); yaLayBar(); }
 async function yaGridSave() {
-  const list = state.yaGridWork; if (!list) return;
-  state.yaGridWork = null; yaLayBar();
+  const list = GWS()[YB().id]; if (!list) return;
+  GWS()[YB().id] = null; yaLayBar();
   if (await yaGridPersist(list)) toast('Mise en page enregistrée');
 }
 async function yaGridReset() {
-  state.yaGridWork = null; yaGridShow(YA_GDEF.map(g => ({...g}))); yaLayBar();
-  if (await yaGridPersist(yaViewObj() ? YA_GDEF.map(g => ({...g})) : null)) toast('Disposition d’origine remise');
+  GWS()[YB().id] = null; yaGridShow(YB().def.map(g => ({...g}))); yaLayBar();
+  if (await yaGridPersist(yaViewObj() ? YB().def.map(g => ({...g})) : null)) toast('Disposition d’origine remise');
 }
 // saved with the user's settings (Supabase « settings » table): nothing else to install
 async function yaSetPut(patch, what) {
@@ -6164,7 +6287,8 @@ async function yaSetPut(patch, what) {
 }
 function yaGridPersist(list) {
   const v = yaViewObj();
-  if (v) return yaSetPut({yaViews: yaViews().map(x => x.id === v.id ? {...x, grid: list} : x)}, 'Mise en page');
+  if (v) return yaSetPut({[YB().vkey]: yaViews().map(x => x.id === v.id ? {...x, grid: list} : x)}, 'Mise en page');
+  if (YB().id !== 'ya') return yaSetPut({[YB().skey]: list || undefined}, 'Mise en page');
   return yaSetPut({yaGrid: undefined, yaGrid2: undefined, yaGrid3: list || undefined, yaGridV: list ? 2 : undefined}, 'Mise en page');
 }
 // a hidden card comes back in the first free place big enough (else at the bottom)
@@ -6179,10 +6303,10 @@ function yaHideCard(k) {
   yaGridSet(list); yaGridShow(list); yvRefresh();
 }
 function yaAddCard(k) {
-  const d = YA_GDEF.find(g => g.k === k) || YA_GNEW[k], cur = yaGrid(); if (!d || cur.some(g => g.k === k)) return;
+  const d = YB().def.find(g => g.k === k) || YB().add[k], cur = yaGrid(); if (!d || cur.some(g => g.k === k)) return;
   const list = [...cur, yaGFree(cur, d)];
   yaGridSet(list); yaGridShow(list); yvRefresh();
-  setTimeout(() => { const e = $('#ya-' + k); if (e) e.scrollIntoView({behavior: 'smooth', block: 'nearest'}); }, 120);
+  setTimeout(() => { const e = YB().el(k); if (e) e.scrollIntoView({behavior: 'smooth', block: 'nearest'}); }, 120);
 }
 
 /* the small buttons of the views */
@@ -6203,41 +6327,41 @@ function yvRefresh() {
 }
 function yvPop(btn) {
   let pop = $('#yv-pop'); if (pop) { pop.remove(); return; }
-  const hidden = YA_CARDS.filter(k => !yaGrid().some(g => g.k === k)), r = btn.getBoundingClientRect();
+  const hidden = YB().cards.filter(k => !yaGrid().some(g => g.k === k)), r = btn.getBoundingClientRect();
   pop = document.createElement('div'); pop.id = 'yv-pop'; pop.className = 'yv-pop';
   pop.innerHTML = `<button type="button" data-yvnew>✨ Nouvelle mise en page <small>à partir de celle affichée</small></button>
-    <small class="yv-pop-t">Ajouter une carte</small>${hidden.length ? hidden.map(k => `<button type="button" data-yvcard="${k}">${YV_NAMES[k]}</button>`).join('') : '<span class="yv-pop-e">Toutes les cartes sont déjà affichées</span>'}`;
+    <small class="yv-pop-t">Ajouter une carte</small>${hidden.length ? hidden.map(k => `<button type="button" data-yvcard="${k}">${YB().names[k]}</button>`).join('') : '<span class="yv-pop-e">Toutes les cartes sont déjà affichées</span>'}`;
   document.body.appendChild(pop);
   pop.style.left = Math.min(innerWidth - pop.offsetWidth - 12, Math.max(12, r.left + r.width / 2 - pop.offsetWidth / 2)) + 'px'; pop.style.top = (r.bottom + 8) + 'px';
 }
 function yvGo(id) {
   if ((yaViewObj() ? yaViewObj().id : '') === id) return;
-  if (state.yaGridWork && !yaGSame(state.yaGridWork, yaGSaved())) {
+  if (GWS()[YB().id] && !yaGSame(GWS()[YB().id], yaGSaved())) {
     toast('Sauvegarde ou annule d’abord les changements de cette mise en page.');
     const bar = $('#ya-lay'); if (bar) { bar.classList.remove('shake'); void bar.offsetWidth; bar.classList.add('shake'); }
     return;
   }
-  state.yaView = id; lsSet('ttr-yav', id); state.yaGridWork = null; state.yvAsk = null;
+  VWS()[YB().id] = id; lsSet(YB().ls, id); GWS()[YB().id] = null; state.yvAsk = null;
   yvRefresh(); yaGridShow(yaGSaved());
 }
 function yvOk() {
   const ask = state.yvAsk, v = yaViewObj();
   if (ask === 'del' && v) {
-    const name = v.name; state.yvAsk = null; state.yaView = ''; lsSet('ttr-yav', ''); state.yaGridWork = null;
-    yaSetPut({yaViews: yaViews().filter(x => x.id !== v.id)}, 'Mise en page').then(ok => ok && toast(`Mise en page « ${name} » supprimée`));
+    const name = v.name; state.yvAsk = null; VWS()[YB().id] = ''; lsSet(YB().ls, ''); GWS()[YB().id] = null;
+    yaSetPut({[YB().vkey]: yaViews().filter(x => x.id !== v.id)}, 'Mise en page').then(ok => ok && toast(`Mise en page « ${name} » supprimée`));
     yvRefresh(); yaGridShow(yaGSaved()); yaLayBar(); return;
   }
   const inp = $('#yv-in'), name = inp ? inp.value.trim() : '';
   if (!name) { if (inp) { inp.classList.remove('bad'); void inp.offsetWidth; inp.classList.add('bad'); inp.focus(); } return; }
   if (ask === 'ren' && v) {
-    state.yvAsk = null; yaSetPut({yaViews: yaViews().map(x => x.id === v.id ? {...x, name} : x)}, 'Mise en page').then(ok => ok && toast('Mise en page renommée'));
+    state.yvAsk = null; yaSetPut({[YB().vkey]: yaViews().map(x => x.id === v.id ? {...x, name} : x)}, 'Mise en page').then(ok => ok && toast('Mise en page renommée'));
     yvRefresh(); yaLayBar(); return;
   }
   // a new view: the cards as they are on screen (with the changes not saved yet)
   const id = 'V' + Date.now().toString(36), grid = yaGrid().map(g => ({...g}));
-  state.yvAsk = null; state.yaGridWork = null;
-  yaSetPut({yaViews: [...yaViews(), {id, name, grid}]}, 'Mise en page').then(ok => ok && toast(`Mise en page « ${name} » créée`));
-  state.yaView = id; lsSet('ttr-yav', id);
+  state.yvAsk = null; GWS()[YB().id] = null;
+  yaSetPut({[YB().vkey]: [...yaViews(), {id, name, grid}]}, 'Mise en page').then(ok => ok && toast(`Mise en page « ${name} » créée`));
+  VWS()[YB().id] = id; lsSet(YB().ls, id);
   yvRefresh(); yaGridShow(grid); yaLayBar();
 }
 // one listener for the buttons of the views (they live in the top bar or the page)
@@ -6261,11 +6385,11 @@ document.addEventListener('click', e => {
   if (ds.yvno !== undefined) { state.yvAsk = null; return yvRefresh(); }
 });
 function yaGridWire() {
-  const grid = $('#ya-grid'); if (!grid) return;
+  const grid = $('#' + YB().grid); if (!grid) return;
   grid.addEventListener('pointerdown', e => {
     if (e.button !== 0 || yaGridOff()) return;
     const card = e.target.closest('.ya-mini'); if (!card || !grid.contains(card)) return;
-    const k = card.id.slice(3);
+    const k = card.dataset.k;
     const rs = e.target.closest('.ya-rs'); if (rs) return yaSizeStart(e, card, k, rs.classList.contains('l'));
     const t = e.target.closest('h3'), head = t && t.parentElement && t.parentElement.closest('.dm-card-head'); if (!head || head.parentElement !== card) return; // only the title (and its logo) moves the card
     yaMoveStart(e, card, k);
@@ -6279,8 +6403,8 @@ const YA_INF = 1e6;
 function yaDropTarget(grid, me, list, px, py) {
   const gr = grid.getBoundingClientRect(), pitch = gr.width / 100, cx = (px - gr.left) / pitch, cy = (py - gr.top) / 5;
   if (cx < 0 || cx > 100 || cy < 0) return null;
-  const hit = document.elementFromPoint(px, py), over = hit && hit.closest('#ya-grid .ya-mini:not(.drag)');
-  if (over) { const o = list.find(g => g.k === over.id.slice(3)); return o ? {swap: o.k, frame: {x: o.x, y: o.y, w: o.w, h: o.h}} : null; }
+  const hit = document.elementFromPoint(px, py), over = hit && hit.closest('#' + YB().grid + ' .ya-mini:not(.drag)');
+  if (over) { const o = list.find(g => g.k === over.dataset.k); return o ? {swap: o.k, frame: {x: o.x, y: o.y, w: o.w, h: o.h}} : null; }
   const others = list.filter(g => g.k !== me.k);
   const xs = [...new Set([0, 100, ...others.flatMap(g => [g.x, g.x + g.w])])].sort((a, b) => a - b);
   const ys = [...new Set([0, YA_INF, ...others.flatMap(g => [g.y, g.y + g.h])])].sort((a, b) => a - b);
@@ -6301,7 +6425,7 @@ function yaDropTarget(grid, me, list, px, py) {
   return {frame: {x, y: r.y, w, h}, small: w < me.w || h < me.h};
 }
 function yaMoveStart(e, card, k) {
-  const grid = $('#ya-grid'), x0 = e.clientX, y0 = e.clientY, start = yaGrid().map(g => ({...g})), me0 = start.find(g => g.k === k);
+  const grid = $('#' + YB().grid), x0 = e.clientX, y0 = e.clientY, start = yaGrid().map(g => ({...g})), me0 = start.find(g => g.k === k);
   let on = false, ph = null, back = null, dx = 0, dy = 0, px = x0, py = y0, raf = 0, scroller = null, tgt = null, key = '';
   const name = q => YX_NAMES[q] || q;
   const show = () => {
@@ -6310,7 +6434,7 @@ function yaMoveStart(e, card, k) {
     grid.querySelectorAll('.ya-swap').forEach(x => x.classList.remove('ya-swap'));
     if (!t) { ph.hidden = true; back.hidden = true; return; }
     if (t.swap) { // the frame of the other card lights up, the old place of mine shows where it goes
-      $('#ya-' + t.swap).classList.add('ya-swap'); ph.hidden = true;
+      YB().el(t.swap).classList.add('ya-swap'); ph.hidden = true;
       back.hidden = false; back.style.cssText = yaGStyle(me0); back.innerHTML = `<span>⇄ ${name(t.swap)} viendra ici</span>`;
     } else {
       back.hidden = true; ph.hidden = false; ph.style.cssText = yaGStyle(t.frame);
@@ -6357,7 +6481,7 @@ function yaMoveStart(e, card, k) {
       ph.remove(); card.classList.remove('drag'); document.body.classList.remove('ya-dragging'); document.documentElement.classList.remove('ya-noanchor');
       card.style.cssText = yaGStyle(mine);
       yaGridApply(list, true, card);
-      if (!yaGSame(list, start)) { yaGridSet(list); setTimeout(() => list.forEach(g => { const o = start.find(s => s.k === g.k); if (o.w !== g.w || o.h !== g.h) yaDrawCard(ctx(), g.k, YA_PRE[g.k]); }), 260); }
+      if (!yaGSame(list, start)) { yaGridSet(list); setTimeout(() => list.forEach(g => { const o = start.find(s => s.k === g.k); if (o.w !== g.w || o.h !== g.h) YB().draw(g.k); }), 260); }
       else yaLayBar();
     }, far ? 230 : 0);
     // a click right after a drag must not press a button of the card
@@ -6368,7 +6492,7 @@ function yaMoveStart(e, card, k) {
 // Sideways a card stops at its neighbours; taller, the cards under it slide down.
 function yaSizeStart(e, card, k, left) {
   e.preventDefault();
-  const grid = $('#ya-grid'), pitch = grid.getBoundingClientRect().width / 100;
+  const grid = $('#' + YB().grid), pitch = grid.getBoundingClientRect().width / 100;
   const r = card.getBoundingClientRect(), x0 = e.clientX, y0 = e.clientY, start = yaGrid().map(g => ({...g})), g0 = start.find(g => g.k === k);
   const side = start.filter(g => g.k !== k && g.y < g0.y + g0.h && g0.y < g.y + g.h);
   const maxR = Math.min(100, ...side.filter(g => g.x >= g0.x + g0.w).map(g => g.x)), minL = Math.max(0, ...side.filter(g => g.x + g.w <= g0.x).map(g => g.x + g.w));
@@ -6378,7 +6502,7 @@ function yaSizeStart(e, card, k, left) {
   // the other cards to line up with (not the ones right under it: they slide down)
   const others = start.filter(g => g.k !== k && !(g.y >= g0.y + g0.h && g.x < g0.x + g0.w && g0.x < g.x + g.w));
   const near = (v, arr, d) => { let best = null, bd = d + .5; arr.forEach(a => { const dd = Math.abs(a - v); if (dd < bd) { best = a; bd = dd; } }); return best; };
-  const short = q => (YX_NAMES[q] || q).replace(/^\S+\s/, '');
+  const short = q => (YB().names[q] || YX_NAMES[q] || q).replace(/^\S+\s/, '');
   // the guide lines: same bottom / same side as another card
   const guides = (x, w, h) => {
     grid.querySelectorAll('.ya-guide').forEach(n => n.remove());
@@ -6403,12 +6527,12 @@ function yaSizeStart(e, card, k, left) {
     if (x + ':' + w + 'x' + h === last) return; last = x + ':' + w + 'x' + h;
     layout = yaSettle(start.map(g => g.k === k ? {...g, x, w, h} : g), [k]);
     card.style.cssText = yaGStyle(layout.find(g => g.k === k)); lbl(w, h, guides(x, w, h));
-    yaGridApply(layout, true, card); state.yaGridWork = layout;
+    yaGridApply(layout, true, card); GWS()[YB().id] = layout;
   };
   const up = () => { removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
     card.classList.remove('sizing'); document.body.classList.remove('ya-sizing', 'ya-sizing-l'); tag.remove(); document.documentElement.classList.remove('ya-noanchor');
     grid.querySelectorAll('.ya-guide').forEach(n => n.remove());
-    if (last && last !== g0.x + ':' + g0.w + 'x' + g0.h) yaDrawCard(ctx(), k, YA_PRE[k]);
+    if (last && last !== g0.x + ':' + g0.w + 'x' + g0.h) YB().draw(k);
     yaLayBar(); };
   addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', up);
 }

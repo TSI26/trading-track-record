@@ -765,7 +765,7 @@ table.jt{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
 .ya-grid{display:grid;grid-template-columns:repeat(100,minmax(0,1fr));grid-auto-rows:5px;gap:0;margin-right:-14px;position:relative}
 .ya-grid>.ya-mini{width:calc(100% - 14px)}
 .ya-mini{display:flex;flex-direction:column;height:380px;min-width:0;position:relative;align-self:start}
-.ya-grid .ya-mini>.dm-card-head h3{cursor:grab;touch-action:none;width:fit-content;user-select:none}
+.ya-grid .ya-mini>.mc-head h3,.ya-grid .ya-mini>.dm-card-head h3{cursor:grab;touch-action:none;width:fit-content;user-select:none}
 .ya-grid .ya-mini.lift{z-index:5;box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 70%,transparent),0 18px 40px rgba(0,0,0,.35);transition:box-shadow .15s}
 .ya-grid .ya-mini.sizing{z-index:5;box-shadow:0 0 0 2px color-mix(in srgb,var(--accent) 70%,transparent)}
 .ya-ph{place-items:start center!important;padding-top:12px;border:2px dashed color-mix(in srgb,var(--accent) 55%,var(--line));border-radius:18px;background:color-mix(in srgb,var(--accent) 7%,transparent);width:calc(100% - 14px);align-self:start;display:grid;place-items:center;color:var(--accent);font-size:13px;font-weight:700;pointer-events:none;animation:fadein .15s ease-out}
@@ -1072,6 +1072,55 @@ body.ya-sizing-l,body.ya-sizing-l *{cursor:nesw-resize!important;user-select:non
 .yx-x{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--muted);font-size:14px;transition:all .15s}
 .yx-x:hover{color:var(--fg);border-color:var(--line-2);background:var(--surface-2)}
 body.yx-open{overflow:hidden}
+/* 🗓️ calendar enlarged */
+.cb{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:26px;align-items:start}
+.cb-cal{display:flex;flex-direction:column;gap:8px}
+.cb-row{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr)) minmax(0,.7fr);gap:8px}
+.cb-top span{font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:center}
+.cb-d,.cb-w{position:relative;height:clamp(52px,8.4vh,78px);border-radius:12px;border:1.5px solid var(--line);background:var(--bg);cursor:pointer;transition:transform .22s cubic-bezier(.2,.85,.25,1),box-shadow .22s,opacity .22s,filter .22s}
+.cb-d.out{visibility:hidden}
+.cb-n{position:absolute;top:7px;left:10px;font-size:12.5px;font-weight:700;color:var(--muted)}
+.cb-d.pos{background:linear-gradient(160deg,color-mix(in srgb,var(--win) 24%,var(--bg)),color-mix(in srgb,var(--win) 10%,var(--bg)));border-color:color-mix(in srgb,var(--win) 45%,var(--line));--g:var(--win)}
+.cb-d.neg{background:linear-gradient(160deg,color-mix(in srgb,var(--loss) 26%,var(--bg)),color-mix(in srgb,var(--loss) 11%,var(--bg)));border-color:color-mix(in srgb,var(--loss) 50%,var(--line));--g:var(--loss)}
+.cb-d.flat{background:var(--surface-2);border-color:var(--line-2);--g:var(--muted)}
+.cb-d.pos .cb-n{color:var(--win)}.cb-d.neg .cb-n{color:var(--loss)}
+.cb-d.today{border-color:var(--accent)}.cb-d.today .cb-n{color:var(--accent)}
+.cb-dots{position:absolute;right:10px;bottom:9px;display:flex;gap:4px;align-items:center;color:var(--g,var(--muted))}
+.cb-dots i{width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.8}
+.cb-dots em{font-style:normal;font-size:11px;font-weight:800;line-height:1}
+.cb-w{background:var(--surface-2);border-left-width:3px}
+.cb-w.pos{border-left-color:var(--win);--g:var(--win)}.cb-w.neg{border-left-color:var(--loss);--g:var(--loss)}
+.cb-wn{position:absolute;right:10px;bottom:8px;font-size:11px;font-weight:700;color:var(--muted)}
+.cb-cal.hov .cb-d:not(.out):not(.on),.cb-cal.hov .cb-w:not(.on){opacity:.35;filter:saturate(.55)}
+.cb-d.on,.cb-w.on{transform:scale(1.08);z-index:2;box-shadow:0 0 0 2px var(--g,var(--accent)),0 0 26px -2px color-mix(in srgb,var(--g,var(--accent)) 55%,transparent),0 12px 28px -8px rgba(0,0,0,.6)}
+.cb-d:not(.pos):not(.neg):not(.flat).on{--g:var(--fg)}
+.cb-side{min-width:0;display:flex;flex-direction:column;gap:12px;min-height:200px}
+.cb-h small{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:800;color:var(--muted);letter-spacing:.07em}
+.cb-h b{display:block;font-size:24px;font-weight:800;margin-top:4px}
+.cb-h span{font-size:13px;color:var(--muted);font-weight:600}
+.cb-h b+span{display:block;margin-top:1px}
+.cb-lock{font-size:12px;cursor:help}
+.cb-open{display:inline-flex;align-items:center;gap:9px;align-self:flex-start;padding:7px 13px;border-radius:99px;border:1px solid color-mix(in srgb,var(--accent) 45%,var(--line));background:color-mix(in srgb,var(--accent) 10%,transparent);color:var(--accent);font-size:13px;font-weight:700}
+.cb-open i{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--accent);animation:cbPulse 1.4s ease-in-out infinite}
+@keyframes cbPulse{50%{opacity:.35}}
+.cb-list{display:flex;flex-direction:column;gap:9px}
+.cb-t{display:block;width:100%;text-align:left;font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-left:4px solid var(--muted);border-radius:13px;padding:11px 16px;transition:transform .18s,border-color .18s,background .18s}
+button.cb-t{cursor:pointer}
+button.cb-t:hover{transform:translateX(4px);background:color-mix(in srgb,var(--fg) 4%,var(--bg))}
+.cb-t.pos{border-left-color:var(--win)}.cb-t.neg{border-left-color:var(--loss)}
+.cb-side.anim .cb-t,.cb-side.anim .cb-h,.cb-side.anim .cb-open{animation:cbIn .32s cubic-bezier(.2,.85,.25,1) both;animation-delay:calc(var(--i,0) * 45ms)}
+@keyframes cbIn{from{opacity:0;transform:translateY(8px)}}
+.cb-t1{display:flex;align-items:center;gap:11px;font-size:15px;font-weight:700;min-width:0}
+.cb-tt{color:var(--muted);font-size:13px;font-weight:700;flex:none}
+.cb-a{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cb-assets{color:var(--muted);font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cb-t1 i{font-style:normal;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;flex:none}
+.cb-t1 i.lg{color:#4b8ff0;background:#4b8ff022}.cb-t1 i.sh{color:#a37cf0;background:#a37cf022}
+.cb-t1 b{margin-left:auto;font-size:17px;flex:none}
+.cb-t2{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:9px;padding-top:9px;border-top:1px solid color-mix(in srgb,var(--line) 70%,transparent);font-size:12.5px;color:var(--muted)}
+.cb-t2 b{color:var(--fg);font-weight:700}.cb-t2 b.pos{color:var(--win)}.cb-t2 b.neg{color:var(--loss)}
+.cb-list.tight{gap:6px}.cb-list.tight .cb-t{padding:7px 14px}.cb-list.tight .cb-t2{margin-top:5px;padding-top:5px}.cb-list.tight .cb-t1{font-size:14px}
+.dmx-win.fit>.dm-cal-card{min-height:min(640px,100%)}
 /* 📅 the monthly cards in the grid (move, size, 👁, ⤢ on hover) */
 @media (min-width:1001px){
 .m-desk #dm-grid>.ya-mini>.dm-box,.dmx-win>.ya-mini>.dm-box{flex:1;min-height:0;height:auto}
@@ -1097,7 +1146,7 @@ body.yx-open{overflow:hidden}
 .dmx-win{position:relative;margin:auto;width:min(1400px,100%);height:min(860px,100%);display:flex;will-change:transform}
 .dmx-win>.ya-mini{flex:1;width:100%;height:100%!important;box-shadow:0 30px 80px -20px rgba(0,0,0,.7);padding:22px 26px}
 .dmx-win>.ya-mini>.ya-rs,.dmx-win>.ya-mini>.dm-fl{display:none}
-.dmx-win>.ya-mini>.dm-card-head{padding-right:50px}
+.dmx-win>.ya-mini>.dm-card-head,.dmx-win>.ya-mini>.mc-head{padding-right:50px}
 .dmx-win.fit{height:auto;max-height:100%}
 .dmx-win.fit>.ya-mini{height:auto!important;max-height:100%;overflow:auto}
 .dmx-win.narrow{width:min(640px,100%)}
@@ -4259,7 +4308,7 @@ function ficheBack() {
   if (ficheFrom() !== 'dash') return go('journal');
   const y = state.ficheBackY || 0, x = state.ficheBackX; state.ficheBackX = null; go('dash');
   if (y) requestAnimationFrame(() => scrollTo(0, y));
-  if (x) setTimeout(() => { if (state.view === 'dash' && $('#ya-' + x)) yaOpenX(x); }, 80); // opened from the enlarged chart: it opens again
+  if (x) setTimeout(() => { if (state.view !== 'dash') return; if (x.startsWith('dm:')) { if ($('#dmc-' + x.slice(3))) dmOpenX(x.slice(3)); } else if ($('#ya-' + x)) yaOpenX(x); }, 80); // opened from the enlarged chart: it opens again
 }
 function ficheTrade(c) {
   const d = data(), raw = d.trades.find(t => t.id === state.ficheId);
@@ -4888,9 +4937,10 @@ function bindAssets() {
   }));
 }
 function bindCal() {
+  { const b = $('.dm-cal-card.dm-big'); if (b) cbWire(b); }
   document.querySelectorAll('[data-calunit]').forEach(b => b.addEventListener('click', () => {
     if (b.disabled) return; state.dm = {...dmState(), calUnit: b.dataset.calunit}; lsSet('ttr-dm', state.dm);
-    const box = document.querySelector('.dm-cal-card'); if (!box) return; box.innerHTML = dmCalendar(ctx()); bindCal(); dmChrome(box);
+    const box = document.querySelector('.dm-cal-card'); if (!box) return; const big = box.classList.contains('dm-big'); box.innerHTML = big ? dmCalBig(ctx()) : dmCalendar(ctx()); bindCal(); dmChrome(box);
   }));
 }
 function bindMonthDash(c) {
@@ -4916,9 +4966,80 @@ function dmCardInner(c, k, big) {
   if (k === 'bal') { const box = `<div class="dm-box k-bal">${dmTrades(c, 'm').length ? '<canvas id="dm-bal"></canvas>' : dmEmpty()}</div>`, ax = dmState().balAxis === 'date' ? 'date' : 'trade';
     return `<div class="dm-card-head"><div><h3>📈 Évolution du compte</h3><p id="dm-bal-sub">${dmBalUnit(c) === 'cur' ? 'Solde après chaque trade' : c.cur ? 'Cumul en R après chaque trade' : 'Cumul en R (plusieurs devises)'}</p></div>${big ? '' : unitTog(c, 'dmbalunit', dmBalUnit(c))}</div>`
       + (big ? yaScHtml('dmbal') + `<div class="ya-axgrid dm-axgrid"><div class="ya-yctl">${unitTog(c, 'dmbalunit', dmBalUnit(c))}</div>${box}<div class="ya-xctl"><div class="dm-tog" role="group">${[['trade', 'Trades'], ['date', 'Dates']].map(([v, l]) => `<button type="button" data-dmbalax="${v}" aria-pressed="${ax === v}">${l}</button>`).join('')}</div></div></div>` : box); }
-  if (k === 'cal') return dmCalendar(c);
+  if (k === 'cal') return big ? dmCalBig(c) : dmCalendar(c);
   if (k === 'as') return dmAssets(c);
   return dmDonutCard(c, k.slice(3));
+}
+/* 🗓️ the calendar, enlarged: days without numbers on the left, the trades of the day under the mouse on the right */
+const cbSide = c => { const s = dmState(), unit = s.calUnit === 'R' || !c.cur ? 'R' : 'cur'; return {s, unit, v: t => unit === 'R' ? (t.rReal || 0) : t.net, f: x => unit === 'R' ? fR(x) : money(x, c.cur, true)}; };
+const cbKind = x => x > 0.0001 ? 'pos' : x < -0.0001 ? 'neg' : 'flat';
+function dmCalBig(c) {
+  const {s, unit, v} = cbSide(c), ym = `${s.y}-${String(s.m + 1).padStart(2, '0')}`, last = new Date(s.y, s.m + 1, 0).getDate();
+  const ts = c.trades.filter(t => t.date.slice(0, 7) === ym), byDay = {}; ts.forEach(t => { const d = +t.date.slice(8, 10); (byDay[d] = byDay[d] || []).push(t); });
+  const weekend = ts.some(t => { const wd = parseD(t.date).getDay(); return wd === 0 || wd === 6; }), cols = weekend ? 7 : 5;
+  const first = new Date(s.y, s.m, 1), d = new Date(first); d.setDate(1 - ((first.getDay() + 6) % 7));
+  const iso = x => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`, today = iso(new Date());
+  let rows = '';
+  while (d <= new Date(s.y, s.m, last) || (d.getDay() + 6) % 7) {
+    let row = '', wv = 0, wn = 0, seen = false; const mon = new Date(d);
+    for (let wd = 0; wd < 7; wd++, d.setDate(d.getDate() + 1)) {
+      const inM = d.getMonth() === s.m, day = d.getDate(), list = inM ? byDay[day] || [] : [], tot = list.reduce((a, t) => a + v(t), 0);
+      if (inM) { seen = true; wv += tot; wn += list.length; }
+      if (wd >= cols) continue;
+      const dots = list.length ? `<span class="cb-dots">${'<i></i>'.repeat(Math.min(list.length, 5))}${list.length > 5 ? '<em>+</em>' : ''}</span>` : '';
+      row += inM ? `<div class="cb-d ${list.length ? cbKind(tot) : ''}${iso(d) === today ? ' today' : ''}" data-cbk="d:${iso(d)}"><span class="cb-n">${day}</span>${dots}</div>` : '<div class="cb-d out"></div>';
+    }
+    const sun = new Date(d); sun.setDate(sun.getDate() - 1);
+    if (seen) rows += `<div class="cb-row">${row}<div class="cb-w ${wn ? cbKind(wv) : ''}" data-cbk="w:${iso(mon < first ? first : mon)}:${iso(sun > new Date(s.y, s.m, last) ? new Date(s.y, s.m, last) : sun)}"><span class="cb-n">S${isoWeekNo(mon)}</span>${wn ? `<span class="cb-wn">${wn}</span>` : ''}</div></div>`;
+  }
+  const days = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'].slice(0, cols);
+  return `<div class="mc-head"><h3>🗓️ ${MONTHS_LONG[s.m]} ${s.y}</h3>${unitTog(c, 'calunit', unit)}</div>
+    <div class="cb" style="--cols:${cols}"><div class="cb-cal"><div class="cb-row cb-top">${days.map(x => `<span>${x}</span>`).join('')}<span>Sem.</span></div>${rows}</div>
+    <div class="cb-side" id="cb-side"></div></div>`;
+}
+function isoWeekNo(d) { const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); const day = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - day); const y0 = new Date(Date.UTC(t.getUTCFullYear(), 0, 1)); return Math.ceil(((t - y0) / 86400000 + 1) / 7); }
+const cbIso = x => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`;
+// what the right side shows: a day (its trades), a week (its days), or today when the mouse is elsewhere
+function cbSideHtml(c, key) {
+  const {unit, v, f} = cbSide(c), o = t => unit === 'R' ? money(t.net, accCur(c, t.account_id), true) : fR(t.rReal);
+  const lock = state.cbLock && state.cbLock === key ? `<span class="cb-lock" data-tip="Clique la case pour libérer">🔒</span>` : '';
+  const head = (small, tot, sub) => `<div class="cb-h"><small>${small}${lock}</small>${tot == null ? '' : `<b class="num ${sgnCls(tot)}">${f(tot)}</b>`}${sub ? `<span>${sub}</span>` : ''}</div>`;
+  if (key.startsWith('w:')) {
+    const [, a, b] = key.split(':'), list = c.trades.filter(t => t.date >= a && t.date <= b).sort(chrono), tot = list.reduce((x, t) => x + v(t), 0);
+    const da = parseD(a), db = parseD(b), byD = {}; list.forEach(t => { (byD[t.date] = byD[t.date] || []).push(t); });
+    const small = `SEMAINE ${isoWeekNo(da)} · DU ${da.getDate()} ${MONTHS_FR[da.getMonth()].toUpperCase()} AU ${db.getDate()} ${MONTHS_FR[db.getMonth()].toUpperCase()}`;
+    if (!list.length) return head(small, null, 'Aucun trade cette semaine') ;
+    return head(small, tot, `${list.length} trade${list.length > 1 ? 's' : ''}`) + `<div class="cb-list${Object.keys(byD).length > 5 ? ' tight' : ''}">${Object.entries(byD).map(([dd, ts], i) => { const x = ts.reduce((q, t) => q + v(t), 0);
+      return `<div class="cb-t cb-day ${cbKind(x)}" style="--i:${i}"><div class="cb-t1"><span class="cb-tt">${dLong(dd)}</span><span class="cb-assets">${[...new Set(ts.map(t => classOf(t.asset_class).emoji + ' ' + esc(t.asset)))].slice(0, 3).join(' · ')}</span><b class="num ${sgnCls(x)}">${f(x)}</b></div><div class="cb-t2"><span>🔢 <b>${ts.length} trade${ts.length > 1 ? 's' : ''}</b></span><span>🏆 <b>${ts.filter(t => t.res === 'win').length} gagné${ts.filter(t => t.res === 'win').length > 1 ? 's' : ''}</b></span></div></div>`; }).join('')}</div>`;
+  }
+  const dd = key.slice(2), list = c.trades.filter(t => t.date === dd).sort(chrono), isToday = dd === cbIso(new Date());
+  const open = isToday ? c.openTrades.filter(t => t.date === dd) : [];
+  const openRow = open.length ? `<div class="cb-open"><i></i>${open.length} trade${open.length > 1 ? 's' : ''} en cours</div>` : '';
+  const small = `${isToday ? 'AUJOURD’HUI · ' : ''}${dLong(dd).toUpperCase()}`;
+  if (!list.length) return head(small, null, isToday && !open.length ? 'Aucun trade aujourd’hui' : isToday ? '' : 'Aucun trade ce jour-là') + openRow;
+  const tot = list.reduce((x, t) => x + v(t), 0), otot = list.reduce((x, t) => x + (unit === 'R' ? t.net : (t.rReal || 0)), 0);
+  const sess = id => { const x = SESSIONS.find(q => q.id === id); return x ? `${x.emoji} <b>${x.name}</b>` : ''; }, hold = id => { const x = HOLDINGS.find(q => q.id === id); return x ? `${x.emoji} <b>${x.name}</b>` : ''; };
+  return head(small, tot, `${list.length} trade${list.length > 1 ? 's' : ''} · ${unit === 'R' ? (c.cur ? money(otot, c.cur, true) : '') : fR(otot)}`) + openRow
+    + `<div class="cb-list${list.length >= 6 ? ' tight' : ''}">${list.map((t, i) => `<button type="button" class="cb-t ${t.res === 'win' ? 'pos' : t.res === 'loss' ? 'neg' : 'flat'}" style="--i:${i}" data-cbt="${t.id}">
+      <div class="cb-t1"><span class="cb-tt">${t.time || '—'}</span><span class="cb-a">${classOf(t.asset_class).emoji} ${esc(t.asset)}</span><i class="${t.side === 'short' ? 'sh' : 'lg'}">${t.side === 'short' ? 'Short' : 'Long'}</i><b class="num ${sgnCls(v(t))}">${unit === 'R' ? fR(t.rReal) : money(t.net, accCur(c, t.account_id), true)}</b></div>
+      <div class="cb-t2"><span>${unit === 'R' ? '💵' : '🎯'} <b class="${sgnCls(v(t))}">${o(t)}</b></span><span>📐 <b class="${sgnCls(t.rTrade)}">${fRT(t.rTrade)}</b></span>${t.session ? `<span>${sess(t.session)}</span>` : ''}${t.hold ? `<span>${hold(t.hold)}</span>` : ''}</div></button>`).join('')}</div>`;
+}
+function cbShow(key, anim = true) {
+  const side = $('#cb-side'); if (!side) return; if (side.$key === key && !anim) return; side.$key = key;
+  side.innerHTML = cbSideHtml(ctx(), key); side.classList.toggle('anim', anim);
+}
+function cbWire(card) {
+  const cal = card.querySelector('.cb-cal'); if (!cal || cal.$w) return; cal.$w = true;
+  const home = () => state.cbLock || 'd:' + cbIso(new Date());
+  const mark = key => { cal.querySelectorAll('[data-cbk]').forEach(x => x.classList.toggle('on', x.dataset.cbk === key || x.dataset.cbk === state.cbLock)); cal.classList.toggle('hov', !!key); };
+  cal.addEventListener('mouseover', e => { const x = e.target.closest('[data-cbk]'); if (!x) return; mark(x.dataset.cbk); if (!state.cbLock) { const side = $('#cb-side'); if (side && side.$key !== x.dataset.cbk) cbShow(x.dataset.cbk); } });
+  cal.addEventListener('mouseout', e => { const x = e.target.closest('[data-cbk]'); if (!x || (e.relatedTarget && x.contains(e.relatedTarget))) return; mark(state.cbLock || null); if (!state.cbLock) { const side = $('#cb-side'), h = home(); if (side && side.$key !== h) cbShow(h); } });
+  cal.addEventListener('click', e => { const x = e.target.closest('[data-cbk]'); if (!x) return; const k = x.dataset.cbk;
+    state.cbLock = state.cbLock === k ? null : k; const sd = $('#cb-side'); if (sd) sd.$key = null; cbShow(k, false); mark(k); });
+  const side = card.querySelector('#cb-side');
+  side.addEventListener('click', e => { const b = e.target.closest('[data-cbt]'); if (b) { const id = b.dataset.cbt; setTimeout(() => openFiche(id, 'dash', 'dm:cal'), 0); } });
+  if (state.cbLock) mark(state.cbLock);
+  cbShow(home());
 }
 // a card shown again (after 👁): its buttons and its chart
 function dmMount(e, k) {
@@ -4932,7 +5053,7 @@ function dmMount(e, k) {
     e.querySelectorAll('[data-dmbalax]').forEach(b => b.addEventListener('click', () => { state.dm = {...dmState(), balAxis: b.dataset.dmbalax}; lsSet('ttr-dm', state.dm);
       e.querySelectorAll('[data-dmbalax]').forEach(x => x.setAttribute('aria-pressed', String(x === b))); dmScRedo('dmbal'); refreshBal(); }));
     yaScWire('dmbal'); drawBal(c);
-  } else if (k === 'cal') bindCal();
+  } else if (k === 'cal') { bindCal(); if (e.classList.contains('dm-big')) cbWire(e); }
   else if (k === 'as') bindAssets();
   else { bindDonuts([k.slice(3)]); drawDonut(c, k.slice(3)); }
   dmChrome(e);
@@ -4952,7 +5073,7 @@ function dmKill(k) {
 function dmChrome(e) {
   if (!e || !e.dataset.k) return;
   if (!e.querySelector(':scope > .ya-rs')) e.insertAdjacentHTML('beforeend', `<span class="ya-rs l" aria-hidden="true">${RS_ICON}</span><span class="ya-rs" aria-hidden="true">${RS_ICON}</span>`);
-  const head = e.querySelector(':scope > .dm-card-head'); if (!head || head.querySelector('.dm-hr')) return;
+  const head = e.querySelector(':scope > .dm-card-head, :scope > .mc-head'); if (!head || head.querySelector('.dm-hr')) return;
   const box = document.createElement('div'); box.className = 'dm-hr';
   box.innerHTML = `<span class="dm-hb"><button type="button" class="ya-hide" data-dmhide="${e.dataset.k}" data-tip="Masquer dans cette mise en page" aria-label="Masquer">${YA_EYE}</button><button type="button" class="ya-exp" data-dmexp="${e.dataset.k}" data-tip="Agrandir" aria-label="Agrandir">${EXPAND}</button></span>`;
   const tog = head.querySelector(':scope > .dm-tog'); if (tog) box.appendChild(tog);
@@ -4986,13 +5107,14 @@ function dmOpenX(k) {
 }
 // the card's content again, page form or big form (its charts go with it)
 function dmRedraw(card, k, big) {
-  if (!['pl', 'bal'].includes(k)) return dmDrawCard(null, k);
+  if (!['pl', 'bal', 'cal'].includes(k)) return dmDrawCard(null, k);
   dmKillIn(card); card.querySelectorAll(':scope > :not(.ya-rs)').forEach(x => x.remove());
   card.insertAdjacentHTML('afterbegin', dmCardInner(ctx(), k, big)); dmMount(card, k);
 }
 function dmKillIn(e) { e.querySelectorAll('canvas').forEach(cv => { const ch = Chart.getChart(cv); if (!ch) return; const i = charts.indexOf(ch); if (i > -1) charts.splice(i, 1); ch.destroy(); }); }
 function dmEsc(e) { if (e.key === 'Escape') dmCloseX(); }
 function dmCloseX() {
+  state.cbLock = null;
   const root = $('#dmx-root'), ph = $('#dmx-ph'); if (!root || root.$closing) return; root.$closing = true;
   document.removeEventListener('keydown', dmEsc);
   const win = root.firstElementChild, card = win.querySelector('.ya-mini');
@@ -5047,7 +5169,7 @@ function plDraw(cv, plList, inR, hide0, c) {
     o.hover = {mode: 'index', intersect: false};
     o.onHover = (e, els, ch) => { const out = e && (e.type === 'mouseout' || (e.native && e.native.type === 'mouseout')), a = ch.chartArea, inside = e && a && e.x >= a.left && e.x <= a.right && e.y >= a.top && e.y <= a.bottom; const i = !out && inside && els.length ? els[0].index : null; plSetHi(ch, i); };
     // a click on a column opens the fiche of that trade (« Retour » comes back here)
-    o.onClick = (e, els, ch) => { const a = ch.chartArea; if (!a || e.x < a.left || e.x > a.right || e.y < a.top || e.y > a.bottom) return; const el = els.find(x => x.datasetIndex === 1) || els[0]; const t = el && plList[el.index]; if (t) setTimeout(() => openFiche(t.id, 'dash'), 0); }; // after Chart.js has finished with the click
+    o.onClick = (e, els, ch) => { const a = ch.chartArea; if (!a || e.x < a.left || e.x > a.right || e.y < a.top || e.y > a.bottom) return; const el = els.find(x => x.datasetIndex === 1) || els[0]; const t = el && plList[el.index], bx = ch.canvas.closest('.dm-big') ? 'dm:' + (ch.canvas.closest('.dm-big').dataset.k) : null; if (t) setTimeout(() => openFiche(t.id, 'dash', bx), 0); }; // after Chart.js has finished with the click
     { const hov = o.onHover; o.onHover = (e, els, ch) => { hov(e, els, ch); const a = ch.chartArea, inside = e && a && e.x >= a.left && e.x <= a.right && e.y >= a.top && e.y <= a.bottom; ch.canvas.style.cursor = inside && els.length ? 'pointer' : ''; }; }
     o.plugins.plHover = {list: plList, inR, cur: c.cur, hide, fmtBar: v => inR ? fR(v) : money(v, c.cur, true), fmtCum: v => inR ? fR(v) : money(v, c.cur, true)};
     o.plugins.tooltip.callbacks = {title: it => { const t = plList[it[0].dataIndex]; return `Trade n°${it[0].dataIndex + 1} · ${t.asset} · ${fmtDate(t.date)}`; },
@@ -6475,7 +6597,7 @@ function yaGridWire() {
     const card = e.target.closest('.ya-mini'); if (!card || !grid.contains(card)) return;
     const k = card.dataset.k;
     const rs = e.target.closest('.ya-rs'); if (rs) return yaSizeStart(e, card, k, rs.classList.contains('l'));
-    const t = e.target.closest('h3'), head = t && t.parentElement && t.parentElement.closest('.dm-card-head'); if (!head || head.parentElement !== card) return; // only the title (and its logo) moves the card
+    const t = e.target.closest('h3'), head = t && t.parentElement && t.parentElement.closest('.dm-card-head, .mc-head'); if (!head || head.parentElement !== card) return; // only the title (and its logo) moves the card
     yaMoveStart(e, card, k);
   });
 }

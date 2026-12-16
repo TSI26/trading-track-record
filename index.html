@@ -1103,6 +1103,21 @@ body.yx-open{overflow:hidden}
 .cb-open{display:inline-flex;align-items:center;gap:9px;align-self:flex-start;padding:7px 13px;border-radius:99px;border:1px solid color-mix(in srgb,var(--accent) 45%,var(--line));background:color-mix(in srgb,var(--accent) 10%,transparent);color:var(--accent);font-size:13px;font-weight:700}
 .cb-open i{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 10px var(--accent);animation:cbPulse 1.4s ease-in-out infinite}
 @keyframes cbPulse{50%{opacity:.35}}
+.cb-hero{position:relative;overflow:hidden;padding:16px 20px;border-radius:16px;border:1px solid color-mix(in srgb,var(--accent) 35%,var(--line));background:radial-gradient(120% 180% at 0% 0%,color-mix(in srgb,var(--accent) 20%,var(--surface)) 0%,var(--surface) 60%),var(--surface)}
+.cb-hero::after{content:"";position:absolute;right:-50px;top:-70px;width:200px;height:200px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--accent) 16%,transparent),transparent 70%);pointer-events:none}
+.cb-hero small{display:flex;align-items:center;gap:8px;font-size:10.5px;font-weight:800;color:var(--muted);letter-spacing:.09em}
+.cb-hero h2{margin:4px 0 0;font-family:var(--font-display);font-size:30px;font-weight:700;letter-spacing:-.02em;line-height:1.1;white-space:nowrap}
+.cb-hero h2 span{color:var(--accent)}
+.cb-hero p{margin:4px 0 0;color:var(--muted);font-size:13px}
+.cb-sts{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:9px}
+.cb-st{padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:var(--bg);min-width:0}
+.cb-st small{display:block;font-size:10.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em;white-space:nowrap}
+.cb-st b{display:block;font-size:18px;font-weight:800;margin-top:3px;white-space:nowrap}
+.cb-st em{display:block;font-style:normal;font-size:11.5px;color:var(--muted);margin-top:1px}
+.cb-none{margin:2px 0 0;color:var(--muted);font-size:13.5px}
+.cb-res{margin-left:auto;display:flex;align-items:baseline;gap:12px;flex:none}
+.cb-res b{font-size:16px}.cb-res b+b{font-size:14px;opacity:.85}
+.cb-side.anim .cb-sts,.cb-side.anim .cb-hero{animation:cbIn .32s cubic-bezier(.2,.85,.25,1) both}
 .cb-list{display:flex;flex-direction:column;gap:9px}
 .cb-t{display:block;width:100%;text-align:left;font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-left:4px solid var(--muted);border-radius:13px;padding:11px 16px;transition:transform .18s,border-color .18s,background .18s}
 button.cb-t{cursor:pointer}
@@ -1116,7 +1131,6 @@ button.cb-t:hover{transform:translateX(4px);background:color-mix(in srgb,var(--f
 .cb-assets{color:var(--muted);font-size:12.5px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .cb-t1 i{font-style:normal;font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;flex:none}
 .cb-t1 i.lg{color:#4b8ff0;background:#4b8ff022}.cb-t1 i.sh{color:#a37cf0;background:#a37cf022}
-.cb-t1 b{margin-left:auto;font-size:17px;flex:none}
 .cb-t2{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:9px;padding-top:9px;border-top:1px solid color-mix(in srgb,var(--line) 70%,transparent);font-size:12.5px;color:var(--muted)}
 .cb-t2 b{color:var(--fg);font-weight:700}.cb-t2 b.pos{color:var(--win)}.cb-t2 b.neg{color:var(--loss)}
 .cb-list.tight{gap:6px}.cb-list.tight .cb-t{padding:7px 14px}.cb-list.tight .cb-t2{margin-top:5px;padding-top:5px}.cb-list.tight .cb-t1{font-size:14px}
@@ -4993,7 +5007,7 @@ function dmCalBig(c) {
     if (seen) rows += `<div class="cb-row">${row}<div class="cb-w ${wn ? cbKind(wv) : ''}" data-cbk="w:${iso(mon < first ? first : mon)}:${iso(sun > new Date(s.y, s.m, last) ? new Date(s.y, s.m, last) : sun)}"><span class="cb-n">S${isoWeekNo(mon)}</span>${wn ? `<span class="cb-wn">${wn}</span>` : ''}</div></div>`;
   }
   const days = ['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam', 'Dim'].slice(0, cols);
-  return `<div class="mc-head"><h3>🗓️ ${MONTHS_LONG[s.m]} ${s.y}</h3>${unitTog(c, 'calunit', unit)}</div>
+  return `<div class="mc-head"><h3>🗓️ ${MONTHS_LONG[s.m]} ${s.y}</h3></div>
     <div class="cb" style="--cols:${cols}"><div class="cb-cal"><div class="cb-row cb-top">${days.map(x => `<span>${x}</span>`).join('')}<span>Sem.</span></div>${rows}</div>
     <div class="cb-side" id="cb-side"></div></div>`;
 }
@@ -5001,28 +5015,33 @@ function isoWeekNo(d) { const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(
 const cbIso = x => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`;
 // what the right side shows: a day (its trades), a week (its days), or today when the mouse is elsewhere
 function cbSideHtml(c, key) {
-  const {unit, v, f} = cbSide(c), o = t => unit === 'R' ? money(t.net, accCur(c, t.account_id), true) : fR(t.rReal);
+  const cur = t => money(t.net, accCur(c, t.account_id), true);
   const lock = state.cbLock && state.cbLock === key ? `<span class="cb-lock" data-tip="Clique la case pour libérer">🔒</span>` : '';
-  const head = (small, tot, sub) => `<div class="cb-h"><small>${small}${lock}</small>${tot == null ? '' : `<b class="num ${sgnCls(tot)}">${f(tot)}</b>`}${sub ? `<span>${sub}</span>` : ''}</div>`;
+  // the big title card, like the one of the month at the top of the page
+  const hero = (tag, a, b2, sub) => `<div class="cb-hero"><small>${tag}${lock}</small><h2>${a} <span>${b2}</span></h2>${sub ? `<p>${sub}</p>` : ''}</div>`;
+  // the row of numbers: trades · $ · R réel · R / Trade
+  const stats = list => { const n = list.length, net = list.reduce((x, t) => x + t.net, 0), r = list.reduce((x, t) => x + (t.rReal || 0), 0), rt = list.reduce((x, t) => x + (t.rTrade || 0), 0), w = list.filter(t => t.res === 'win').length;
+    const st = (l, v, cl = '', sm = '') => `<div class="cb-st"><small>${l}</small><b class="num ${cl}">${v}</b>${sm ? `<em>${sm}</em>` : ''}</div>`;
+    return `<div class="cb-sts">${st('🔢 Trades', n, '', `${w} gagné${w > 1 ? 's' : ''}`)}${c.cur ? st('💵 Résultat', money(net, c.cur, true), sgnCls(net)) : ''}${st('🎯 R réel', fR(r), sgnCls(r))}${st('📐 R / Trade', fRT(rt), sgnCls(rt))}</div>`; };
   if (key.startsWith('w:')) {
-    const [, a, b] = key.split(':'), list = c.trades.filter(t => t.date >= a && t.date <= b).sort(chrono), tot = list.reduce((x, t) => x + v(t), 0);
+    const [, a, b] = key.split(':'), list = c.trades.filter(t => t.date >= a && t.date <= b).sort(chrono);
     const da = parseD(a), db = parseD(b), byD = {}; list.forEach(t => { (byD[t.date] = byD[t.date] || []).push(t); });
-    const small = `SEMAINE ${isoWeekNo(da)} · DU ${da.getDate()} ${MONTHS_FR[da.getMonth()].toUpperCase()} AU ${db.getDate()} ${MONTHS_FR[db.getMonth()].toUpperCase()}`;
-    if (!list.length) return head(small, null, 'Aucun trade cette semaine') ;
-    return head(small, tot, `${list.length} trade${list.length > 1 ? 's' : ''}`) + `<div class="cb-list${Object.keys(byD).length > 5 ? ' tight' : ''}">${Object.entries(byD).map(([dd, ts], i) => { const x = ts.reduce((q, t) => q + v(t), 0);
-      return `<div class="cb-t cb-day ${cbKind(x)}" style="--i:${i}"><div class="cb-t1"><span class="cb-tt">${dLong(dd)}</span><span class="cb-assets">${[...new Set(ts.map(t => classOf(t.asset_class).emoji + ' ' + esc(t.asset)))].slice(0, 3).join(' · ')}</span><b class="num ${sgnCls(x)}">${f(x)}</b></div><div class="cb-t2"><span>🔢 <b>${ts.length} trade${ts.length > 1 ? 's' : ''}</b></span><span>🏆 <b>${ts.filter(t => t.res === 'win').length} gagné${ts.filter(t => t.res === 'win').length > 1 ? 's' : ''}</b></span></div></div>`; }).join('')}</div>`;
+    const h = hero('SEMAINE DE TRADING', 'Semaine', isoWeekNo(da), `du ${da.getDate()} ${MONTHS_LONG[da.getMonth()].toLowerCase()} au ${db.getDate()} ${MONTHS_LONG[db.getMonth()].toLowerCase()}`);
+    if (!list.length) return h + '<p class="cb-none">Aucun trade cette semaine</p>';
+    return h + stats(list) + `<div class="cb-list${Object.keys(byD).length > 5 ? ' tight' : ''}">${Object.entries(byD).map(([dd, ts], i) => { const net = ts.reduce((q, t) => q + t.net, 0), r = ts.reduce((q, t) => q + (t.rReal || 0), 0), w = ts.filter(t => t.res === 'win').length;
+      return `<div class="cb-t ${cbKind(r || net)}" style="--i:${i}"><div class="cb-t1"><span class="cb-a">${dLong(dd)}</span><span class="cb-assets">${[...new Set(ts.map(t => classOf(t.asset_class).emoji + ' ' + esc(t.asset)))].slice(0, 3).join(' · ')}</span><span class="cb-res">${c.cur ? `<b class="num ${sgnCls(net)}">${money(net, c.cur, true)}</b>` : ''}<b class="num ${sgnCls(r)}">${fR(r)}</b></span></div><div class="cb-t2"><span>🔢 <b>${ts.length} trade${ts.length > 1 ? 's' : ''}</b></span><span>🏆 <b>${w} gagné${w > 1 ? 's' : ''}</b></span></div></div>`; }).join('')}</div>`;
   }
   const dd = key.slice(2), list = c.trades.filter(t => t.date === dd).sort(chrono), isToday = dd === cbIso(new Date());
   const open = isToday ? c.openTrades.filter(t => t.date === dd) : [];
   const openRow = open.length ? `<div class="cb-open"><i></i>${open.length} trade${open.length > 1 ? 's' : ''} en cours</div>` : '';
-  const small = `${isToday ? 'AUJOURD’HUI · ' : ''}${dLong(dd).toUpperCase()}`;
-  if (!list.length) return head(small, null, isToday && !open.length ? 'Aucun trade aujourd’hui' : isToday ? '' : 'Aucun trade ce jour-là') + openRow;
-  const tot = list.reduce((x, t) => x + v(t), 0), otot = list.reduce((x, t) => x + (unit === 'R' ? t.net : (t.rReal || 0)), 0);
+  const D = parseD(dd), wd = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'][D.getDay()];
+  const h = hero(isToday ? 'AUJOURD’HUI' : 'JOUR DE TRADING', wd, `${D.getDate()} ${MONTHS_LONG[D.getMonth()].toLowerCase()}`);
+  if (!list.length) return h + openRow + (isToday && open.length ? '' : `<p class="cb-none">${isToday ? 'Aucun trade aujourd’hui' : 'Aucun trade ce jour-là'}</p>`);
   const sess = id => { const x = SESSIONS.find(q => q.id === id); return x ? `${x.emoji} <b>${x.name}</b>` : ''; }, hold = id => { const x = HOLDINGS.find(q => q.id === id); return x ? `${x.emoji} <b>${x.name}</b>` : ''; };
-  return head(small, tot, `${list.length} trade${list.length > 1 ? 's' : ''} · ${unit === 'R' ? (c.cur ? money(otot, c.cur, true) : '') : fR(otot)}`) + openRow
+  return h + stats(list) + openRow
     + `<div class="cb-list${list.length >= 6 ? ' tight' : ''}">${list.map((t, i) => `<button type="button" class="cb-t ${t.res === 'win' ? 'pos' : t.res === 'loss' ? 'neg' : 'flat'}" style="--i:${i}" data-cbt="${t.id}">
-      <div class="cb-t1"><span class="cb-tt">${t.time || '—'}</span><span class="cb-a">${classOf(t.asset_class).emoji} ${esc(t.asset)}</span><i class="${t.side === 'short' ? 'sh' : 'lg'}">${t.side === 'short' ? 'Short' : 'Long'}</i><b class="num ${sgnCls(v(t))}">${unit === 'R' ? fR(t.rReal) : money(t.net, accCur(c, t.account_id), true)}</b></div>
-      <div class="cb-t2"><span>${unit === 'R' ? '💵' : '🎯'} <b class="${sgnCls(v(t))}">${o(t)}</b></span><span>📐 <b class="${sgnCls(t.rTrade)}">${fRT(t.rTrade)}</b></span>${t.session ? `<span>${sess(t.session)}</span>` : ''}${t.hold ? `<span>${hold(t.hold)}</span>` : ''}</div></button>`).join('')}</div>`;
+      <div class="cb-t1"><span class="cb-tt">${t.time || '—'}</span><span class="cb-a">${classOf(t.asset_class).emoji} ${esc(t.asset)}</span><i class="${t.side === 'short' ? 'sh' : 'lg'}">${t.side === 'short' ? 'Short' : 'Long'}</i><span class="cb-res"><b class="num ${sgnCls(t.net)}">${cur(t)}</b><b class="num ${sgnCls(t.rReal)}">${fR(t.rReal)}</b></span></div>
+      <div class="cb-t2"><span>📐 <b class="${sgnCls(t.rTrade)}">${fRT(t.rTrade)}</b></span>${t.session ? `<span>${sess(t.session)}</span>` : ''}${t.hold ? `<span>${hold(t.hold)}</span>` : ''}</div></button>`).join('')}</div>`;
 }
 function cbShow(key, anim = true) {
   const side = $('#cb-side'); if (!side) return; if (side.$key === key && !anim) return; side.$key = key;

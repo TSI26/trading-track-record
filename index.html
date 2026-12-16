@@ -1073,12 +1073,11 @@ body.ya-sizing-l,body.ya-sizing-l *{cursor:nesw-resize!important;user-select:non
 .yx-x:hover{color:var(--fg);border-color:var(--line-2);background:var(--surface-2)}
 body.yx-open{overflow:hidden}
 /* 🗓️ calendar enlarged */
-.cb{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:26px;align-items:stretch}
-.cb-cal{display:flex;flex-direction:column;gap:8px;min-height:0}
-.cb-cal>.cb-row:not(.cb-top){flex:1;min-height:52px}
+.cb{display:flex;flex-direction:column;gap:18px}
+.cb-cal{display:flex;flex-direction:column;gap:7px}
 .cb-row{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr)) minmax(0,.7fr);gap:8px}
 .cb-top span{font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:center}
-.cb-d,.cb-w{position:relative;height:auto;min-height:52px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);cursor:pointer;transition:transform .22s cubic-bezier(.2,.85,.25,1),box-shadow .22s,opacity .22s,filter .22s}
+.cb-d,.cb-w{position:relative;height:clamp(40px,5.4vh,56px);border-radius:12px;border:1.5px solid var(--line);background:var(--bg);cursor:pointer;transition:transform .22s cubic-bezier(.2,.85,.25,1),box-shadow .22s,opacity .22s,filter .22s}
 .cb-d.out{visibility:hidden}
 .cb-n{position:absolute;top:7px;left:10px;font-size:12.5px;font-weight:700;color:var(--muted)}
 .cb-d.pos{background:linear-gradient(160deg,color-mix(in srgb,var(--win) 24%,var(--bg)),color-mix(in srgb,var(--win) 10%,var(--bg)));border-color:color-mix(in srgb,var(--win) 45%,var(--line));--g:var(--win)}
@@ -1093,10 +1092,23 @@ body.yx-open{overflow:hidden}
 .cb-w.pos{border-left-color:var(--win);--g:var(--win)}.cb-w.neg{border-left-color:var(--loss);--g:var(--loss)}
 .cb-wn{position:absolute;right:10px;bottom:8px;font-size:11px;font-weight:700;color:var(--muted)}
 .cb-cal.hov .cb-d:not(.out):not(.on),.cb-cal.hov .cb-w:not(.on){opacity:.35;filter:saturate(.55)}
-.cb-d.on,.cb-w.on{transform:scale(1.08);z-index:2;box-shadow:0 0 0 2px var(--g,var(--accent)),0 0 26px -2px color-mix(in srgb,var(--g,var(--accent)) 55%,transparent),0 12px 28px -8px rgba(0,0,0,.6)}
+.cb-d.on,.cb-w.on{transform:scale(1.06);z-index:2;box-shadow:0 0 0 2px var(--g,var(--accent)),0 0 26px -2px color-mix(in srgb,var(--g,var(--accent)) 55%,transparent),0 12px 28px -8px rgba(0,0,0,.6)}
 .cb-d:not(.pos):not(.neg):not(.flat).on{--g:var(--fg)}
 .cb-side{min-width:0;display:flex;flex-direction:column;gap:12px;min-height:200px;overflow:hidden}
-.cb-list.tighter{gap:5px}.cb-list.tighter .cb-t{padding:6px 14px}.cb-list.tighter .cb-t2{display:none}
+.cb-top2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:12px;align-items:stretch}
+.cb-top2>.cb-hero{display:flex;flex-direction:column;justify-content:center}
+.cb-top2>.cb-sts .cb-st{display:flex;flex-direction:column;justify-content:center}
+.cb-list{display:flex;flex-direction:column;gap:7px}
+.cb-hd,.cb-t{display:grid;grid-template-columns:70px minmax(0,1.4fr) 76px minmax(0,1fr) minmax(0,.9fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);align-items:center;column-gap:12px;padding:0 18px}
+.cb-list.wk .cb-hd,.cb-list.wk .cb-t{grid-template-columns:minmax(0,1.3fr) minmax(0,1.6fr) 64px 64px minmax(0,1fr) minmax(0,.9fr) minmax(0,1fr)}
+.cb-hd span{font-size:10.5px;font-weight:800;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+.cb-t{height:46px;font-size:14px;font-weight:600}
+.cb-t>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.cb-t .cb-mu{color:var(--muted);font-weight:700}.cb-t .cb-b{font-weight:700}
+.cb-t .pos{color:var(--win)}.cb-t .neg{color:var(--loss)}.cb-t .num{font-weight:700}
+.cb-t i{font-style:normal;font-size:11px;font-weight:700;padding:2px 9px;border-radius:99px}
+.cb-t i.lg{color:#4b8ff0;background:#4b8ff022}.cb-t i.sh{color:#a37cf0;background:#a37cf022}
+.cb-list.tighter{gap:4px}.cb-list.tighter .cb-t{height:36px;font-size:13px}
 .cb-h small{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:800;color:var(--muted);letter-spacing:.07em}
 .cb-h b{display:block;font-size:24px;font-weight:800;margin-top:4px}
 .cb-h span{font-size:13px;color:var(--muted);font-weight:600}
@@ -1119,9 +1131,8 @@ body.yx-open{overflow:hidden}
 .cb-none{margin:2px 0 0;color:var(--muted);font-size:13.5px}
 .cb-res{margin-left:auto;display:flex;align-items:baseline;gap:12px;flex:none}
 .cb-res b{font-size:16px}.cb-res b+b{font-size:14px;opacity:.85}
-.cb-side.anim .cb-sts,.cb-side.anim .cb-hero{animation:cbIn .32s cubic-bezier(.2,.85,.25,1) both}
-.cb-list{display:flex;flex-direction:column;gap:9px}
-.cb-t{display:block;width:100%;text-align:left;font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-left:4px solid var(--muted);border-radius:13px;padding:11px 16px;transition:transform .18s,border-color .18s,background .18s}
+.cb-side.anim .cb-hd,.cb-side.anim .cb-sts,.cb-side.anim .cb-hero{animation:cbIn .32s cubic-bezier(.2,.85,.25,1) both}
+.cb-t{width:100%;text-align:left;font:inherit;color:inherit;background:var(--bg);border:1px solid var(--line);border-left:4px solid var(--muted);border-radius:12px;padding:0 18px;transition:transform .18s,border-color .18s,background .18s}
 button.cb-t{cursor:pointer}
 button.cb-t:hover{transform:translateX(4px);background:color-mix(in srgb,var(--fg) 4%,var(--bg))}
 .cb-t.pos{border-left-color:var(--win)}.cb-t.neg{border-left-color:var(--loss)}
@@ -1135,7 +1146,6 @@ button.cb-t:hover{transform:translateX(4px);background:color-mix(in srgb,var(--f
 .cb-t1 i.lg{color:#4b8ff0;background:#4b8ff022}.cb-t1 i.sh{color:#a37cf0;background:#a37cf022}
 .cb-t2{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:9px;padding-top:9px;border-top:1px solid color-mix(in srgb,var(--line) 70%,transparent);font-size:12.5px;color:var(--muted)}
 .cb-t2 b{color:var(--fg);font-weight:700}.cb-t2 b.pos{color:var(--win)}.cb-t2 b.neg{color:var(--loss)}
-.cb-list.tight{gap:6px}.cb-list.tight .cb-t{padding:7px 14px}.cb-list.tight .cb-t2{margin-top:5px;padding-top:5px}.cb-list.tight .cb-t1{font-size:14px}
 .dmx-win.fit>.dm-cal-card{min-height:min(640px,100%)}
 /* 📅 the monthly cards in the grid (move, size, 👁, ⤢ on hover) */
 @media (min-width:1001px){
@@ -5017,33 +5027,36 @@ function isoWeekNo(d) { const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(
 const cbIso = x => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`;
 // what the right side shows: a day (its trades), a week (its days), or today when the mouse is elsewhere
 function cbSideHtml(c, key, fake) {
-  const cur = t => money(t.net, accCur(c, t.account_id), true);
+  const cur = (x, acc) => money(x, acc ? accCur(c, acc) : c.cur, true);
   const lock = state.cbLock && state.cbLock === key ? `<span class="cb-lock" data-tip="Clique la case pour libérer">🔒</span>` : '';
   // the big title card, like the one of the month at the top of the page
   const hero = (tag, a, b2, sub) => `<div class="cb-hero"><small>${tag}${lock}</small><h2>${a} <span>${b2}</span></h2>${sub ? `<p>${sub}</p>` : ''}</div>`;
-  // the row of numbers: trades · $ · R réel · R / Trade
+  // the numbers of the day / week: trades · $ · R réel · R / Trade
   const stats = list => { const n = list.length, net = list.reduce((x, t) => x + t.net, 0), r = list.reduce((x, t) => x + (t.rReal || 0), 0), rt = list.reduce((x, t) => x + (t.rTrade || 0), 0), w = list.filter(t => t.res === 'win').length;
     const st = (l, v, cl = '', sm = '') => `<div class="cb-st"><small>${l}</small><b class="num ${cl}">${v}</b>${sm ? `<em>${sm}</em>` : ''}</div>`;
-    return `<div class="cb-sts">${st('🔢 Trades', n, '', `${w} gagné${w > 1 ? 's' : ''}`)}${c.cur ? st('💵 Résultat', money(net, c.cur, true), sgnCls(net)) : ''}${st('🎯 R réel', fR(r), sgnCls(r))}${st('📐 R / Trade', fRT(rt), sgnCls(rt))}</div>`; };
+    return `<div class="cb-sts">${st('🔢 Trades', n, '', `${w} gagné${w > 1 ? 's' : ''}`)}${c.cur ? st('💵 Résultat', cur(net), sgnCls(net)) : ''}${st('🎯 R réel', fR(r), sgnCls(r))}${st('📐 R / Trade', fRT(rt), sgnCls(rt))}</div>`; };
+  const top = (h, list) => `<div class="cb-top2">${h}${list ? stats(list) : ''}</div>`;
+  const cell = (v, cl = '') => `<span class="${cl}">${v}</span>`;
   if (key.startsWith('w:')) {
     const [, a, b] = key.split(':'), list = c.trades.filter(t => t.date >= a && t.date <= b).sort(chrono);
     const da = parseD(a), db = parseD(b), byD = {}; list.forEach(t => { (byD[t.date] = byD[t.date] || []).push(t); });
     const h = hero('SEMAINE DE TRADING', 'Semaine', isoWeekNo(da), `du ${da.getDate()} ${MONTHS_LONG[da.getMonth()].toLowerCase()} au ${db.getDate()} ${MONTHS_LONG[db.getMonth()].toLowerCase()}`);
-    if (!list.length) return h + '<p class="cb-none">Aucun trade cette semaine</p>';
-    return h + stats(list) + `<div class="cb-list${Object.keys(byD).length > 5 ? ' tight' : ''}">${Object.entries(byD).map(([dd, ts], i) => { const net = ts.reduce((q, t) => q + t.net, 0), r = ts.reduce((q, t) => q + (t.rReal || 0), 0), w = ts.filter(t => t.res === 'win').length;
-      return `<div class="cb-t ${cbKind(r || net)}" style="--i:${i}"><div class="cb-t1"><span class="cb-a">${dLong(dd)}</span><span class="cb-assets">${[...new Set(ts.map(t => classOf(t.asset_class).emoji + ' ' + esc(t.asset)))].slice(0, 3).join(' · ')}</span><span class="cb-res">${c.cur ? `<b class="num ${sgnCls(net)}">${money(net, c.cur, true)}</b>` : ''}<b class="num ${sgnCls(r)}">${fR(r)}</b></span></div><div class="cb-t2"><span>🔢 <b>${ts.length} trade${ts.length > 1 ? 's' : ''}</b></span><span>🏆 <b>${w} gagné${w > 1 ? 's' : ''}</b></span></div></div>`; }).join('')}</div>`;
+    if (!list.length) return top(h) + '<p class="cb-none">Aucun trade cette semaine</p>';
+    return top(h, list) + `<div class="cb-list wk"><div class="cb-hd">${['Jour', 'Actifs', 'Trades', 'Gagnés', 'Résultat', 'R réel', 'R / Trade'].map(x => `<span>${x}</span>`).join('')}</div>${Object.entries(byD).map(([dd, ts], i) => {
+      const net = ts.reduce((q, t) => q + t.net, 0), r = ts.reduce((q, t) => q + (t.rReal || 0), 0), rt = ts.reduce((q, t) => q + (t.rTrade || 0), 0), w = ts.filter(t => t.res === 'win').length;
+      return `<div class="cb-t ${cbKind(r || net)}" style="--i:${i}">${cell(dLong(dd), 'cb-b')}${cell([...new Set(ts.map(t => classOf(t.asset_class).emoji + ' ' + esc(t.asset)))].slice(0, 3).join(' · '), 'cb-mu')}${cell(ts.length)}${cell(w)}${cell(c.cur ? cur(net) : '—', 'num ' + sgnCls(net))}${cell(fR(r), 'num ' + sgnCls(r))}${cell(fRT(rt), 'num ' + sgnCls(rt))}</div>`; }).join('')}</div>`;
   }
   const dd = key.slice(2), list = fake || c.trades.filter(t => t.date === dd).sort(chrono), isToday = dd === cbIso(new Date());
   const open = isToday ? c.openTrades.filter(t => t.date === dd) : [];
   const openRow = open.length ? `<div class="cb-open"><i></i>${open.length} trade${open.length > 1 ? 's' : ''} en cours</div>` : '';
   const D = parseD(dd), wd = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'][D.getDay()];
   const h = hero(isToday ? 'AUJOURD’HUI' : 'JOUR DE TRADING', wd, `${D.getDate()} ${MONTHS_LONG[D.getMonth()].toLowerCase()}`);
-  if (!list.length) return h + openRow + (isToday && open.length ? '' : `<p class="cb-none">${isToday ? 'Aucun trade aujourd’hui' : 'Aucun trade ce jour-là'}</p>`);
-  const sess = id => { const x = SESSIONS.find(q => q.id === id); return x ? `${x.emoji} <b>${x.name}</b>` : ''; }, hold = id => { const x = HOLDINGS.find(q => q.id === id); return x ? `${x.emoji} <b>${x.name}</b>` : ''; };
-  return h + stats(list) + openRow
-    + `<div class="cb-list${list.length >= 6 ? ' tight' : ''}">${list.map((t, i) => `<button type="button" class="cb-t ${t.res === 'win' ? 'pos' : t.res === 'loss' ? 'neg' : 'flat'}" style="--i:${i}" data-cbt="${t.id}">
-      <div class="cb-t1"><span class="cb-tt">${t.time || '—'}</span><span class="cb-a">${classOf(t.asset_class).emoji} ${esc(t.asset)}</span><i class="${t.side === 'short' ? 'sh' : 'lg'}">${t.side === 'short' ? 'Short' : 'Long'}</i><span class="cb-res"><b class="num ${sgnCls(t.net)}">${cur(t)}</b><b class="num ${sgnCls(t.rReal)}">${fR(t.rReal)}</b></span></div>
-      <div class="cb-t2"><span>📐 <b class="${sgnCls(t.rTrade)}">${fRT(t.rTrade)}</b></span>${t.session ? `<span>${sess(t.session)}</span>` : ''}${t.hold ? `<span>${hold(t.hold)}</span>` : ''}</div></button>`).join('')}</div>`;
+  if (!list.length) return top(h) + openRow + (isToday && open.length ? '' : `<p class="cb-none">${isToday ? 'Aucun trade aujourd’hui' : 'Aucun trade ce jour-là'}</p>`);
+  const sess = id => { const x = SESSIONS.find(q => q.id === id); return x ? `${x.emoji} ${x.name}` : '—'; }, hold = id => { const x = HOLDINGS.find(q => q.id === id); return x ? `${x.emoji} ${x.name}` : '—'; };
+  return top(h, list) + openRow
+    + `<div class="cb-list"><div class="cb-hd">${['Heure', 'Actif', 'Sens', 'Résultat', 'R réel', 'R / Trade', 'Session', 'Style'].map(x => `<span>${x}</span>`).join('')}</div>${list.map((t, i) => `<button type="button" class="cb-t ${t.res === 'win' ? 'pos' : t.res === 'loss' ? 'neg' : 'flat'}" style="--i:${i}" data-cbt="${t.id}" data-tip="Ouvrir la fiche du trade">`
+      + cell(t.time || '—', 'cb-mu') + cell(`${classOf(t.asset_class).emoji} ${esc(t.asset)}`, 'cb-b') + cell(`<i class="${t.side === 'short' ? 'sh' : 'lg'}">${t.side === 'short' ? 'Short' : 'Long'}</i>`)
+      + cell(cur(t.net, t.account_id), 'num ' + sgnCls(t.net)) + cell(fR(t.rReal), 'num ' + sgnCls(t.rReal)) + cell(fRT(t.rTrade), 'num ' + sgnCls(t.rTrade)) + cell(sess(t.session)) + cell(hold(t.hold)) + '</button>').join('')}</div>`;
 }
 function cbShow(key, anim = true) {
   const side = $('#cb-side'); if (!side) return; if (side.$key === key && !anim) return; side.$key = key;

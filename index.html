@@ -1096,7 +1096,8 @@ body.yx-open{overflow:hidden}
 .cb-d:not(.pos):not(.neg):not(.flat).on{--g:var(--fg)}
 .cb-side{min-width:0;display:flex;flex-direction:column;gap:12px;min-height:200px;overflow:hidden}
 .cb-top2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.6fr);gap:12px;align-items:stretch}
-.cb-top2>.cb-hero{display:flex;flex-direction:column;justify-content:center}
+.cb-top2>.cb-hero{display:flex;flex-direction:column;justify-content:flex-start;padding-top:10px;padding-bottom:12px}
+.cb-hero-m{margin:auto 0}
 .cb-top2>.cb-sts .cb-st{display:flex;flex-direction:column;justify-content:center}
 .cb-list{display:flex;flex-direction:column;gap:7px}
 .cb-hd,.cb-t{display:grid;grid-template-columns:70px minmax(0,1.4fr) 76px minmax(0,1fr) minmax(0,.9fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);align-items:center;column-gap:12px;padding:0 18px}
@@ -1129,14 +1130,14 @@ body.yx-open{overflow:hidden}
 .cb-st b{display:block;font-size:18px;font-weight:800;margin-top:3px;white-space:nowrap}
 .cb-st em{display:block;font-style:normal;font-size:11.5px;color:var(--muted);margin-top:1px}
 .cb-hero{padding-right:76px}
-.cb-lk{position:absolute;right:22px;top:50%;margin-top:-23px;width:46px;height:46px;display:grid;place-items:center;border-radius:14px;color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent);border:1px solid color-mix(in srgb,var(--accent) 40%,transparent);box-shadow:0 0 22px -6px color-mix(in srgb,var(--accent) 60%,transparent);z-index:1;cursor:help}
+.cb-lk{position:absolute;right:22px;top:50%;margin-top:-23px;width:46px;height:46px;display:grid;place-items:center;overflow:hidden;border-radius:14px;color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent);border:1px solid color-mix(in srgb,var(--accent) 40%,transparent);box-shadow:0 0 22px -6px color-mix(in srgb,var(--accent) 60%,transparent);z-index:1;cursor:help}
 .cb-lk .cb-lk-sh{transition:transform .3s}
 .cb-lk.in{animation:cbLkIn .32s cubic-bezier(.2,.85,.25,1) both}
 .cb-lk.in .cb-lk-sh{animation:cbLkShut .38s .18s cubic-bezier(.5,0,.3,1.4) both}
 .cb-lk.out{animation:cbLkOut .3s .32s ease-in both}
-.cb-lk.out .cb-lk-sh{transform:translate(4px,-4px) rotate(14deg);transform-origin:16.5px 11px}
+.cb-lk.out .cb-lk-sh{transform:translateY(-4px)}
 @keyframes cbLkIn{from{opacity:0;transform:scale(.6)}}
-@keyframes cbLkShut{from{transform:translateY(-4px)}60%{transform:translateY(1px)}to{transform:none}}
+@keyframes cbLkShut{from{transform:translateY(-4px)}60%{transform:translateY(.6px)}to{transform:none}}
 @keyframes cbLkOut{to{opacity:0;transform:scale(.6)}}
 .cb-st{text-align:center;align-items:center}
 .cb-st small{text-align:center}
@@ -5050,7 +5051,7 @@ function isoWeekNo(d) { const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(
 const cbIso = x => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`;
 // what the right side shows: a day (its trades), a week (its days), or today when the mouse is elsewhere
 // 🔒 a padlock: its shackle closes when the day gets fixed, opens (and the lock goes) when it is freed
-const cbLockSvg = cl => `<span class="cb-lk${cl}" data-tip="Jour figé · clique la case pour libérer"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path class="cb-lk-sh" d="M7.5 11V7.5a4.5 4.5 0 0 1 9 0V11"/><rect x="4.5" y="11" width="15" height="10" rx="2.6" fill="color-mix(in srgb,currentColor 18%,transparent)"/><circle cx="12" cy="15.6" r="1.3" fill="currentColor" stroke="none"/><path d="M12 16.6v1.6"/></svg></span>`;
+const cbLockSvg = cl => `<span class="cb-lk${cl}" data-tip="Jour figé · clique la case pour libérer"><svg style="overflow:visible" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path class="cb-lk-sh" d="M7.5 11V7.5a4.5 4.5 0 0 1 9 0V11"/><rect x="4.5" y="11" width="15" height="10" rx="2.6" fill="color-mix(in srgb,currentColor 18%,transparent)"/><circle cx="12" cy="15.6" r="1.3" fill="currentColor" stroke="none"/><path d="M12 16.6v1.6"/></svg></span>`;
 // 🔢 the trades of the day / week: a small gauge (won · lost · BE) with the total in the middle
 function cbGauge(list) {
   const n = list.length, w = list.filter(t => t.res === 'win').length, l = list.filter(t => t.res === 'loss').length, b = n - w - l;
@@ -5064,7 +5065,7 @@ function cbSideHtml(c, key, fake) {
   const cur = (x, acc) => money(x, acc ? accCur(c, acc) : c.cur, true);
   const locked = state.cbLock && state.cbLock === key, lock = locked ? cbLockSvg(state.cbLockAnim ? ' in' : '') : ''; state.cbLockAnim = false;
   // the big title card, like the one of the month at the top of the page (🔒 on its right when the day is fixed)
-  const hero = (tag, a, b2, sub) => `<div class="cb-hero"><small>${tag}</small><h2>${a} <span>${b2}</span></h2>${sub ? `<p>${sub}</p>` : ''}${lock}</div>`;
+  const hero = (tag, a, b2, sub) => `<div class="cb-hero"><small>${tag}</small><div class="cb-hero-m"><h2>${a} <span>${b2}</span></h2>${sub ? `<p>${sub}</p>` : ''}</div>${lock}</div>`;
   // the numbers of the day / week: trades · $ · R réel · R / Trade
   const stats = list => { const n = list.length, net = list.reduce((x, t) => x + t.net, 0), r = list.reduce((x, t) => x + (t.rReal || 0), 0), rt = list.reduce((x, t) => x + (t.rTrade || 0), 0), w = list.filter(t => t.res === 'win').length;
     const st = (l, v, cl = '', sm = '') => `<div class="cb-st"><small>${l}</small><b class="num ${cl}">${v}</b>${sm ? `<em>${sm}</em>` : ''}</div>`;

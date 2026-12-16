@@ -1093,7 +1093,7 @@ body.yx-open{overflow:hidden}
 .dmx-win .dm-axgrid>.dm-box{height:100%;min-height:0}
 .dmx-win .yx-stats{margin:0 0 12px}
 .yx-st[data-st="date"]{--w:178px}
-.dm-xph{border:2px dashed color-mix(in srgb,var(--accent) 35%,var(--line));border-radius:18px;width:calc(100% - 14px);align-self:start;opacity:.6}
+.dm-xph{width:calc(100% - 14px);align-self:start;visibility:hidden}
 .dmx-win{position:relative;margin:auto;width:min(1400px,100%);height:min(860px,100%);display:flex;will-change:transform}
 .dmx-win>.ya-mini{flex:1;width:100%;height:100%!important;box-shadow:0 30px 80px -20px rgba(0,0,0,.7);padding:22px 26px}
 .dmx-win>.ya-mini>.ya-rs,.dmx-win>.ya-mini>.dm-fl{display:none}
@@ -5017,7 +5017,7 @@ function drawPl(c) {
     yaScSet('dmpl', 'date', `${dLong(t.date)}${t.time ? ' · ' + t.time : ''}`); yaScSet('dmpl', 'num', `Trade n°${k + 1}`);
     yaScSet('dmpl', 'asset', `${classOf(t.asset_class).emoji} ${esc(t.asset)} <i class="${t.side === 'short' ? 'sh' : 'lg'}">${t.side === 'short' ? 'Short' : 'Long'}</i>`);
     yaScSet('dmpl', 'cur', money(t.net, accCur(c, t.account_id), true), sgnCls(t.net)); yaScSet('dmpl', 'r', fR(t.rReal), sgnCls(t.rReal)); yaScSet('dmpl', 'rt', fRT(t.rTrade), sgnCls(t.rTrade)); };
-  ch.$onHi = f; f(null);
+  ch.$onHi = f; YA_SC.dmpl.fixN = L.length; scFix('dmpl');
 }
 const fRT = v => `${(v || 0) > 0 ? '+' : ''}${nf2.format(v || 0).replace('-', '−')} R/T`;
 // the P&L par trade chart, shared by the monthly and the yearly dashboards
@@ -5080,7 +5080,7 @@ function drawBal(c) {
   const balList = dmTrades(c, 'm'), cv = $('#dm-bal');
   if (cv && balList.length) {
     const s = dmState(), ym = `${s.y}-${String(s.m + 1).padStart(2, '0')}`, from = ym + '-01', to = ym + '-31', last = new Date(s.y, s.m + 1, 0).getDate();
-    let pts, start; const inCur = dmBalUnit(c) === 'cur', big = !!cv.closest('.dm-big'), byDate = big && s.balAxis === 'date';
+    let pts, start; const inCur = dmBalUnit(c) === 'cur', byDate = s.balAxis === 'date';
     if (inCur) { const B = dmBalance(c, from, to); start = B.start; pts = B.pts; } else { let r = 0; start = 0; pts = balList.map(t => ({bal: round2(r += t.rReal || 0), t})); }
     const vals = [start, ...pts.map(p => p.bal)];
     // in days: each point sits in its day (several the same day share it, in their order)
@@ -5112,7 +5112,7 @@ function drawBal(c) {
       if (!A || x < A.left - 8 || x > A.right + 8 || y < A.top - 8 || y > A.bottom + 8) return hi(null);
       const m = ch.getDatasetMeta(0).data; let bi = 0, bd = Infinity; m.forEach((q, k) => { const d = Math.abs(q.x - x); if (d < bd) { bd = d; bi = k; } }); hi(bi); });
     cv.addEventListener('mouseleave', () => hi(null));
-    fill(null);
+    YA_SC.dmbal.fixN = vals.length; scFix('dmbal');
   }
 }
 // the balance after a trade (in $), when the chart is in R
@@ -5753,9 +5753,9 @@ const YA_SC = {
   ca: {key: 'caCards', defs: [['d', '📅 Jour'], ['v', '💵 Résultat'], ['n', '🔢 Trades']]},
   cal: {key: 'calCards', defs: [['d', '📅 Jour'], ['v', '💵 Résultat'], ['n', '🔢 Trades']]},
   // 📅 monthly page, enlarged
-  dmpl: {dm: true, key: 'plCards', defs: [['date', '📅 Date'], ['num', '#️⃣ Trade'], ['asset', '🧩 Actif'], ['cur', '💵 Montant'], ['r', '🎯 R réel'], ['rt', '📐 R / Trade']],
+  dmpl: {dm: true, key: 'plCards2', defs: [['num', '#️⃣ Trade'], ['date', '📅 Date'], ['asset', '🧩 Actif'], ['cur', '💵 Montant'], ['r', '🎯 R réel'], ['rt', '📐 R / Trade']],
     vis: k => dmPlUnit(ctx()) === 'R' ? !['r', 'rt'].includes(k) : k !== 'cur'},
-  dmbal: {dm: true, key: 'balCards', defs: [['date', '📅 Date'], ['num', '#️⃣ Trade'], ['asset', '🧩 Actif'], ['bal', '💰 Solde'], ['cur', '💵 Perf. $'], ['r', '🎯 Perf. R'], ['rt', '📐 R / Trade']],
+  dmbal: {dm: true, key: 'balCards2', defs: [['num', '#️⃣ Trade'], ['date', '📅 Date'], ['asset', '🧩 Actif'], ['bal', '💰 Solde'], ['cur', '💵 Perf. $'], ['r', '🎯 Perf. R'], ['rt', '📐 R / Trade']],
     vis: k => dmState().balAxis === 'date' ? k !== 'date' : k !== 'num'},
   qt: {key: 'qtCards', defs: [['m', '📅 Mois'], ['v', '💵 Résultat du mois'], ['q', '🧭 Trimestre'], ['n', '🔢 Trades'], ['wr', '🎯 Réussite']]}
 };
@@ -5794,7 +5794,16 @@ function scSave(id, shown) {
   const D = YA_SC[id], V = scVis(D).map(x => x[0]), o = scGet(D)[D.key], all = Array.isArray(o) ? o : D.defs.map(x => x[0]);
   const keep = all.filter(k => !V.includes(k)); scPut(D, {[D.key]: [...shown, ...keep]});
 }
-function yaScRow(id) { const el = $('#ysc-' + id); if (!el) return; el.outerHTML = yaScHtml(id); yaScWire(id); if (YA_SC[id].fill) YA_SC[id].fill(null); }
+function yaScRow(id) { const el = $('#ysc-' + id); if (!el) return; el.outerHTML = yaScHtml(id); yaScWire(id); if (YA_SC[id].fixN) scFix(id); else if (YA_SC[id].fill) YA_SC[id].fill(null); }
+// the cards keep one width: each one is as wide as its longest value (tried on every point), so nothing moves with the mouse
+function scFix(id) {
+  const D = YA_SC[id], row = $('#ysc-' + id); if (!row || !D.fill) return;
+  const cards = [...row.querySelectorAll('.yx-st')], w = cards.map(() => 0);
+  cards.forEach(x => { x.style.minWidth = ''; });
+  for (let i = 0; i < (D.fixN || 0); i++) { D.fill(i); cards.forEach((x, k) => { w[k] = Math.max(w[k], x.offsetWidth); }); }
+  cards.forEach((x, k) => { if (w[k]) x.style.minWidth = w[k] + 'px'; });
+  D.fill(null);
+}
 function yaMoCard(c, big) {
   const s = yaState(), u = yaU(c, s.moUnit), r = yaRange('mo'), ms = yaMonths(c, r, u), view = s.moView === 'casc' ? 'casc' : 'caps';
   const tot = yaSum(c, yaTrades(c, r), yaSeries(c, r));

@@ -1073,11 +1073,12 @@ body.ya-sizing-l,body.ya-sizing-l *{cursor:nesw-resize!important;user-select:non
 .yx-x:hover{color:var(--fg);border-color:var(--line-2);background:var(--surface-2)}
 body.yx-open{overflow:hidden}
 /* 🗓️ calendar enlarged */
-.cb{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:26px;align-items:start}
-.cb-cal{display:flex;flex-direction:column;gap:8px}
+.cb{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:26px;align-items:stretch}
+.cb-cal{display:flex;flex-direction:column;gap:8px;min-height:0}
+.cb-cal>.cb-row:not(.cb-top){flex:1;min-height:52px}
 .cb-row{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr)) minmax(0,.7fr);gap:8px}
 .cb-top span{font-size:10.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:center}
-.cb-d,.cb-w{position:relative;height:clamp(52px,8.4vh,78px);border-radius:12px;border:1.5px solid var(--line);background:var(--bg);cursor:pointer;transition:transform .22s cubic-bezier(.2,.85,.25,1),box-shadow .22s,opacity .22s,filter .22s}
+.cb-d,.cb-w{position:relative;height:auto;min-height:52px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);cursor:pointer;transition:transform .22s cubic-bezier(.2,.85,.25,1),box-shadow .22s,opacity .22s,filter .22s}
 .cb-d.out{visibility:hidden}
 .cb-n{position:absolute;top:7px;left:10px;font-size:12.5px;font-weight:700;color:var(--muted)}
 .cb-d.pos{background:linear-gradient(160deg,color-mix(in srgb,var(--win) 24%,var(--bg)),color-mix(in srgb,var(--win) 10%,var(--bg)));border-color:color-mix(in srgb,var(--win) 45%,var(--line));--g:var(--win)}
@@ -1094,7 +1095,8 @@ body.yx-open{overflow:hidden}
 .cb-cal.hov .cb-d:not(.out):not(.on),.cb-cal.hov .cb-w:not(.on){opacity:.35;filter:saturate(.55)}
 .cb-d.on,.cb-w.on{transform:scale(1.08);z-index:2;box-shadow:0 0 0 2px var(--g,var(--accent)),0 0 26px -2px color-mix(in srgb,var(--g,var(--accent)) 55%,transparent),0 12px 28px -8px rgba(0,0,0,.6)}
 .cb-d:not(.pos):not(.neg):not(.flat).on{--g:var(--fg)}
-.cb-side{min-width:0;display:flex;flex-direction:column;gap:12px;min-height:200px}
+.cb-side{min-width:0;display:flex;flex-direction:column;gap:12px;min-height:200px;overflow:hidden}
+.cb-list.tighter{gap:5px}.cb-list.tighter .cb-t{padding:6px 14px}.cb-list.tighter .cb-t2{display:none}
 .cb-h small{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:800;color:var(--muted);letter-spacing:.07em}
 .cb-h b{display:block;font-size:24px;font-weight:800;margin-top:4px}
 .cb-h span{font-size:13px;color:var(--muted);font-weight:600}
@@ -5014,7 +5016,7 @@ function dmCalBig(c) {
 function isoWeekNo(d) { const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())); const day = t.getUTCDay() || 7; t.setUTCDate(t.getUTCDate() + 4 - day); const y0 = new Date(Date.UTC(t.getUTCFullYear(), 0, 1)); return Math.ceil(((t - y0) / 86400000 + 1) / 7); }
 const cbIso = x => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`;
 // what the right side shows: a day (its trades), a week (its days), or today when the mouse is elsewhere
-function cbSideHtml(c, key) {
+function cbSideHtml(c, key, fake) {
   const cur = t => money(t.net, accCur(c, t.account_id), true);
   const lock = state.cbLock && state.cbLock === key ? `<span class="cb-lock" data-tip="Clique la case pour libérer">🔒</span>` : '';
   // the big title card, like the one of the month at the top of the page
@@ -5031,7 +5033,7 @@ function cbSideHtml(c, key) {
     return h + stats(list) + `<div class="cb-list${Object.keys(byD).length > 5 ? ' tight' : ''}">${Object.entries(byD).map(([dd, ts], i) => { const net = ts.reduce((q, t) => q + t.net, 0), r = ts.reduce((q, t) => q + (t.rReal || 0), 0), w = ts.filter(t => t.res === 'win').length;
       return `<div class="cb-t ${cbKind(r || net)}" style="--i:${i}"><div class="cb-t1"><span class="cb-a">${dLong(dd)}</span><span class="cb-assets">${[...new Set(ts.map(t => classOf(t.asset_class).emoji + ' ' + esc(t.asset)))].slice(0, 3).join(' · ')}</span><span class="cb-res">${c.cur ? `<b class="num ${sgnCls(net)}">${money(net, c.cur, true)}</b>` : ''}<b class="num ${sgnCls(r)}">${fR(r)}</b></span></div><div class="cb-t2"><span>🔢 <b>${ts.length} trade${ts.length > 1 ? 's' : ''}</b></span><span>🏆 <b>${w} gagné${w > 1 ? 's' : ''}</b></span></div></div>`; }).join('')}</div>`;
   }
-  const dd = key.slice(2), list = c.trades.filter(t => t.date === dd).sort(chrono), isToday = dd === cbIso(new Date());
+  const dd = key.slice(2), list = fake || c.trades.filter(t => t.date === dd).sort(chrono), isToday = dd === cbIso(new Date());
   const open = isToday ? c.openTrades.filter(t => t.date === dd) : [];
   const openRow = open.length ? `<div class="cb-open"><i></i>${open.length} trade${open.length > 1 ? 's' : ''} en cours</div>` : '';
   const D = parseD(dd), wd = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'][D.getDay()];
@@ -5046,6 +5048,15 @@ function cbSideHtml(c, key) {
 function cbShow(key, anim = true) {
   const side = $('#cb-side'); if (!side) return; if (side.$key === key && !anim) return; side.$key = key;
   side.innerHTML = cbSideHtml(ctx(), key); side.classList.toggle('anim', anim);
+  // a long day: the cards get thinner until they fit in the fixed height
+  const L = side.querySelector('.cb-list'); if (L && side.scrollHeight > side.clientHeight + 1) L.classList.add('tighter');
+}
+// the right side keeps one height: the one of a day with 5 trades (the window never grows or shrinks)
+function cbSize(card) {
+  const side = card.querySelector('#cb-side'), c = ctx(), t = c.trades.find(x => x.session && x.hold) || c.trades[0]; if (!side) return;
+  side.style.height = '';
+  if (t) { side.innerHTML = cbSideHtml(c, 'd:' + t.date, Array(5).fill(t)); }
+  const h = side.offsetHeight; side.style.height = h + 'px'; side.$key = null;
 }
 function cbWire(card) {
   const cal = card.querySelector('.cb-cal'); if (!cal || cal.$w) return; cal.$w = true;
@@ -5058,7 +5069,7 @@ function cbWire(card) {
   const side = card.querySelector('#cb-side');
   side.addEventListener('click', e => { const b = e.target.closest('[data-cbt]'); if (b) { const id = b.dataset.cbt; setTimeout(() => openFiche(id, 'dash', 'dm:cal'), 0); } });
   if (state.cbLock) mark(state.cbLock);
-  cbShow(home());
+  cbSize(card); cbShow(home());
 }
 // a card shown again (after 👁): its buttons and its chart
 function dmMount(e, k) {

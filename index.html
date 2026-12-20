@@ -531,6 +531,13 @@ table.jt{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
 .dm-k small{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .dm-k b{font-size:26px;font-weight:700;line-height:1.1}
 .dm-k-sub{font-size:12px;color:var(--muted)}
+/* the ratio: how it is computed shows only with the mouse on the number */
+.dm-k-rr .dm-k-sub{opacity:0;transform:translateY(-3px);transition:opacity .18s,transform .18s;pointer-events:none}
+.dm-k-rr b{cursor:help;align-self:flex-start}
+.dm-k-rr b:hover+.dm-k-sub{opacity:1;transform:none}
+/* the profit factor: the number in the middle of the card */
+.dm-k-pf>b{margin:auto 0;text-align:center}
+.dm-k-pf>.dm-k-sub:empty{display:none}
 .dm-k small{white-space:nowrap}
 .dm-wr{flex-direction:row;align-items:center;gap:16px;padding:10px 16px}
 .dm-g{flex-direction:row;align-items:stretch;gap:8px}
@@ -4795,11 +4802,11 @@ function renderMonthDash(c, bar) {
     <section class="dm-kpis">
       ${kpi('💰', 'Résultat net', c.cur ? money(net, c.cur, true) : fR(rReal), sgnCls(net), pct != null ? `<span class="${sgnCls(pct)}">${pct > 0 ? '+' : ''}${fPct(pct, 2)}</span> du compte` : '')}
       <div class="dm-k dm-k2"><div><div class="dm-k-top"><span class="dm-k-ico">🎯</span><small>R réel</small></div><b class="num ${sgnCls(rReal)}">${fR(rReal)}</b></div><i class="dm-k-sep"></i><div class="dm-k-rt"><div class="dm-k-top"><span class="dm-k-ico">📐</span><small>R / Trade</small></div><b class="num ${sgnCls(rT)}">${fR(rT)}</b></div></div>
-      ${kpi('⚖️', 'Profit factor', S.pf === Infinity ? '∞' : S.pf == null ? '—' : nf2.format(S.pf), S.pf == null ? '' : S.pf >= 1 ? 'pos' : 'neg', '')}
+      ${kpi('⚖️', 'Profit factor', S.pf === Infinity ? '∞' : S.pf == null ? '—' : nf2.format(S.pf), S.pf == null ? '' : S.pf >= 1 ? 'pos' : 'neg', '').replace('class="dm-k"', 'class="dm-k dm-k-pf"')}
       <div class="dm-k dm-g"><div class="dm-g-txt"><div class="dm-k-top"><span class="dm-k-ico">🏆</span><small>Win rate</small></div><b class="num">${wr == null ? '—' : fPct(wr, 1)}</b><span class="dm-k-sub">sur ${list.length} trade${list.length > 1 ? 's' : ''}${S.be ? ` · ${S.be} BE` : ''}</span></div>
         <div class="dm-g-viz"><canvas id="dm-g-wr" data-frac="${wr == null ? '' : wr}"></canvas><div class="dm-g-leg"><span class="pos">${S.wins} gagnés</span><span class="neg">${S.losses} perdus</span></div></div></div>
       ${(() => { const cu = c.cur ? 'cur' : 'R', SS = c.cur ? S : stats(list, {...c, unit: 'R'}); const aw = SS.avgW, al = SS.avgL == null ? null : Math.abs(SS.avgL); const rr = aw != null && al ? aw / al : null; const f = v => c.cur ? money(v, c.cur) : fR(v, false);
-        return `<div class="dm-k dm-g"><div class="dm-g-txt"><div class="dm-k-top"><span class="dm-k-ico">📏</span><small>Ratio gain / perte</small></div><b class="num">${rr == null ? '—' : '1 : ' + nf2.format(rr)}</b><span class="dm-k-sub">gain moyen ÷ perte moyenne</span></div>
+        return `<div class="dm-k dm-g dm-k-rr"><div class="dm-g-txt"><div class="dm-k-top"><span class="dm-k-ico">📏</span><small>Ratio gain / perte</small></div><b class="num">${rr == null ? '—' : '1 : ' + nf2.format(rr)}</b><span class="dm-k-sub">gain moyen ÷ perte moyenne</span></div>
         <div class="dm-g-viz"><canvas id="dm-g-rr" data-frac="${aw != null && al ? aw / (aw + al) : ''}"></canvas><div class="dm-g-leg"><span class="pos">⊕ ${aw == null ? '—' : f(aw)}</span><span class="neg">⊖ ${al == null ? '—' : f(al)}</span></div></div></div>`; })()}
     </section>
     <div class="ya-grid dm-grid" id="dm-grid"><div class="ya-under" id="ya-reset-slot">${yaResetBtn()}</div>${yaGrid().map(g => `<section class="dm-card ya-mini ${dmCls(g.k)}" id="dmc-${g.k}" data-k="${g.k}"${g.k.startsWith('dn-') ? ` data-dn="${g.k.slice(3)}"` : ''} style="${yaGStyle(g)}">${dmCardInner(c, g.k)}</section>`).join('')}</div>

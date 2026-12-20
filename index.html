@@ -569,6 +569,23 @@ table.jt{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
 .mc-d.today{border-color:var(--accent);box-shadow:0 0 0 1.5px var(--accent) inset,0 0 18px -6px color-mix(in srgb,var(--accent) 70%,transparent)}
 .mc-d.today .mc-n{color:var(--accent)}
 .dm-tools{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+/* the small calendar: same look as the big one */
+.mc-d.pos{background:linear-gradient(160deg,color-mix(in srgb,var(--win) 24%,var(--bg)),color-mix(in srgb,var(--win) 9%,var(--bg)));--g:var(--win)}
+.mc-d.neg{background:linear-gradient(160deg,color-mix(in srgb,var(--loss) 26%,var(--bg)),color-mix(in srgb,var(--loss) 10%,var(--bg)));--g:var(--loss)}
+.mc-d.flat{--g:var(--muted)}
+.mc-w.pos{--g:var(--win)}.mc-w.neg{--g:var(--loss)}
+.mc-d .cb-dots{right:8px;bottom:6px;gap:3px}.mc-d .cb-dots i{width:5px;height:5px}
+.mc-w .cb-wn{right:8px;bottom:5px;font-size:10.5px}
+.mc-d,.mc-w{transition:transform .22s cubic-bezier(.2,.85,.25,1),box-shadow .22s,opacity .22s,filter .22s}
+.mcal .mc-d:not(.out),.mcal .mc-w{cursor:default}
+.mcal.hov .mc-d:not(.out):not(.on),.mcal.hov .mc-w:not(.on){opacity:.4;filter:saturate(.55)}
+.mcal .mc-d.on,.mcal .mc-w.on{transform:scale(1.07);z-index:2;box-shadow:0 0 0 2px var(--g,var(--fg)),0 0 22px -2px color-mix(in srgb,var(--g,var(--fg)) 55%,transparent),0 10px 24px -8px rgba(0,0,0,.6)}
+.mcal .mc-d.today.on{--g:var(--accent)}
+.mc-d:not(.out):not(:empty):hover{transform:none}
+.mcal .mc-d.on:not(.out):not(:empty){transform:scale(1.07);box-shadow:0 0 0 2px var(--g,var(--fg)),0 0 22px -2px color-mix(in srgb,var(--g,var(--fg)) 55%,transparent),0 10px 24px -8px rgba(0,0,0,.6)}
+.mc-foot{display:flex;align-items:center;justify-content:flex-end;gap:9px}
+.mc-foot b{font-size:14px;font-weight:800}
+.mc-foot i{width:4px;height:4px;border-radius:50%;background:var(--line-2)}
 .mc-foot{margin:12px 0 0;font-size:12.5px;color:var(--muted);text-align:right}
 .m-phone .dm-row.r2b{grid-template-columns:1fr}
 .m-phone .mc-d,.m-phone .mc-w{min-height:56px;padding:4px}
@@ -4817,9 +4834,9 @@ function dmCalendar(c) {
       const kind = !n ? '' : tot > 0.0001 ? 'pos' : tot < -0.0001 ? 'neg' : 'flat';
       const isToday = inM && d.toDateString() === new Date().toDateString();
       if (inM) seen = true;
-      row += `<div class="mc-d ${inM ? '' : 'out'} ${kind}${isToday ? ' today' : ''}"${n ? ` title="${esc(list.map(t => `${t.asset} ${fmt(v(t))}`).join(' · '))}"` : ''}><span class="mc-n">${day}</span>${n ? `<b class="num">${fmt(tot)}</b>${n > 1 ? `<small>${n} trades</small>` : ''}` : ''}</div>`;
+      row += `<div class="mc-d ${inM ? '' : 'out'} ${kind}${isToday ? ' today' : ''}"><span class="mc-n">${day}</span>${n ? `<b class="num">${fmt(tot)}</b><span class="cb-dots">${'<i></i>'.repeat(Math.min(n, 5))}${n > 5 ? '<em>+</em>' : ''}</span>` : ''}</div>`;
     } else if (inM && byDay[day]) { const list = byDay[day]; wk.v += list.reduce((a, t) => a + v(t), 0); wk.n += list.length; }
-    if (wd === 6) { const k = !wk.n ? '' : wk.v > 0.0001 ? 'pos' : wk.v < -0.0001 ? 'neg' : 'flat'; row += `<div class="mc-w ${k}"><span class="mc-n">S${wk.no}</span>${wk.n ? `<b class="num">${fmt(wk.v)}</b>${wk.n > 1 ? `<small>${wk.n} trades</small>` : ''}` : ''}</div></div>`; if (seen || wk.n) rows += row; }
+    if (wd === 6) { const k = !wk.n ? '' : wk.v > 0.0001 ? 'pos' : wk.v < -0.0001 ? 'neg' : 'flat'; row += `<div class="mc-w ${k}"><span class="mc-n">S${wk.no}</span>${wk.n ? `<b class="num">${fmt(wk.v)}</b><span class="cb-wn">${wk.n}</span>` : ''}</div></div>`; if (seen || wk.n) rows += row; }
     d.setDate(d.getDate() + 1);
   }
   const q = Math.floor(s.m / 3) + 1, total = ts.reduce((a, t) => a + v(t), 0);
@@ -4829,7 +4846,7 @@ function dmCalendar(c) {
       <div class="mc-row mc-top">${days.map(x => `<span>${x}</span>`).join('')}<span>Semaine</span></div>
       ${rows}
     </div>
-    <p class="mc-foot">Total du mois : <b class="num ${sgnCls(total)}">${fmt(total)}</b> · ${ts.length} trade${ts.length > 1 ? 's' : ''}</p>`;
+    <p class="mc-foot"><span>Total du mois</span><b class="num ${sgnCls(total)}">${fmt(total)}</b><i></i><span>${ts.length} trade${ts.length > 1 ? 's' : ''}</span></p>`;
 }
 // « Jour de trading 8 sur 21 » : only Monday to Friday count
 function dmProgress(s) {
@@ -4986,7 +5003,13 @@ function bindAssets() {
     const box = document.querySelector('.dm-as-card'); if (!box) return; box.innerHTML = dmAssets(ctx()); bindAssets(); dmChrome(box);
   }));
 }
+function mcHover() {
+  const cal = document.querySelector('.dm-cal-card:not(.dm-big) .mcal'); if (!cal || cal.$h) return; cal.$h = true;
+  cal.addEventListener('mouseover', e => { const x = e.target.closest('.mc-d:not(.out), .mc-w'); if (!x) return; cal.querySelectorAll('.on').forEach(o => o !== x && o.classList.remove('on')); x.classList.add('on'); cal.classList.add('hov'); });
+  cal.addEventListener('mouseout', e => { const x = e.target.closest('.mc-d, .mc-w'); if (!x || (e.relatedTarget && x.contains(e.relatedTarget))) return; x.classList.remove('on'); cal.classList.remove('hov'); });
+}
 function bindCal() {
+  mcHover();
   { const b = $('.dm-cal-card.dm-big'); if (b) cbWire(b); }
   document.querySelectorAll('[data-calunit]').forEach(b => b.addEventListener('click', () => {
     if (b.disabled) return; state.dm = {...dmState(), calUnit: b.dataset.calunit}; lsSet('ttr-dm', state.dm);
@@ -6784,7 +6807,13 @@ function yaSizeStart(e, card, k, left) {
   const grid = $('#' + YB().grid), pitch = grid.getBoundingClientRect().width / 100;
   const r = card.getBoundingClientRect(), x0 = e.clientX, y0 = e.clientY, start = yaGrid().map(g => ({...g})), g0 = start.find(g => g.k === k);
   const side = start.filter(g => g.k !== k && g.y < g0.y + g0.h && g0.y < g.y + g.h);
-  const maxR = Math.min(100, ...side.filter(g => g.x >= g0.x + g0.w).map(g => g.x)), minL = Math.max(0, ...side.filter(g => g.x + g.w <= g0.x).map(g => g.x + g.w));
+  // the card right next to it (touching) gets narrower or wider: the edge between them moves like a split; it never goes down
+  const ov = (a, b) => a.y < b.y + b.h && b.y < a.y + a.h, MINW = YA_GW[0];
+  const nbR = side.filter(g => g.x === g0.x + g0.w), nbL = side.filter(g => g.x + g.w === g0.x);
+  const roomL = n => Math.max(0, ...start.filter(g => g.k !== k && g.k !== n.k && ov(g, n) && g.x + g.w <= n.x).map(g => g.x + g.w)); // how far a right neighbour can grow to the left
+  const roomR = n => Math.min(100, ...start.filter(g => g.k !== k && g.k !== n.k && ov(g, n) && g.x >= n.x + n.w).map(g => g.x)); // how far a left neighbour can grow to the right
+  const maxR = Math.min(100, ...side.filter(g => g.x >= g0.x + g0.w).map(g => nbR.includes(g) ? g.x + g.w - MINW : g.x));
+  const minL = Math.max(0, ...side.filter(g => g.x + g.w <= g0.x).map(g => nbL.includes(g) ? g.x + MINW : g.x + g.w));
   let last = '', layout = start;
   const tag = document.createElement('span'); tag.className = 'ya-size' + (left ? ' l' : ''); card.appendChild(tag);
   const lbl = (w, h, same = '') => { tag.textContent = `${w} % · ${h * 5 - 14} px${same}`; };
@@ -6814,14 +6843,19 @@ function yaSizeStart(e, card, k, left) {
     if (left) { const right = g0.x + g0.w; x = Math.round(g0.x + (ev.clientX - x0) / pitch); const sx = near(x, [0, ...others.map(g => g.x)], 1); if (sx != null) x = sx; x = Math.max(minL, Math.min(right - YA_GW[0], x)); w = right - x; }
     else { let rx = g0.x + Math.round((r.width + ev.clientX - x0 + 14) / pitch); const sx = near(rx, [100, ...others.map(g => g.x + g.w)], 1); if (sx != null) rx = sx; w = Math.min(YA_GW[1], maxR - g0.x, Math.max(YA_GW[0], rx - g0.x)); }
     if (x + ':' + w + 'x' + h === last) return; last = x + ':' + w + 'x' + h;
-    layout = yaSettle(start.map(g => g.k === k ? {...g, x, w, h} : g), [k]);
+    const edgeR = x + w;
+    layout = yaSettle(start.map(g => {
+      if (g.k === k) return {...g, x, w, h};
+      if (!left && nbR.includes(g)) { const nx = Math.max(edgeR, roomL(g)); return {...g, x: nx, w: g.x + g.w - nx}; }
+      if (left && nbL.includes(g)) { const nr = Math.min(x, roomR(g)); return {...g, w: nr - g.x}; }
+      return g; }), [k]);
     card.style.cssText = yaGStyle(layout.find(g => g.k === k)); lbl(w, h, guides(x, w, h));
     yaGridApply(layout, true, card); GWS()[YB().id] = layout;
   };
   const up = () => { removeEventListener('pointermove', move); removeEventListener('pointerup', up); removeEventListener('pointercancel', up);
     card.classList.remove('sizing'); document.body.classList.remove('ya-sizing', 'ya-sizing-l'); tag.remove(); document.documentElement.classList.remove('ya-noanchor');
     grid.querySelectorAll('.ya-guide').forEach(n => n.remove());
-    if (last && last !== g0.x + ':' + g0.w + 'x' + g0.h) YB().draw(k);
+    if (last && last !== g0.x + ':' + g0.w + 'x' + g0.h) { YB().draw(k); (left ? nbL : nbR).forEach(n => YB().draw(n.k)); }
     yaLayBar(); };
   addEventListener('pointermove', move); addEventListener('pointerup', up); addEventListener('pointercancel', up);
 }

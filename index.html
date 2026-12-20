@@ -1231,6 +1231,21 @@ button.cb-t:hover{transform:translateX(4px);background:color-mix(in srgb,var(--f
 .cf-h2 .cf-st{font-size:28px;letter-spacing:3px}
 .cf-side.anim .cb-t,.cf-side.anim .cb-hero,.cf-side.anim .cb-sts,.cf-side.anim .cf-ins{animation:cbIn .32s cubic-bezier(.2,.85,.25,1) both;animation-delay:calc(var(--i,0) * 35ms)}
 .dmx-win.fit>.dm-cf-card{overflow:hidden}
+/* the cards of the enlarged charts: one line with columns (like the trade lines of the calendar) */
+.yx-stats{flex-wrap:nowrap;gap:0;align-items:stretch;background:var(--bg);border:1px solid var(--line);border-left:4px solid var(--line-2);border-radius:14px;min-height:62px;transition:border-left-color .2s}
+.yx-stats:has(.yx-st b.num.pos):not(:has(.yx-st b.num.neg)){border-left-color:var(--win)}
+.yx-stats:has(.yx-st b.num.neg):not(:has(.yx-st b.num.pos)){border-left-color:var(--loss)}
+.yx-stats .yx-st,.ym-stats .yx-st,.ym-stats .yx-st:first-child{flex:1 1 auto;min-width:0;justify-content:center;gap:3px;padding:0 20px;border:0;border-left:1px solid color-mix(in srgb,var(--line) 75%,transparent);border-radius:0;background:transparent}
+.yx-stats .yx-st:first-child{border-left:0}
+.yx-stats.measuring .yx-st{flex:none!important}
+.yx-stats .yx-st b,.yx-stats .yx-st small{overflow:hidden;text-overflow:ellipsis}
+.yx-stats{overflow:visible}
+.yx-stats .yx-st:hover{border-color:color-mix(in srgb,var(--line) 75%,transparent);background:color-mix(in srgb,var(--fg) 3%,transparent)}
+.yx-stats .yx-st:first-child:hover{border-radius:10px 0 0 10px}
+.yx-stats .yx-st.dragging{opacity:.45;border-style:solid;outline:1.5px dashed var(--accent);outline-offset:-4px;border-radius:8px}
+.yx-stats .yx-st b{font-size:17px;font-weight:800}
+.yx-stats .yx-st-x{top:6px;right:6px}
+.yx-stats>.yx-staddw,.yx-stats>.yx-addw{flex:none;display:flex;align-items:center;margin:0 0 0 auto;padding:0 14px;border-left:1px solid color-mix(in srgb,var(--line) 75%,transparent)}
 /* 📅 the monthly cards in the grid (move, size, 👁, ⤢ on hover) */
 @media (min-width:1001px){
 .m-desk #dm-grid>.ya-mini>.dm-box,.dmx-win>.ya-mini>.dm-box{flex:1;min-height:0;height:auto}
@@ -5508,7 +5523,7 @@ function yaBase() {
   return state.ya;
 }
 // the settings a layout keeps for itself (units, axis, what is shown…)
-const YA_SETKEYS = ['axis', 'eqUnit', 'ddUnit', 'plUnit', 'moUnit', 'qtUnit', 'calUnit', 'caUnit', 'caCards', 'asUnit', 'asBy', 'fqUnit', 'wgN', 'moView', 'moCum', 'moCards', 'qtCards', 'calView', 'calCards', 'mtUnit', 'mrUnit', 'hov', 'hovOrder', 'layers', 'plHide', 'sync'];
+const YA_SETKEYS = ['axis', 'eqUnit', 'ddUnit', 'plUnit', 'moUnit', 'qtUnit', 'calUnit', 'caUnit', 'caCards', 'caCardsOff', 'moCardsOff', 'qtCardsOff', 'calCardsOff', 'asUnit', 'asBy', 'fqUnit', 'wgN', 'moView', 'moCum', 'moCards', 'qtCards', 'calView', 'calCards', 'mtUnit', 'mrUnit', 'hov', 'hovOrder', 'layers', 'plHide', 'sync'];
 function yaState() { const b = yaBase(), L = state.yaL; return L && L.set ? {...b, ...L.set} : b; }
 const yaSave = p => {
   const L = state.yaL, b = yaBase(), q = {};
@@ -5769,7 +5784,7 @@ function yxStatsWire() {
     card.addEventListener('dragend', () => {
       card.classList.remove('dragging'); drag = null;
       const order = [...row.querySelectorAll('.yx-st')].map(x => x.dataset.st), s0 = yaState();
-      if (JSON.stringify(order) !== JSON.stringify((s0.hovOrder || []).filter(k => s0.hov[k]))) { yaSave({hovOrder: [...order, ...YA_HOV.map(x => x[0]).filter(k => !order.includes(k))]}); if (state.yaL && state.yaL.id) yxBarOnly(); }
+      if (JSON.stringify(order) !== JSON.stringify((s0.hovOrder || []).filter(k => s0.hov[k]))) { { const ord0 = s0.hovOrder || [], full = [...ord0.filter(k => YA_HOV.some(x => x[0] === k)), ...YA_HOV.map(x => x[0]).filter(k => !ord0.includes(k))]; yaSave({hovOrder: mergeOrder(full, order)}); } if (state.yaL && state.yaL.id) yxBarOnly(); }
     });
   });
   row.addEventListener('dragover', e => {
@@ -6116,7 +6131,12 @@ const scGet = D => D.dm ? dmState() : yaState();
 const scPut = (D, patch) => { if (D.dm) { state.dm = {...dmState(), ...patch}; lsSet('ttr-dm', state.dm); } else yaSave(patch); };
 // the cards that can show now (some only in $, some only in R…)
 const scVis = D => D.defs.filter(x => !D.vis || D.vis(x[0]));
-const yaScOn = id => { const D = YA_SC[id], o = scGet(D)[D.key], V = scVis(D); return (Array.isArray(o) ? o : D.defs.map(x => x[0])).filter(k => V.some(x => x[0] === k)); };
+// the order of every card (removed ones keep their place, so ＋ puts a card back where it was) and the removed ones
+const scFull = D => { const o = scGet(D)[D.key], ks = D.defs.map(x => x[0]); return Array.isArray(o) ? [...o.filter(k => ks.includes(k)), ...ks.filter(k => !o.includes(k))] : ks; };
+const scOff = D => { const s = scGet(D), off = s[D.key + 'Off'], o = s[D.key]; return Array.isArray(off) ? off : Array.isArray(o) ? D.defs.map(x => x[0]).filter(k => !o.includes(k)) : []; };
+// a new order of the cards shown: the removed ones stay in their slots
+const mergeOrder = (full, shown) => { const q = [...shown], set = new Set(shown); return full.map(k => set.has(k) ? q.shift() : k); };
+const yaScOn = id => { const D = YA_SC[id], off = scOff(D), V = scVis(D); return scFull(D).filter(k => !off.includes(k) && V.some(x => x[0] === k)); };
 function yaScHtml(id) {
   const D = YA_SC[id], on = yaScOn(id), off = scVis(D).filter(([k]) => !on.includes(k)), L = k => D.defs.find(x => x[0] === k)[1];
   return `<div class="yx-stats ym-stats" id="ysc-${id}">${on.map(k => `<div class="yx-st" data-st="${k}" draggable="true"><small>${L(k)}</small><b class="num" id="ysc-${id}-${k}">—</b><button type="button" class="yx-st-x" data-yscx="${id}:${k}" aria-label="Retirer cette carte">✕</button></div>`).join('')}
@@ -6139,23 +6159,22 @@ function yaScWire(id) {
 }
 // save the cards shown: the ones hidden now (by the unit) keep their place in the list
 function scClick(ds) {
-  if (ds.yscx) { const [id, k] = ds.yscx.split(':'); scSave(id, yaScOn(id).filter(x => x !== k)); return yaScRow(id); }
-  if (ds.yscon) { const [id, k] = ds.yscon.split(':'); scSave(id, [...yaScOn(id), k]); return yaScRow(id); }
+  if (ds.yscx) { const [id, k] = ds.yscx.split(':'), D = YA_SC[id]; scPut(D, {[D.key]: scFull(D), [D.key + 'Off']: [...new Set([...scOff(D), k])]}); return yaScRow(id); }
+  if (ds.yscon) { const [id, k] = ds.yscon.split(':'), D = YA_SC[id]; scPut(D, {[D.key]: scFull(D), [D.key + 'Off']: scOff(D).filter(x => x !== k)}); return yaScRow(id); }
   if (ds.yscadd) { const pp = $(`#ysc-${ds.yscadd}-pop`); if (pp) pp.hidden = !pp.hidden; }
 }
 function scSave(id, shown) {
-  const D = YA_SC[id], V = scVis(D).map(x => x[0]), o = scGet(D)[D.key], all = Array.isArray(o) ? o : D.defs.map(x => x[0]);
-  const keep = all.filter(k => !V.includes(k)); scPut(D, {[D.key]: [...shown, ...keep]});
+  const D = YA_SC[id]; scPut(D, {[D.key]: mergeOrder(scFull(D), shown), [D.key + 'Off']: scOff(D)});
 }
 function yaScRow(id) { const el = $('#ysc-' + id); if (!el) return; el.outerHTML = yaScHtml(id); yaScWire(id); if (YA_SC[id].fixN) scFix(id); else if (YA_SC[id].fill) YA_SC[id].fill(null); }
 // the cards keep one width: each one is as wide as its longest value (tried on every point), so nothing moves with the mouse
 function scFix(id) {
   const D = YA_SC[id], row = $('#ysc-' + id); if (!row || !D.fill) return;
   const cards = [...row.querySelectorAll('.yx-st')], w = cards.map(() => 0);
-  cards.forEach(x => { x.style.minWidth = ''; });
+  cards.forEach(x => { x.style.minWidth = ''; x.style.flexBasis = ''; }); row.classList.add('measuring');
   const runs = D.fixArgs || Array.from({length: D.fixN || 0}, (_, i) => [i]);
   for (const a of runs) { D.fill(...a); cards.forEach((x, k) => { w[k] = Math.max(w[k], x.offsetWidth); }); }
-  cards.forEach((x, k) => { if (w[k]) x.style.minWidth = w[k] + 'px'; });
+  row.classList.remove('measuring'); cards.forEach((x, k) => { if (w[k]) x.style.flexBasis = w[k] + 'px'; });
   D.fill(null);
 }
 function yaMoCard(c, big) {

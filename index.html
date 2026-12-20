@@ -525,6 +525,9 @@ table.jt{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
 .dm-cam.busy span{animation:camPulse .7s ease-in-out infinite}
 @keyframes camPulse{50%{transform:scale(.8);opacity:.5}}
 .dm-kpis{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,.9fr) repeat(2,minmax(0,1.3fr));gap:12px}
+.dm-kpis>.dm-k{height:120px;box-sizing:border-box;padding-top:13px;padding-bottom:13px;overflow:visible}
+.dm-kpis>.dm-k-rr .dm-g-txt{position:relative;align-self:flex-start}
+.dm-kpis>.dm-k-rr .dm-k-sub{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:3}
 .dm-k{display:flex;flex-direction:column;gap:6px;padding:15px 17px;border-radius:16px;background:var(--surface);border:1px solid var(--line)}
 .dm-k-top{display:flex;align-items:center;gap:8px}
 .dm-k-ico{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:var(--surface-2);font-size:15px}
@@ -536,7 +539,7 @@ table.jt{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
 .dm-k-rr b{cursor:help;align-self:flex-start}
 .dm-k-rr b:hover+.dm-k-sub{opacity:1;transform:none}
 /* the profit factor: the number in the middle of the card */
-.dm-k-pf>b{margin:auto 0;text-align:center}
+.dm-k-pf>b{text-align:center}
 .dm-k-pf>.dm-k-sub:empty{display:none}
 .dm-k small{white-space:nowrap}
 .dm-wr{flex-direction:row;align-items:center;gap:16px;padding:10px 16px}

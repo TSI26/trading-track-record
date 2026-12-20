@@ -1236,17 +1236,22 @@ button.cb-t:hover{transform:translateX(4px);background:color-mix(in srgb,var(--f
 .yx-stats:has(.yx-st b.num.pos):not(:has(.yx-st b.num.neg)){border-left-color:var(--win)}
 .yx-stats:has(.yx-st b.num.neg):not(:has(.yx-st b.num.pos)){border-left-color:var(--loss)}
 .yx-stats.t-set{border-left-color:var(--line-2)!important}.yx-stats.t-set.t-pos{border-left-color:var(--win)!important}.yx-stats.t-set.t-neg{border-left-color:var(--loss)!important}
-.yx-stats .yx-st,.ym-stats .yx-st,.ym-stats .yx-st:first-child{flex:1 1 auto;min-width:0;justify-content:center;gap:3px;padding:0 20px;border:0;border-left:1px solid color-mix(in srgb,var(--line) 75%,transparent);border-radius:0;background:transparent}
+.yx-stats .yx-st,.ym-stats .yx-st,.ym-stats .yx-st:first-child{flex:1 1 auto;min-width:0;justify-content:center;gap:3px;padding:0 20px;border:0;border-left:1px solid transparent;border-radius:0;background:transparent}
 .yx-stats .yx-st:first-child{border-left:0}
 .yx-stats.measuring .yx-st{flex:none!important}
+/* many columns: a bit tighter so everything fits */
+.yx-stats:has(.yx-st:nth-child(8)) .yx-st{padding:0 10px}
+.yx-stats:has(.yx-st:nth-child(8)) .yx-st b{font-size:15px}
+.yx-stats:has(.yx-st:nth-child(8)) .yx-st small{padding-right:0;font-size:10px}
+.yx-stats:has(.yx-st:nth-child(8)) .yx-st:first-child{padding-left:16px}
 .yx-stats .yx-st b,.yx-stats .yx-st small{overflow:hidden;text-overflow:ellipsis}
 .yx-stats{overflow:visible}
-.yx-stats .yx-st:hover{border-color:color-mix(in srgb,var(--line) 75%,transparent);background:color-mix(in srgb,var(--fg) 3%,transparent)}
-.yx-stats .yx-st:first-child:hover{border-radius:10px 0 0 10px}
+.yx-stats .yx-st:hover{border-color:transparent;background:color-mix(in srgb,var(--fg) 3%,transparent)}
+.yx-stats .yx-st:hover{border-radius:10px}
 .yx-stats .yx-st.dragging{opacity:.45;border-style:solid;outline:1.5px dashed var(--accent);outline-offset:-4px;border-radius:8px}
 .yx-stats .yx-st b{font-size:17px;font-weight:800}
 .yx-stats .yx-st-x{top:6px;right:6px}
-.yx-stats>.yx-staddw,.yx-stats>.yx-addw{flex:none;display:flex;align-items:center;margin:0 0 0 auto;padding:0 14px;border-left:1px solid color-mix(in srgb,var(--line) 75%,transparent)}
+.yx-stats>.yx-staddw,.yx-stats>.yx-addw{flex:none;display:flex;align-items:center;margin:0 0 0 auto;padding:0 14px}
 /* 📅 the monthly cards in the grid (move, size, 👁, ⤢ on hover) */
 @media (min-width:1001px){
 .m-desk #dm-grid>.ya-mini>.dm-box,.dmx-win>.ya-mini>.dm-box{flex:1;min-height:0;height:auto}
@@ -5511,7 +5516,7 @@ function drawMonthDash(c, monthList) {
 }
 /* ---------- 📆 Dashboard annuel ---------- */
 // what the yearly page remembers: the year, the chosen period, the units, which charts follow the period
-const YA_HOV = [['date', '📅 Date'], ['asset', '🧩 Actif'], ['bal', '💰 Solde'], ['tcur', '💵 Trade'], ['tR', '🎯 Trade R'], ['pct', '📈 Perf. %'], ['cum', '∑ Cumul'], ['dd', '📉 Drawdown']];
+const YA_HOV = [['date', '📅 Date'], ['asset', '🧩 Actif'], ['bal', '💰 Solde'], ['tcur', '💵 Trade'], ['rt', '📐 R / Trade'], ['tR', '🎯 Trade R'], ['pct', '📈 Perf. %'], ['cum', '∑ Cumul'], ['dd', '📉 Drawdown']];
 function yaBase() {
   if (!state.ya) {
     const s = lsGet('ttr-ya', null) || {};
@@ -5758,7 +5763,9 @@ const yxStatsHost = () => { const L = state.yaL; if (!L) return null; return YX_
 function yxStatsHtml(c) {
   const L = state.yaL; if (!L || !L.rows.flat().some(k => YX_CURVES.includes(k))) return '';
   const st = yaState(), h = st.hov, ord = st.hovOrder || [], rank = k => { const i = ord.indexOf(k); return i < 0 ? 99 + YA_HOV.findIndex(x => x[0] === k) : i; };
-  const all = [...YA_HOV].sort((a, b) => rank(a[0]) - rank(b[0])), on = all.filter(([k]) => h[k]), off = YA_HOV.filter(([k]) => !h[k]);
+  // 📐 R / Trade: only when the P&L par trade shows its R/Trade line (in R) — on unless removed
+  const rtOk = L.rows.flat().includes('pa') && yaU(c, st.plUnit) === 'R' && !(st.plHide || {}).rt, isOn = k => k === 'rt' ? rtOk && h.rt !== false : h[k];
+  const all = [...YA_HOV].sort((a, b) => rank(a[0]) - rank(b[0])), on = all.filter(([k]) => isOn(k)), off = YA_HOV.filter(([k]) => !isOn(k) && (k !== 'rt' || rtOk));
   const lbl = (k, l) => k === 'tcur' && c.cur ? `💵 Trade ${esc(curSym(c.cur))}` : l;
   return `<div class="yx-stats" id="yx-stats">${on.map(([k, l]) => `<div class="yx-st" data-st="${k}" draggable="true"><small>${lbl(k, l)}</small><b class="num" id="yx-st-${k}">—</b><button type="button" class="yx-st-x" data-yxst="${k}" aria-label="Retirer cette carte">✕</button></div>`).join('')}
     ${off.length ? `<span class="yx-staddw"><button type="button" class="yx-st-add" data-yxstadd data-tip="Ajouter une carte" aria-label="Ajouter une carte">${PLUS}</button><div class="yx-stpop" id="yx-stpop" hidden>${off.map(([k, l]) => `<button type="button" data-yxston="${k}">${lbl(k, l)}</button>`).join('')}</div></span>` : ''}</div>`;
@@ -5809,6 +5816,7 @@ function yxStatsFill(i, ser, c) {
   set('bal', c.cur ? money(p.bal, c.cur) : '—');
   set('tcur', t && c.cur ? money(t.net, c.cur, true) : '—', t && c.cur ? sgnCls(t.net) : '');
   set('tR', t ? fR(t.rReal) : '—', t ? sgnCls(t.rReal) : '');
+  set('rt', t ? fRT(t.rTrade) : '—', t ? sgnCls(t.rTrade) : '');
   set('pct', c.cur ? yaFmt(p.pct, 'pct', c) : '—', c.cur ? sgnCls(p.pct) : '');
   const cv = u === 'cur' ? p.cn : u === 'R' ? p.cr : p.pct;
   set('cum', u === 'cur' ? money(p.cn, c.cur, true) : u === 'R' ? fR(p.cr) : yaFmt(p.pct, 'pct', c), sgnCls(cv));

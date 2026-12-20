@@ -527,7 +527,7 @@ table.jt{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
 .dm-kpis{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,.9fr) repeat(2,minmax(0,1.3fr));gap:12px}
 .dm-kpis>.dm-k{height:115px;box-sizing:border-box;padding-top:12px;padding-bottom:11px;overflow:visible}
 .dm-kpis>.dm-k-rr .dm-g-txt{position:relative;align-self:flex-start}
-.dm-kpis>.dm-k-rr .dm-k-sub{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:3}
+.dm-kpis>.dm-k-rr .dm-k-sub{position:absolute;left:0;top:calc(100% + 6px);z-index:3;white-space:nowrap;font-size:11.5px}
 .dm-k{display:flex;flex-direction:column;gap:6px;padding:15px 17px;border-radius:16px;background:var(--surface);border:1px solid var(--line)}
 .dm-k-top{display:flex;align-items:center;gap:8px}
 .dm-k-ico{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:var(--surface-2);font-size:15px}
@@ -4809,7 +4809,7 @@ function renderMonthDash(c, bar) {
       <div class="dm-k dm-g"><div class="dm-g-txt"><div class="dm-k-top"><span class="dm-k-ico">🏆</span><small>Win rate</small></div><b class="num">${wr == null ? '—' : fPct(wr, 1)}</b><span class="dm-k-sub">sur ${list.length} trade${list.length > 1 ? 's' : ''}${S.be ? ` · ${S.be} BE` : ''}</span></div>
         <div class="dm-g-viz"><canvas id="dm-g-wr" data-frac="${wr == null ? '' : wr}"></canvas><div class="dm-g-leg"><span class="pos">${S.wins} gagnés</span><span class="neg">${S.losses} perdus</span></div></div></div>
       ${(() => { const cu = c.cur ? 'cur' : 'R', SS = c.cur ? S : stats(list, {...c, unit: 'R'}); const aw = SS.avgW, al = SS.avgL == null ? null : Math.abs(SS.avgL); const rr = aw != null && al ? aw / al : null; const f = v => c.cur ? money(v, c.cur) : fR(v, false);
-        return `<div class="dm-k dm-g dm-k-rr"><div class="dm-g-txt"><div class="dm-k-top"><span class="dm-k-ico">📏</span><small>Ratio gain / perte</small></div><b class="num">${rr == null ? '—' : '1 : ' + nf2.format(rr)}</b><span class="dm-k-sub">gain moyen ÷ perte moyenne</span></div>
+        return `<div class="dm-k dm-g dm-k-rr"><div class="dm-g-txt"><div class="dm-k-top"><span class="dm-k-ico">📏</span><small>Ratio gain / perte</small></div><b class="num">${rr == null ? '—' : '1 : ' + nf2.format(rr)}</b><span class="dm-k-sub">gain moy. ÷ perte moy.</span></div>
         <div class="dm-g-viz"><canvas id="dm-g-rr" data-frac="${aw != null && al ? aw / (aw + al) : ''}"></canvas><div class="dm-g-leg"><span class="pos">⊕ ${aw == null ? '—' : f(aw)}</span><span class="neg">⊖ ${al == null ? '—' : f(al)}</span></div></div></div>`; })()}
     </section>
     <div class="ya-grid dm-grid" id="dm-grid"><div class="ya-under" id="ya-reset-slot">${yaResetBtn()}</div>${yaGrid().map(g => `<section class="dm-card ya-mini ${dmCls(g.k)}" id="dmc-${g.k}" data-k="${g.k}"${g.k.startsWith('dn-') ? ` data-dn="${g.k.slice(3)}"` : ''} style="${yaGStyle(g)}">${dmCardInner(c, g.k)}</section>`).join('')}</div>

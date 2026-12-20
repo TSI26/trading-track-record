@@ -1188,6 +1188,19 @@ button.cb-t:hover{transform:translateX(4px);background:color-mix(in srgb,var(--f
 .cb-t2{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:9px;padding-top:9px;border-top:1px solid color-mix(in srgb,var(--line) 70%,transparent);font-size:12.5px;color:var(--muted)}
 .cb-t2 b{color:var(--fg);font-weight:700}.cb-t2 b.pos{color:var(--win)}.cb-t2 b.neg{color:var(--loss)}
 .dmx-win.fit>.dm-cal-card{min-height:min(640px,100%)}
+/* ⭐ Confiance */
+.dm-cf-card{display:flex;flex-direction:column}
+.dm-cf-card>.dm-card-head p{margin:3px 0 0;font-size:12.5px;color:var(--muted)}
+.dm-box.k-cf{flex:1;min-height:0;height:auto}
+.cf-xs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin-top:8px;text-align:center}
+.cf-xs>div{display:flex;flex-direction:column;align-items:center;gap:2px;transition:opacity .2s;cursor:default}
+.cf-xs>div.dim{opacity:.35}
+.cf-xs span:not(.cf-st){font-size:11px;color:var(--muted);white-space:nowrap}
+.cf-st{color:#f5b301;letter-spacing:1px;font-size:12.5px;white-space:nowrap}.cf-st i{font-style:normal;color:var(--line-2)}
+.cf-ins{margin:12px 0 0;padding:11px 14px;border-radius:12px;background:linear-gradient(90deg,color-mix(in srgb,#f5b301 10%,transparent),transparent);border:1px solid color-mix(in srgb,#f5b301 30%,var(--line));font-size:13px;line-height:1.45}
+.cf-ins b{color:#f5b301}
+.dm-cf-card:not(.dm-big) .cf-ins{display:none}
+.m-phone .dm-box.k-cf,.dm-cf-card .dm-box.k-cf{min-height:200px}
 /* 📅 the monthly cards in the grid (move, size, 👁, ⤢ on hover) */
 @media (min-width:1001px){
 .m-desk #dm-grid>.ya-mini>.dm-box,.dmx-win>.ya-mini>.dm-box{flex:1;min-height:0;height:auto}
@@ -4775,6 +4788,7 @@ function renderMonthDash(c, bar) {
   bindMonthDash(c);
   drawMonthDash(c, list);
   document.querySelectorAll('#dm-grid > .ya-mini').forEach(dmChrome);
+  { const cf = $('#dmc-cf'); if (cf) { bindConf(cf); drawConf(c); } }
   yaGridWire(); yaLayBar(); dmGridWire();
 }
 // a small speedometer: green part = the good side, red part = the other side, the needle on the split
@@ -5026,11 +5040,11 @@ function bindMonthDash(c) {
   const cam = $('#dm-cam'); if (cam) cam.addEventListener('click', () => snapMonth());
 }
 /* ---------- 📅 the monthly cards: move, size, hide, layouts (same tools as the annual page, see BOARDS) ---------- */
-const DM_CARDS = ['pl', 'bal', 'cal', 'as', 'dn-asset', 'dn-sess', 'dn-style', 'dn-side'];
-const DM_GDEF = [{k: 'pl', x: 0, y: 0, w: 62, h: 77}, {k: 'bal', x: 62, y: 0, w: 38, h: 77}, {k: 'cal', x: 0, y: 77, w: 62, h: 114}, {k: 'as', x: 62, y: 77, w: 38, h: 114},
+const DM_CARDS = ['pl', 'bal', 'cal', 'cf', 'dn-asset', 'dn-sess', 'dn-style', 'dn-side'];
+const DM_GDEF = [{k: 'pl', x: 0, y: 0, w: 62, h: 77}, {k: 'bal', x: 62, y: 0, w: 38, h: 77}, {k: 'cal', x: 0, y: 77, w: 62, h: 114}, {k: 'cf', x: 62, y: 77, w: 38, h: 114},
   {k: 'dn-asset', x: 0, y: 191, w: 25, h: 71}, {k: 'dn-sess', x: 25, y: 191, w: 25, h: 71}, {k: 'dn-style', x: 50, y: 191, w: 25, h: 71}, {k: 'dn-side', x: 75, y: 191, w: 25, h: 71}];
-const DM_NAMES = {pl: '📊 P&L par trade', bal: '📈 Évolution du compte', cal: '📅 Calendrier', as: '🪙 Actifs', 'dn-asset': '🍩 Actifs (anneau)', 'dn-sess': '🍩 Sessions', 'dn-style': '🍩 Styles', 'dn-side': '🍩 Achat / Vente'};
-const dmCls = k => k === 'cal' ? 'dm-cal-card' : k === 'as' ? 'dm-as-card' : k.startsWith('dn-') ? 'dm-dn' : '';
+const DM_NAMES = {pl: '📊 P&L par trade', bal: '📈 Évolution du compte', cal: '📅 Calendrier', as: '🪙 Actifs', cf: '⭐ Confiance', 'dn-asset': '🍩 Actifs (anneau)', 'dn-sess': '🍩 Sessions', 'dn-style': '🍩 Styles', 'dn-side': '🍩 Achat / Vente'};
+const dmCls = k => k === 'cal' ? 'dm-cal-card' : k === 'as' ? 'dm-as-card' : k === 'cf' ? 'dm-cf-card' : k.startsWith('dn-') ? 'dm-dn' : '';
 function dmCardInner(c, k, big) {
   if (k === 'pl') return `<div class="dm-card-head"><div><h3>📊 P&L par trade</h3>
         <div class="dm-legend">${[['rt', 'R/Trade', 'w'], ['cum', 'Cumul', 'o']].map(([k, l, cl]) => `<button type="button" class="dm-lg ${cl}" data-dmlg="${k}" aria-pressed="${!dmState().plHide?.[k]}"${k === 'rt' && dmPlUnit(c) !== 'R' ? ' hidden' : ''}><i></i>${l}</button>`).join('')}</div></div>
@@ -5041,6 +5055,7 @@ function dmCardInner(c, k, big) {
       + (big ? yaScHtml('dmbal') + `<div class="ya-axgrid dm-axgrid"><div class="ya-yctl">${unitTog(c, 'dmbalunit', dmBalUnit(c))}</div>${box}<div class="ya-xctl"><div class="dm-tog" role="group">${[['trade', 'Trades'], ['date', 'Dates']].map(([v, l]) => `<button type="button" data-dmbalax="${v}" aria-pressed="${ax === v}">${l}</button>`).join('')}</div></div></div>` : box); }
   if (k === 'cal') return big ? dmCalBig(c) : dmCalendar(c);
   if (k === 'as') return dmAssets(c);
+  if (k === 'cf') return dmConf(c);
   return dmDonutCard(c, k.slice(3));
 }
 /* 🗓️ the calendar, enlarged: days without numbers on the left, the trades of the day under the mouse on the right */
@@ -5147,6 +5162,64 @@ function cbWire(card) {
   if (state.cbLock) mark(state.cbLock);
   cbSize(card); cbShow(home());
 }
+/* ⭐ Confiance : the stars given to each trade (1 to 5) against what the trades did — win rate (%) or what they made ($ / R) */
+const cfUnit = c => { const u = dmState().cfUnit; return u === 'R' ? 'R' : u === 'cur' && c.cur ? 'cur' : '%'; };
+const STARS = n => `<span class="cf-st">${'★'.repeat(n)}<i>${'★'.repeat(5 - n)}</i></span>`;
+function cfGroups(c) {
+  const list = dmTrades(c, 'm').filter(t => t.conf >= 1 && t.conf <= 5);
+  return {list, none: dmTrades(c, 'm').length - list.length, G: [1, 2, 3, 4, 5].map(n => { const ts = list.filter(t => t.conf === n), w = ts.filter(t => t.res === 'win').length, l = ts.filter(t => t.res === 'loss').length;
+    return {n, ts, w, l, b: ts.length - w - l, wr: ts.length ? w / ts.length : null, net: ts.reduce((a, t) => a + t.net, 0), r: ts.reduce((a, t) => a + (t.rReal || 0), 0)}; })};
+}
+function dmConf(c) {
+  const u = cfUnit(c), {list, none, G} = cfGroups(c);
+  const tog = `<div class="dm-tog" role="group">${[['%', 'Win rate'], ...(c.cur ? [['cur', '$']] : []), ['R', 'R']].map(([v, l]) => `<button type="button" data-dmcf="${v}" aria-pressed="${u === v}">${l}</button>`).join('')}</div>`;
+  const head = `<div class="dm-card-head"><div><h3>⭐ Confiance</h3><p>${u === '%' ? 'Win rate selon tes étoiles' : 'Ce que chaque niveau d’étoiles t’a rapporté'}${none ? ` · ${none} trade${none > 1 ? 's' : ''} sans étoiles` : ''}</p></div>${tog}</div>`;
+  if (!list.length) return head + `<div class="dm-empty"><span>⭐</span>Aucun trade noté en étoiles sur cette période.</div>`;
+  const val = g => u === 'R' ? fR(g.r) : money(g.net, c.cur, true);
+  const xs = G.map(g => `<div data-cfi="${g.n - 1}">${STARS(g.n)}<span>${g.ts.length ? `${g.ts.length} trade${g.ts.length > 1 ? 's' : ''}${u === '%' ? '' : ` · ${Math.round(g.wr * 100)} %`}` : '—'}</span></div>`).join('');
+  // the sentence that says what it means
+  const hi = G.filter(g => g.n >= 4).flatMap(g => g.ts), lo = G.filter(g => g.n <= 2).flatMap(g => g.ts), wr = ts => Math.round(ts.filter(t => t.res === 'win').length / ts.length * 100);
+  const tot = ts => u === 'R' ? ts.reduce((a, t) => a + (t.rReal || 0), 0) : ts.reduce((a, t) => a + t.net, 0), f = x => u === 'R' ? fR(x) : money(x, c.cur, true);
+  let ins;
+  if (u === '%') ins = hi.length && lo.length ? `Quand tu mets <b>4 étoiles ou plus</b>, tu gagnes <b>${wr(hi)} %</b> du temps. À <b>2 étoiles ou moins</b>, <b>${wr(lo)} %</b>.`
+    : hi.length ? `Quand tu mets <b>4 étoiles ou plus</b>, tu gagnes <b>${wr(hi)} %</b> du temps.` : lo.length ? `À <b>2 étoiles ou moins</b>, tu gagnes <b>${wr(lo)} %</b> du temps.` : `Ce mois-ci, tous tes trades sont à <b>3 étoiles</b> : ils gagnent <b>${wr(list)} %</b> du temps.`;
+  else { const all = tot(dmTrades(c, 'm')), l2 = tot(lo), h2 = tot(hi);
+    ins = lo.length && l2 < 0 ? `Tes trades à <b>1–2 étoiles</b> t’ont coûté <b>${f(l2)}</b> ce mois. Sans eux, ton mois serait à <b>${f(all - l2)}</b>.`
+      : hi.length ? `Tes trades à <b>4–5 étoiles</b> t’ont ${h2 >= 0 ? 'rapporté' : 'coûté'} <b>${f(h2)}</b> ce mois${lo.length ? `, ceux à 1–2 étoiles <b>${f(l2)}</b>` : ''}.`
+      : `Tes trades à <b>3 étoiles</b> t’ont ${tot(list) >= 0 ? 'rapporté' : 'coûté'} <b>${f(tot(list))}</b> ce mois.`; }
+  return head + `<div class="dm-box k-cf"><canvas id="dm-cf"></canvas></div><div class="cf-xs">${xs}</div><p class="cf-ins">💡 ${ins}</p>`;
+}
+function drawConf(c) {
+  const cv = $('#dm-cf'); if (!cv) return; const old = Chart.getChart(cv); if (old) { const i = charts.indexOf(old); if (i > -1) charts.splice(i, 1); old.destroy(); }
+  const u = cfUnit(c), {G} = cfGroups(c), win = css('--win'), loss = css('--loss'), muted = css('--muted'), fg = css('--fg'), line = css('--line-2');
+  const a = (col, i, ch) => ch.$hi == null || ch.$hi === i ? col : col + '55';
+  const vals = G.map(g => u === 'R' ? round2(g.r) : round2(g.net));
+  const ds = u === '%'
+    ? [['w', win], ['l', loss], ['b', muted]].map(([k, col]) => ({data: G.map(g => g[k]), stack: 's', backgroundColor: ctx => { const ch = ctx.chart; return a(ch.chartArea ? col : col, ctx.dataIndex, ch); }, borderRadius: 7, borderSkipped: false, barPercentage: .62, categoryPercentage: 1, borderWidth: 0, maxBarThickness: 76}))
+    : [{data: vals, backgroundColor: ctx => a(vals[ctx.dataIndex] >= 0 ? win : loss, ctx.dataIndex, ctx.chart), borderRadius: 8, borderSkipped: false, barPercentage: .58, categoryPercentage: 1, maxBarThickness: 76}];
+  const mx = u === '%' ? Math.max(1, ...G.map(g => g.ts.length)) : Math.max(0.01, ...vals.map(Math.abs));
+  // the number on each bar: win rate on top (%), or the result above / under the bar ($ / R)
+  const tags = {id: 'cfTags', afterDatasetsDraw(ch) {
+    const g = ch.ctx, A = ch.chartArea; g.save(); g.font = `800 13px ${css('--font-body') || 'sans-serif'}`; g.textAlign = 'center';
+    if (u !== '%') { g.strokeStyle = line; g.setLineDash([4, 4]); g.lineWidth = 1; const y0 = ch.scales.y.getPixelForValue(0); g.beginPath(); g.moveTo(A.left, y0); g.lineTo(A.right, y0); g.stroke(); g.setLineDash([]); }
+    G.forEach((q, i) => { if (!q.ts.length) return; const x = ch.scales.x.getPixelForValue(i); g.globalAlpha = ch.$hi == null || ch.$hi === i ? 1 : .35;
+      if (u === '%') { const top = ch.scales.y.getPixelForValue(q.ts.length); g.fillStyle = q.wr >= .5 ? win : loss; g.textBaseline = 'bottom'; g.fillText(Math.round(q.wr * 100) + ' %', x, top - 6); }
+      else { const v = vals[i], y = ch.scales.y.getPixelForValue(v); g.fillStyle = v >= 0 ? win : loss; g.textBaseline = v >= 0 ? 'bottom' : 'top'; g.fillText(u === 'R' ? fR(v) : money(v, c.cur, true).replace(/,00(?=\s)/, ''), x, v >= 0 ? y - 6 : y + 6); } });
+    g.restore(); }};
+  const ch = new Chart(cv, {type: 'bar', plugins: [tags], data: {labels: G.map(g => g.n), datasets: ds},
+    options: {responsive: true, maintainAspectRatio: false, animation: {duration: 500}, layout: {padding: {top: 24, bottom: u === '%' ? 0 : 22}},
+      scales: {x: {display: false, stacked: u === '%'}, y: {display: false, stacked: u === '%', min: u === '%' ? 0 : Math.min(0, ...vals) - mx * .06, max: u === '%' ? mx * 1.08 : Math.max(0, ...vals) + mx * .06}},
+      plugins: {legend: {display: false}, tooltip: {enabled: false}}, events: ['mousemove', 'mouseout'],
+      onHover: (e, els) => { const A = ch.chartArea; let i = null; if (e.x != null && A && e.x >= A.left && e.x <= A.right) i = Math.min(4, Math.max(0, Math.floor((e.x - A.left) / (A.width / 5)))); if (e.type === 'mouseout') i = null; cfHi(ch, i); }}});
+  ch.$hi = null; charts.push(ch);
+}
+function cfHi(ch, i) { if (ch.$hi === i) return; ch.$hi = i; ch.update('none'); const card = ch.canvas.closest('.dm-cf-card'); if (card) card.querySelectorAll('[data-cfi]').forEach(x => x.classList.toggle('dim', i != null && +x.dataset.cfi !== i)); }
+function bindConf(e) {
+  e.querySelectorAll('[data-dmcf]').forEach(b => b.addEventListener('click', () => { state.dm = {...dmState(), cfUnit: b.dataset.dmcf}; lsSet('ttr-dm', state.dm);
+    const ch = $('#dm-cf') && Chart.getChart($('#dm-cf')); if (ch) { const i = charts.indexOf(ch); if (i > -1) charts.splice(i, 1); ch.destroy(); }
+    e.querySelectorAll(':scope > :not(.ya-rs)').forEach(x => x.remove()); e.insertAdjacentHTML('afterbegin', dmConf(ctx())); dmChrome(e); bindConf(e); drawConf(ctx()); }));
+  e.querySelectorAll('[data-cfi]').forEach(x => { x.addEventListener('mouseenter', () => { const ch = $('#dm-cf') && Chart.getChart($('#dm-cf')); if (ch) cfHi(ch, +x.dataset.cfi); }); x.addEventListener('mouseleave', () => { const ch = $('#dm-cf') && Chart.getChart($('#dm-cf')); if (ch) cfHi(ch, null); }); });
+}
 // a card shown again (after 👁): its buttons and its chart
 function dmMount(e, k) {
   const c = ctx(); if (k.startsWith('dn-')) e.dataset.dn = k.slice(3);
@@ -5161,6 +5234,7 @@ function dmMount(e, k) {
     yaScWire('dmbal'); drawBal(c);
   } else if (k === 'cal') { bindCal(); if (e.classList.contains('dm-big')) cbWire(e); }
   else if (k === 'as') bindAssets();
+  else if (k === 'cf') { bindConf(e); drawConf(c); }
   else { bindDonuts([k.slice(3)]); drawDonut(c, k.slice(3)); }
   dmChrome(e);
 }
@@ -6479,6 +6553,7 @@ function yaGFlow(list) {
 }
 // a card left out of the list is hidden (a « Vue » can show only some cards)
 const yaGFix = list => {
+  if (YB().id === 'dm') list = (list || []).map(g => g && g.k === 'as' ? {...g, k: 'cf'} : g);
   const ok = (list || []).filter((g, i, a) => g && YB().cards.includes(g.k) && a.findIndex(q => q && q.k === g.k) === i).map(g => {
     const w = Math.min(YA_GW[1], Math.max(YA_GW[0], Math.round(+g.w) || 50)), h = Math.min(YA_GH[1], Math.max(yaGhMin(g.k), Math.round(+g.h) || 78));
     return {k: g.k, x: Math.min(100 - w, Math.max(0, Math.round(+g.x) || 0)), y: Math.max(0, Math.round(+g.y) || 0), w, h};

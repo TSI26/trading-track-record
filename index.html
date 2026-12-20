@@ -1202,7 +1202,12 @@ button.cb-t:hover{transform:translateX(4px);background:color-mix(in srgb,var(--f
 .dm-cf-card:not(.dm-big) .cf-ins{display:none}
 .m-phone .dm-box.k-cf,.dm-cf-card .dm-box.k-cf{min-height:200px}
 /* ⭐ Confiance, big */
-.dm-big.dm-cf-card .dm-box.k-cf{flex:none;height:270px;min-height:0}
+.dm-big.dm-cf-card .dm-box.k-cf{flex:1;height:auto;min-height:0}
+.dm-big.dm-cf-card .yx-stats{margin:0 0 12px}
+.dm-big.dm-cf-card .cf-ins{flex:none}
+.cf-lb{font-style:normal;font-size:12px;color:var(--muted);font-weight:600}
+.cf-be{color:var(--muted)}
+
 .dm-big.dm-cf-card .cf-xs>div{cursor:pointer}
 .cf-side{margin-top:16px;height:440px;min-height:0}
 .cf-side .cb-top2{flex:none}
@@ -5202,15 +5207,15 @@ function dmConf(c, big) {
     ins = lo.length && l2 < 0 ? `Tes trades à <b>1–2 étoiles</b> t’ont coûté <b>${f(l2)}</b> ce mois. Sans eux, ton mois serait à <b>${f(all - l2)}</b>.`
       : hi.length ? `Tes trades à <b>4–5 étoiles</b> t’ont ${h2 >= 0 ? 'rapporté' : 'coûté'} <b>${f(h2)}</b> ce mois${lo.length ? `, ceux à 1–2 étoiles <b>${f(l2)}</b>` : ''}.`
       : `Tes trades à <b>3 étoiles</b> t’ont ${tot(list) >= 0 ? 'rapporté' : 'coûté'} <b>${f(tot(list))}</b> ce mois.`; }
-  return head + `<div class="dm-box k-cf"><canvas id="dm-cf"></canvas></div><div class="cf-xs">${xs}</div>` + (big ? `<div class="cb-side cf-side" id="cf-side" data-ins="${esc(ins)}"></div>` : '');
+  return head + (big ? yaScHtml('dmcf') : '') + `<div class="dm-box k-cf"><canvas id="dm-cf"></canvas></div><div class="cf-xs">${xs}</div>` + (big ? `<p class="cf-ins">💡 ${ins}</p>` : '');
 }
 function drawConf(c) {
   const cv = $('#dm-cf'); if (!cv) return; const old = Chart.getChart(cv); if (old) { const i = charts.indexOf(old); if (i > -1) charts.splice(i, 1); old.destroy(); }
   const u = cfUnit(c), {G} = cfGroups(c), win = css('--win'), loss = css('--loss'), muted = css('--muted'), fg = css('--fg'), line = css('--line-2');
-  const a = (col, i, ch) => ch.$hi == null || ch.$hi === i ? col : col + '55';
+  const a = (col, i, ch, sg) => (ch.$hi == null || ch.$hi === i) && !(ch.$hi === i && ch.$seg && sg && ch.$seg !== sg) ? col : col + '55';
   const vals = G.map(g => u === 'R' ? round2(g.r) : round2(g.net));
   const ds = u === '%'
-    ? [['w', win], ['l', loss], ['b', muted]].map(([k, col]) => ({data: G.map(g => g[k]), stack: 's', backgroundColor: ctx => { const ch = ctx.chart; return a(ch.chartArea ? col : col, ctx.dataIndex, ch); }, borderRadius: 7, borderSkipped: false, barPercentage: .62, categoryPercentage: 1, borderWidth: 0, maxBarThickness: 76}))
+    ? [['w', win, 'win'], ['l', loss, 'loss'], ['b', muted, 'be']].map(([k, col, sg]) => ({data: G.map(g => g[k]), stack: 's', backgroundColor: ctx => a(col, ctx.dataIndex, ctx.chart, sg), hoverBackgroundColor: ctx => a(col, ctx.dataIndex, ctx.chart, sg), borderRadius: 7, borderSkipped: false, barPercentage: .62, categoryPercentage: 1, borderWidth: 0, maxBarThickness: 76}))
     : [{data: vals, backgroundColor: ctx => a(vals[ctx.dataIndex] >= 0 ? win : loss, ctx.dataIndex, ctx.chart), borderRadius: 8, borderSkipped: false, barPercentage: .58, categoryPercentage: 1, maxBarThickness: 76}];
   const mx = u === '%' ? Math.max(1, ...G.map(g => g.ts.length)) : Math.max(0.01, ...vals.map(Math.abs));
   // the number on each bar: win rate on top (%), or the result above / under the bar ($ / R)
@@ -5224,58 +5229,34 @@ function drawConf(c) {
   const ch = new Chart(cv, {type: 'bar', plugins: [tags], data: {labels: G.map(g => g.n), datasets: ds},
     options: {responsive: true, maintainAspectRatio: false, animation: {duration: 500}, layout: {padding: {top: 24, bottom: u === '%' ? 0 : 22}},
       scales: {x: {display: false, stacked: u === '%'}, y: {display: false, stacked: u === '%', min: u === '%' ? 0 : Math.min(0, ...vals) - mx * .06, max: u === '%' ? mx * 1.08 : Math.max(0, ...vals) + mx * .06}},
-      plugins: {legend: {display: false}, tooltip: {enabled: false}}, events: ['mousemove', 'mouseout', 'click'],
+      plugins: {legend: {display: false}, tooltip: {enabled: false}}, events: ['mousemove', 'mouseout'],
       onHover: (e, els) => { const A = ch.chartArea; let i = null; if (e.x != null && A && e.x >= A.left && e.x <= A.right && e.y >= A.top - 24 && e.y <= A.bottom + 4) i = Math.min(4, Math.max(0, Math.floor((e.x - A.left) / (A.width / 5)))); if (e.type === 'mouseout') i = null;
         let seg = null; if (i != null && u === '%') { const hit = ch.getElementsAtEventForMode(e.native, 'point', {intersect: true}, false)[0]; if (hit) seg = ['win', 'loss', 'be'][hit.datasetIndex]; }
-        cfHi(ch, i, seg); },
-      onClick: (e) => { const A = ch.chartArea; if (!A || e.x < A.left || e.x > A.right) return; cfLockTo(Math.min(4, Math.max(0, Math.floor((e.x - A.left) / (A.width / 5))))); }}});
+        cfHi(ch, i, seg); }}});
   ch.$hi = null; charts.push(ch);
+  if ($('#ysc-dmcf')) {
+    const all = G.flatMap(g => g.ts), S = (q, v, cl) => yaScSet('dmcf', q, v, cl);
+    YA_SC.dmcf.fill = (i, seg) => { const g = i == null ? null : G[i]; let ts = g ? g.ts : all; if (seg) ts = ts.filter(t => t.res === seg);
+      const w = ts.filter(t => t.res === 'win').length, l = ts.filter(t => t.res === 'loss').length, b = ts.length - w - l, net = ts.reduce((a, t) => a + t.net, 0), r = ts.reduce((a, t) => a + (t.rReal || 0), 0), rt = ts.reduce((a, t) => a + (t.rTrade || 0), 0);
+      const cnt = {}; ts.forEach(t => { cnt[t.asset] = (cnt[t.asset] || 0) + 1; }); const top = Object.entries(cnt).sort((x, y) => y[1] - x[1])[0], tt = top && ts.find(t => t.asset === top[0]);
+      S('lvl', g ? `${STARS(g.n)} <em class="cf-lb">${CONF_LABELS[g.n]}${seg ? ' · ' + (seg === 'win' ? 'gagnés' : seg === 'loss' ? 'perdus' : 'BE') : ''}</em>` : `<em class="cf-lb">Tous les niveaux</em>`);
+      S('n', `${ts.length} trade${ts.length > 1 ? 's' : ''}`); S('wr', ts.length ? Math.round(w / ts.length * 100) + ' %' : '—', ts.length ? (w / ts.length >= .5 ? 'pos' : 'neg') : '');
+      S('wlb', `<span class="pos">${w}</span> / <span class="neg">${l}</span> / <span class="cf-be">${b}</span>`);
+      S('cur', c.cur ? money(net, c.cur, true) : '—', sgnCls(net)); S('r', fR(r), sgnCls(r)); S('rt', fRT(rt), sgnCls(rt));
+      S('asset', tt ? `${classOf(tt.asset_class).emoji} ${esc(tt.asset)} <em class="cf-lb">· ${top[1]}</em>` : '—'); };
+    YA_SC.dmcf.fixN = 5; YA_SC.dmcf.fixArgs = [[null], ...[0, 1, 2, 3, 4].flatMap(i => [[i], [i, 'win'], [i, 'loss'], [i, 'be']])]; scFix('dmcf');
+  }
 }
 function cfHi(ch, i, seg = null) {
-  if (state.cfLock != null && ch.canvas.closest('.dm-big')) { i = state.cfLock; }
-  const same = ch.$hi === i; ch.$hi = i; if (!same) ch.update('none');
+  const same = ch.$hi === i && ch.$seg === seg; ch.$hi = i; ch.$seg = seg; if (!same) ch.update('none');
   const card = ch.canvas.closest('.dm-cf-card'); if (card) card.querySelectorAll('[data-cfi]').forEach(x => x.classList.toggle('dim', i != null && +x.dataset.cfi !== i));
-  if (card && card.classList.contains('dm-big')) { if (!same) cfShow(i); cfSeg(state.cfLock != null ? null : seg); }
+  if (card && card.classList.contains('dm-big') && YA_SC.dmcf.fill) YA_SC.dmcf.fill(i, seg);
 }
-// the big window: the cards and the trades of the level under the mouse
-function cfSideHtml(c, i) {
-  const {list, G} = cfGroups(c), g = i == null ? null : G[i], ts = (g ? g.ts : list).slice().sort(chrono), lock = i != null && state.cfLock === i ? cbLockSvg(state.cfLockAnim ? ' in' : '') : ''; state.cfLockAnim = false;
-  const side = $('#cf-side');
-  const hero = g ? `<div class="cb-hero"><small>NIVEAU DE CONFIANCE</small><div class="cb-hero-m"><h2 class="cf-h2">${STARS(g.n)}</h2><p>${CONF_LABELS[g.n]} · ${g.n} étoile${g.n > 1 ? 's' : ''}</p></div>${lock}</div>`
-    : `<div class="cb-hero"><small>TOUS LES NIVEAUX</small><div class="cb-hero-m"><h2>⭐ <span>Confiance</span></h2><p>${list.length} trade${list.length > 1 ? 's' : ''} noté${list.length > 1 ? 's' : ''} en étoiles</p></div></div>`;
-  const net = ts.reduce((a, t) => a + t.net, 0), r = ts.reduce((a, t) => a + (t.rReal || 0), 0), rt = ts.reduce((a, t) => a + (t.rTrade || 0), 0);
-  const st = (l, v, cl = '') => `<div class="cb-st"><small>${l}</small><b class="num ${cl}">${v}</b></div>`;
-  const sts = ts.length ? `<div class="cb-sts">${cbGauge(ts)}${c.cur ? st('💵 Résultat', money(net, c.cur, true), sgnCls(net)) : ''}${st('🎯 R réel', fR(r), sgnCls(r))}${st('📐 R / Trade', fRT(rt), sgnCls(rt))}</div>` : '';
-  const ins = !g && side && side.dataset.ins ? `<p class="cf-ins">💡 ${side.dataset.ins}</p>` : '';
-  if (!ts.length) return `<div class="cb-top2">${hero}</div><p class="cb-none">Aucun trade à ${g.n} étoile${g.n > 1 ? 's' : ''} sur cette période.</p>`;
-  const sess = id => { const x = SESSIONS.find(q => q.id === id); return x ? `${x.emoji} ${x.name}` : '—'; }, hold = id => { const x = HOLDINGS.find(q => q.id === id); return x ? `${x.emoji} ${x.name}` : '—'; };
-  const cell = (v, cl = '') => `<span class="${cl}">${v}</span>`;
-  return `<div class="cb-top2">${hero}${sts}</div>${ins}<div class="cb-list cfl"><div class="cb-hd">${['Date', 'Actif', 'Sens', 'Résultat', 'R réel', 'R / Trade', g ? 'Session' : 'Étoiles', 'Style'].map(x => `<span>${x}</span>`).join('')}</div><div class="cfl-in">${ts.map((t, k) => `<button type="button" class="cb-t ${t.res === 'win' ? 'pos' : t.res === 'loss' ? 'neg' : 'flat'}" style="--i:${Math.min(k, 8)}" data-cbt="${t.id}" data-res="${t.res}" data-tip="Ouvrir la fiche du trade">`
-    + cell(`${dLong(t.date)}${t.time ? ' · ' + t.time : ''}`, 'cb-mu') + cell(`${classOf(t.asset_class).emoji} ${esc(t.asset)}`, 'cb-b') + cell(`<i class="${t.side === 'short' ? 'sh' : 'lg'}">${t.side === 'short' ? 'Short' : 'Long'}</i>`)
-    + cell(money(t.net, accCur(c, t.account_id), true), 'num ' + sgnCls(t.net)) + cell(fR(t.rReal), 'num ' + sgnCls(t.rReal)) + cell(fRT(t.rTrade), 'num ' + sgnCls(t.rTrade)) + cell(g ? sess(t.session) : STARS(t.conf)) + cell(hold(t.hold)) + '</button>').join('')}</div></div>`;
-}
-function cfShow(i, anim = true) { const side = $('#cf-side'); if (!side) return; if (side.$key === i && side.$done) return; side.$key = i; side.$done = true; side.innerHTML = cfSideHtml(ctx(), i); side.classList.toggle('anim', anim); }
-// hovering the green (or red) part of a bar: the other trades of the level go dim
-function cfSeg(seg) { const side = $('#cf-side'); if (!side) return; side.querySelectorAll('.cfl-in .cb-t').forEach(x => x.classList.toggle('dim', !!seg && x.dataset.res !== seg)); }
-function cfLockTo(i) {
-  const side = $('#cf-side'); if (!side) return; const ch = $('#dm-cf') && Chart.getChart($('#dm-cf'));
-  if (state.cfLock === i) { state.cfLock = null; const lk = side.querySelector('.cb-lk'); if (lk) { lk.classList.remove('in'); lk.classList.add('out'); setTimeout(() => lk.remove(), 650); } return; }
-  state.cfLock = i; const hero = side.$key === i && side.querySelector('.cb-hero');
-  if (hero) { const old = hero.querySelector('.cb-lk'); if (old) old.remove(); hero.insertAdjacentHTML('beforeend', cbLockSvg(' in')); } else { state.cfLockAnim = true; side.$done = false; cfShow(i, false); }
-  if (ch) cfHi(ch, i);
-}
-function cfWire(card) {
-  const side = card.querySelector('#cf-side'); if (!side || side.$w) return; side.$w = true;
-  side.addEventListener('click', e => { const b = e.target.closest('[data-cbt]'); if (b) { const id = b.dataset.cbt; setTimeout(() => openFiche(id, 'dash', 'dm:cf'), 0); } });
-  card.querySelectorAll('[data-cfi]').forEach(x => x.addEventListener('click', () => cfLockTo(+x.dataset.cfi)));
-  // one height for the side: the one with 6 rows of trades (the rows scroll inside when there are more)
-  const ch = $('#dm-cf') && Chart.getChart($('#dm-cf'));
-  side.$done = false; cfShow(state.cfLock != null ? state.cfLock : null, false); if (ch && state.cfLock != null) cfHi(ch, state.cfLock);
-}
+function cfWire(card) { yaScWire('dmcf'); }
 function bindConf(e) {
   e.querySelectorAll('[data-dmcf]').forEach(b => b.addEventListener('click', () => { state.dm = {...dmState(), cfUnit: b.dataset.dmcf}; lsSet('ttr-dm', state.dm);
     const ch = $('#dm-cf') && Chart.getChart($('#dm-cf')); if (ch) { const i = charts.indexOf(ch); if (i > -1) charts.splice(i, 1); ch.destroy(); }
-    const big = e.classList.contains('dm-big'); e.querySelectorAll(':scope > :not(.ya-rs)').forEach(x => x.remove()); e.insertAdjacentHTML('afterbegin', dmConf(ctx(), big)); dmChrome(e); bindConf(e); drawConf(ctx()); if (big) cfWire(e); }));
+    const big = e.classList.contains('dm-big'); e.querySelectorAll(':scope > :not(.ya-rs)').forEach(x => x.remove()); e.insertAdjacentHTML('afterbegin', dmConf(ctx(), big)); dmChrome(e); bindConf(e); if (big) cfWire(e); drawConf(ctx()); }));
   e.querySelectorAll('[data-cfi]').forEach(x => { x.addEventListener('mouseenter', () => { const ch = $('#dm-cf') && Chart.getChart($('#dm-cf')); if (ch) cfHi(ch, +x.dataset.cfi); }); x.addEventListener('mouseleave', () => { const ch = $('#dm-cf') && Chart.getChart($('#dm-cf')); if (ch) cfHi(ch, null); }); });
 }
 // a card shown again (after 👁): its buttons and its chart
@@ -5334,7 +5315,7 @@ function dmOpenX(k) {
   const root = document.createElement('div'); root.id = 'dmx-root'; root.className = 'yx-back dmx-back';
   root.innerHTML = `<div class="dmx-win" id="dmx-win"><button type="button" class="dmx-close" data-dmxclose aria-label="Fermer" data-tip="Fermer">✕</button></div>`;
   document.body.appendChild(root); document.body.classList.add('yx-open');
-  const win = root.firstElementChild; if (!['pl', 'bal'].includes(k)) win.classList.add('fit'); if (k.startsWith('dn-')) win.classList.add('narrow'); card.$css = card.style.cssText; card.style.cssText = ''; card.classList.add('dm-big'); win.appendChild(card);
+  const win = root.firstElementChild; if (!['pl', 'bal', 'cf'].includes(k)) win.classList.add('fit'); if (k.startsWith('dn-')) win.classList.add('narrow'); card.$css = card.style.cssText; card.style.cssText = ''; card.classList.add('dm-big'); win.appendChild(card);
   dmRedraw(card, k, true);
   const b = win.getBoundingClientRect();
   win.style.transformOrigin = 'top left'; win.style.transform = `translate(${a.left - b.left}px, ${a.top - b.top}px) scale(${a.width / b.width}, ${a.height / b.height})`; win.style.opacity = '.4';
@@ -6113,6 +6094,8 @@ const YA_SC = {
   ca: {key: 'caCards', defs: [['d', '📅 Jour'], ['v', '💵 Résultat'], ['n', '🔢 Trades']]},
   cal: {key: 'calCards', defs: [['d', '📅 Jour'], ['v', '💵 Résultat'], ['n', '🔢 Trades']]},
   // 📅 monthly page, enlarged
+  dmcf: {dm: true, key: 'cfCards', defs: [['lvl', '⭐ Niveau'], ['n', '🔢 Trades'], ['wr', '🏆 Win rate'], ['cur', '💵 Résultat'], ['r', '🎯 R réel'], ['rt', '📐 R / Trade']],
+    vis: k => k !== 'cur' || !!ctx().cur},
   dmpl: {dm: true, key: 'plCards2', defs: [['num', '#️⃣ Trade'], ['date', '📅 Date'], ['asset', '🧩 Actif'], ['cur', '💵 Montant'], ['r', '🎯 R réel'], ['rt', '📐 R / Trade']],
     vis: k => dmPlUnit(ctx()) === 'R' ? !['r', 'rt'].includes(k) : k !== 'cur'},
   dmbal: {dm: true, key: 'balCards2', defs: [['num', '#️⃣ Trade'], ['date', '📅 Date'], ['asset', '🧩 Actif'], ['bal', '💰 Solde'], ['cur', '💵 Perf. $'], ['r', '🎯 Perf. R'], ['rt', '📐 R / Trade']],
@@ -6160,7 +6143,8 @@ function scFix(id) {
   const D = YA_SC[id], row = $('#ysc-' + id); if (!row || !D.fill) return;
   const cards = [...row.querySelectorAll('.yx-st')], w = cards.map(() => 0);
   cards.forEach(x => { x.style.minWidth = ''; });
-  for (let i = 0; i < (D.fixN || 0); i++) { D.fill(i); cards.forEach((x, k) => { w[k] = Math.max(w[k], x.offsetWidth); }); }
+  const runs = D.fixArgs || Array.from({length: D.fixN || 0}, (_, i) => [i]);
+  for (const a of runs) { D.fill(...a); cards.forEach((x, k) => { w[k] = Math.max(w[k], x.offsetWidth); }); }
   cards.forEach((x, k) => { if (w[k]) x.style.minWidth = w[k] + 'px'; });
   D.fill(null);
 }

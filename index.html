@@ -2329,6 +2329,8 @@ const monthShort = (y, m) => new Date(y, m, 1).toLocaleDateString('fr-FR', {mont
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const round2 = n => Math.round((n + Number.EPSILON) * 100) / 100;
 const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+// the horizontal lines of the charts: lighter than the card borders
+const gridLine = () => { const l = css('--line'); return /^#[0-9a-f]{6}$/i.test(l) ? l + '73' : l; };
 const lsGet = (k, f) => { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : f; } catch { return f; } };
 const lsSet = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 const parseNum = s => { const v = parseFloat(String(s ?? '').replace(/\s/g, '').replace(',', '.').replace('−', '-')); return isFinite(v) ? v : NaN; };
@@ -3302,7 +3304,7 @@ function baseOpts(c) {
     plugins: {legend: {display: false}, tooltip: {backgroundColor: css('--surface-2'), borderColor: line, borderWidth: 1, titleColor: css('--fg'), bodyColor: css('--fg'), padding: 10, bodyFont: {family: "'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif", size: 12}, titleFont: {family: "'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif", size: 12, weight: '600'}}},
     scales: {
       x: {grid: {display: false}, ticks: {color: muted, font, maxRotation: 0, autoSkip: true, maxTicksLimit: 8}, border: {color: line}},
-      y: {grid: {color: line}, border: {display: false}, ticks: {color: muted, font, callback: v => fVshort(v, c), maxTicksLimit: 6}}
+      y: {grid: {color: gridLine()}, border: {display: false}, ticks: {color: muted, font, callback: v => fVshort(v, c), maxTicksLimit: 6}}
     }
   };
 }
@@ -5762,7 +5764,7 @@ const YX_CURVES = ['eq', 'dd', 'pa'];
 const yxStatsHost = () => { const L = state.yaL; if (!L) return null; return YX_CURVES.includes(L.base) ? L.base : L.rows.flat().find(k => YX_CURVES.includes(k)) || null; };
 function yxStatsHtml(c) {
   const L = state.yaL; if (!L || !L.rows.flat().some(k => YX_CURVES.includes(k))) return '';
-  const st = yaState(), h = st.hov, ord = st.hovOrder || [], rank = k => { const i = ord.indexOf(k); return i < 0 ? 99 + YA_HOV.findIndex(x => x[0] === k) : i; };
+  const st = yaState(), h = st.hov, ord = yaHovFull(st.hovOrder), rank = k => ord.indexOf(k);
   // 📐 R / Trade: only when the P&L par trade shows its R/Trade line (in R) — on unless removed
   const rtOk = L.rows.flat().includes('pa') && yaU(c, st.plUnit) === 'R' && !(st.plHide || {}).rt, isOn = k => k === 'rt' ? rtOk && h.rt !== false : h[k];
   const all = [...YA_HOV].sort((a, b) => rank(a[0]) - rank(b[0])), on = all.filter(([k]) => isOn(k)), off = YA_HOV.filter(([k]) => !isOn(k) && (k !== 'rt' || rtOk));
@@ -5792,7 +5794,7 @@ function yxStatsWire() {
     card.addEventListener('dragend', () => {
       card.classList.remove('dragging'); drag = null;
       const order = [...row.querySelectorAll('.yx-st')].map(x => x.dataset.st), s0 = yaState();
-      if (JSON.stringify(order) !== JSON.stringify((s0.hovOrder || []).filter(k => s0.hov[k]))) { { const ord0 = s0.hovOrder || [], full = [...ord0.filter(k => YA_HOV.some(x => x[0] === k)), ...YA_HOV.map(x => x[0]).filter(k => !ord0.includes(k))]; yaSave({hovOrder: mergeOrder(full, order)}); } if (state.yaL && state.yaL.id) yxBarOnly(); }
+      if (JSON.stringify(order) !== JSON.stringify((s0.hovOrder || []).filter(k => s0.hov[k]))) { { yaSave({hovOrder: mergeOrder(yaHovFull(s0.hovOrder), order)}); } if (state.yaL && state.yaL.id) yxBarOnly(); }
     });
   });
   row.addEventListener('dragover', e => {
@@ -5803,6 +5805,12 @@ function yxStatsWire() {
     row.insertBefore(drag, after ? over.nextSibling : over);
     first.forEach(([x, l]) => { const d = l - x.getBoundingClientRect().left; if (d && x !== drag) { x.animate([{transform: `translateX(${d}px)`}, {transform: 'none'}], {duration: 180, easing: 'ease-out'}); } });
   });
+}
+// the full order of the cards: the saved one, and a card it does not know yet goes next to its usual neighbour (📐 R / Trade just before 🎯 Trade R)
+function yaHovFull(saved) {
+  const ks = YA_HOV.map(x => x[0]), out = (saved || []).filter((k, i, a) => ks.includes(k) && a.indexOf(k) === i);
+  ks.forEach((k, i) => { if (out.includes(k)) return; const nx = ks.slice(i + 1).find(q => out.includes(q)); if (nx) out.splice(out.indexOf(nx), 0, k); else out.push(k); });
+  return out;
 }
 function yxStatsFill(i, ser, c) {
   ser = ser || yaCh.xser; c = c || ctx(); if (!ser || !$('#yx-stats')) return;
@@ -5986,14 +5994,14 @@ function yaDrawCurves(c, pre, k) {
   const movs = u === 'cur' && L.movs ? P.map((p, i) => ({i, v: p.mov})).filter(m => m.v) : [];
   if (cv) { yaCh[K.eq] = new Chart(cv, {type: 'line', plugins: [yaCross, yaMarks], data: {labels, datasets: [{data: vals, borderColor: fg, borderWidth: 2.4, tension: 0.32, cubicInterpolationMode: 'monotone', pointRadius: 0,
       fill: {target: {value: base}, above: win + '24', below: loss + '2e'}}]},
-    options: {...common, scales: {x: xShown, y: {grid: {color: line}, border: {display: false}, afterFit: yFit, ticks: {color: muted, font, maxTicksLimit: 6, callback: v => yaFmt0(v, u, c)}}},
+    options: {...common, scales: {x: xShown, y: {grid: {color: gridLine()}, border: {display: false}, afterFit: yFit, ticks: {color: muted, font, maxTicksLimit: 6, callback: v => yaFmt0(v, u, c)}}},
       plugins: {legend: {display: false}, tooltip: {enabled: false}, yaCross: {bounds: seps, dot: i => vals[i] >= base ? win : loss, tag: i => ({x: xTag(i), v: vals[i], y: u === 'cur' ? money(vals[i], c.cur) : yaFmt(vals[i], u, c)})},
         yaMarks: {glow: fg + '40', base: null, movs, mark: null, end: vals[vals.length - 1] >= base ? win : loss}}}});
   charts.push(yaCh[K.eq]); }
   const wi = dds.reduce((b, v, i) => v < dds[b] ? i : b, 0);
   if (dv) { yaCh[K.dd] = new Chart(dv, {type: 'line', plugins: [yaCross, yaMarks], data: {labels, datasets: [{data: dds, borderColor: loss, borderWidth: 1.6, tension: 0.3, cubicInterpolationMode: 'monotone', pointRadius: 0, fill: {target: 'origin', below: loss + '30', above: 'transparent'}}]},
     options: {...common, layout: {padding: {top: 4, right: 12, left: 0}}, scales: {x: xShown,
-      y: {max: 0, grid: {color: line}, border: {display: false}, afterFit: yFit, ticks: {color: muted, font, maxTicksLimit: 3, callback: v => yaFmt0(v, du, c)}}},
+      y: {max: 0, grid: {color: gridLine()}, border: {display: false}, afterFit: yFit, ticks: {color: muted, font, maxTicksLimit: 3, callback: v => yaFmt0(v, du, c)}}},
       plugins: {legend: {display: false}, tooltip: {enabled: false}, yaCross: {bounds: seps, dot: () => loss, tag: i => ({x: xTag(i), v: dds[i], y: yaFmt(dds[i], du, c)})}, yaMarks: {mark: dds[wi] < 0 ? {i: wi, txt: `Pire · ${yaFmt(dds[wi], du, c)}`, color: loss, below: true} : null}}}});
   charts.push(yaCh[K.dd]); }
   // P&L of each trade, in the slot of its point on the curve (slot 0 = the start, no bar)
@@ -6014,7 +6022,7 @@ function yaDrawCurves(c, pre, k) {
       {type: 'bar', data: barV, backgroundColor: x => { const p = P[x.dataIndex], h = x.chart.$hi, col = p && p.t ? colOf(p.t) : muted; return h == null || h === x.dataIndex ? col : col + '50'; }, borderRadius: P.length > 120 ? 1 : 3, maxBarThickness: 30, categoryPercentage: .82, barPercentage: .9, order: 2},
       {type: 'scatter', data: rts, hidden: !showRt, pointStyle: 'line', pointRadius: tick, borderColor: fg, borderWidth: 2.2, order: 1}]},
     options: {...common, layout: {padding: {top: 6, right: 12, left: 0}}, scales: {x: {offset: true, grid: {display: false}, border: {color: line}, ticks: xTicks},
-      y: {min: lo, max: hi, grid: {color: line}, border: {display: false}, afterFit: yFit, ticks: {color: muted, font, stepSize: step, maxTicksLimit: 9, callback: v => yaFmt0(v, pu, c)}},
+      y: {min: lo, max: hi, grid: {color: gridLine()}, border: {display: false}, afterFit: yFit, ticks: {color: muted, font, stepSize: step, maxTicksLimit: 9, callback: v => yaFmt0(v, pu, c)}},
       ycum: yc},
       plugins: {legend: {display: false}, tooltip: {enabled: false}, yaCross: {bounds: seps, line: true, tag: i => ({x: xTag(i), v: barV[i], y: barV[i] == null ? '' : yaFmt(barV[i], pu, c)})}}}});
   charts.push(yaCh[K.pa]); }

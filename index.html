@@ -1235,6 +1235,7 @@ button.cb-t:hover{transform:translateX(4px);background:color-mix(in srgb,var(--f
 .yx-stats{flex-wrap:nowrap;gap:0;align-items:stretch;background:var(--bg);border:1px solid var(--line);border-left:4px solid var(--line-2);border-radius:14px;min-height:62px;transition:border-left-color .2s}
 .yx-stats:has(.yx-st b.num.pos):not(:has(.yx-st b.num.neg)){border-left-color:var(--win)}
 .yx-stats:has(.yx-st b.num.neg):not(:has(.yx-st b.num.pos)){border-left-color:var(--loss)}
+.yx-stats.t-set{border-left-color:var(--line-2)!important}.yx-stats.t-set.t-pos{border-left-color:var(--win)!important}.yx-stats.t-set.t-neg{border-left-color:var(--loss)!important}
 .yx-stats .yx-st,.ym-stats .yx-st,.ym-stats .yx-st:first-child{flex:1 1 auto;min-width:0;justify-content:center;gap:3px;padding:0 20px;border:0;border-left:1px solid color-mix(in srgb,var(--line) 75%,transparent);border-radius:0;background:transparent}
 .yx-stats .yx-st:first-child{border-left:0}
 .yx-stats.measuring .yx-st{flex:none!important}
@@ -5265,7 +5266,7 @@ function drawConf(c) {
       const w = ts.filter(t => t.res === 'win').length, l = ts.filter(t => t.res === 'loss').length, b = ts.length - w - l, net = ts.reduce((a, t) => a + t.net, 0), r = ts.reduce((a, t) => a + (t.rReal || 0), 0), rt = ts.reduce((a, t) => a + (t.rTrade || 0), 0);
       const cnt = {}; ts.forEach(t => { cnt[t.asset] = (cnt[t.asset] || 0) + 1; }); const top = Object.entries(cnt).sort((x, y) => y[1] - x[1])[0], tt = top && ts.find(t => t.asset === top[0]);
       S('lvl', g ? `${STARS(g.n)} <em class="cf-lb">${CONF_LABELS[g.n]}${seg ? ' · ' + (seg === 'win' ? 'gagnés' : seg === 'loss' ? 'perdus' : 'BE') : ''}</em>` : `<em class="cf-lb">Tous les niveaux</em>`);
-      S('n', `${ts.length} trade${ts.length > 1 ? 's' : ''}`); S('wr', ts.length ? Math.round(w / ts.length * 100) + ' %' : '—', ts.length ? (w / ts.length >= .5 ? 'pos' : 'neg') : '');
+      scTone('dmcf', seg || (r > 0.0001 ? 'win' : r < -0.0001 ? 'loss' : null)); S('n', `${ts.length} trade${ts.length > 1 ? 's' : ''}`); S('wr', ts.length ? Math.round(w / ts.length * 100) + ' %' : '—', ts.length ? (w / ts.length >= .5 ? 'pos' : 'neg') : '');
       S('wlb', `<span class="pos">${w}</span> / <span class="neg">${l}</span> / <span class="cf-be">${b}</span>`);
       S('cur', c.cur ? money(net, c.cur, true) : '—', sgnCls(net)); S('r', fR(r), sgnCls(r)); S('rt', fRT(rt), sgnCls(rt));
       S('asset', tt ? `${classOf(tt.asset_class).emoji} ${esc(tt.asset)} <em class="cf-lb">· ${top[1]}</em>` : '—'); };
@@ -5380,7 +5381,7 @@ function drawPl(c) {
   plDraw($('#dm-pl'), dmTrades(c, 'm'), dmPlUnit(c) === 'R', dmState().plHide || {}, c);
   const ch = $('#dm-pl') && Chart.getChart($('#dm-pl')); if (!ch || !$('#ysc-dmpl')) return;
   const L = ch.$list, f = YA_SC.dmpl.fill = i => { const k = i == null ? L.length - 1 : i, t = L[k]; if (!t) return;
-    yaScSet('dmpl', 'date', `${dLong(t.date)}${t.time ? ' · ' + t.time : ''}`); yaScSet('dmpl', 'num', `Trade n°${k + 1}`);
+    scTone('dmpl', t.res); yaScSet('dmpl', 'date', `${dLong(t.date)}${t.time ? ' · ' + t.time : ''}`); yaScSet('dmpl', 'num', `Trade n°${k + 1}`);
     yaScSet('dmpl', 'asset', `${classOf(t.asset_class).emoji} ${esc(t.asset)} <i class="${t.side === 'short' ? 'sh' : 'lg'}">${t.side === 'short' ? 'Short' : 'Long'}</i>`);
     yaScSet('dmpl', 'cur', money(t.net, accCur(c, t.account_id), true), sgnCls(t.net)); yaScSet('dmpl', 'r', fR(t.rReal), sgnCls(t.rReal)); yaScSet('dmpl', 'rt', fRT(t.rTrade), sgnCls(t.rTrade)); };
   ch.$onHi = f; YA_SC.dmpl.fixN = L.length; scFix('dmpl');
@@ -5469,7 +5470,7 @@ function drawBal(c) {
     charts.push(ch);
     // the mouse: the closest point (left / right), the cross lines and the cards follow it
     const fill = YA_SC.dmbal.fill = i => { if (!$('#ysc-dmbal')) return; const k = i == null ? vals.length - 1 : i, p = pts[k - 1], t = p && p.t, S = (q, v, cl) => yaScSet('dmbal', q, v, cl);
-      S('date', !p ? 'Début du mois' : `${dLong((t || p.m).date)}${t && t.time ? ' · ' + t.time : ''}`); S('num', !p ? 'Départ' : t ? `Trade n°${nums[k - 1]}` : '—');
+      scTone('dmbal', t ? t.res : null); S('date', !p ? 'Début du mois' : `${dLong((t || p.m).date)}${t && t.time ? ' · ' + t.time : ''}`); S('num', !p ? 'Départ' : t ? `Trade n°${nums[k - 1]}` : '—');
       S('asset', t ? `${classOf(t.asset_class).emoji} ${esc(t.asset)} <i class="${t.side === 'short' ? 'sh' : 'lg'}">${t.side === 'short' ? 'Short' : 'Long'}</i>` : p ? `${p.m.kind === 'depot' ? '🔷 Dépôt' : '🔶 Retrait'} ${money(p.m.kind === 'depot' ? p.m.amount : -p.m.amount, c.cur, true)}` : '—');
       S('bal', inCur ? money(vals[k], c.cur) : c.cur ? money(dmBalAt(c, from, to, t), c.cur) : '—');
       S('cur', t ? money(t.net, accCur(c, t.account_id), true) : '—', t ? sgnCls(t.net) : ''); S('r', t ? fR(t.rReal) : '—', t ? sgnCls(t.rReal) : ''); S('rt', t ? fRT(t.rTrade) : '—', t ? sgnCls(t.rTrade) : ''); };
@@ -5801,6 +5802,7 @@ function yxStatsFill(i, ser, c) {
   const P = ser.pts, p = P[i == null ? P.length - 1 : i]; if (!p) return;
   const s = yaState(), t = p.t, u = yaU(c, s.eqUnit), du = yaU(c, s.ddUnit);
   const set = (k, v, cls = '') => { const el = $('#yx-st-' + k); if (el) { el.innerHTML = v; el.className = 'num ' + cls; } };
+  scTone('yx', t ? t.res : null);
   const dd0 = t && parseD(t.date), wd = dd0 && dd0.toLocaleDateString('fr-FR', {weekday: 'long'});
   set('date', t ? `${wd.charAt(0).toUpperCase() + wd.slice(1)} ${dd0.getDate()} ${MONTHS_FR[dd0.getMonth()]}${t.time ? ' – ' + t.time.slice(0, 5) : ''}` : 'Départ');
   set('asset', t ? `${classOf(t.asset_class).emoji} ${esc(t.asset)} <i class="${t.side === 'short' ? 'sh' : 'lg'}">${t.side === 'short' ? 'Short' : 'Long'}</i>` : '—');
@@ -6142,6 +6144,8 @@ function yaScHtml(id) {
   return `<div class="yx-stats ym-stats" id="ysc-${id}">${on.map(k => `<div class="yx-st" data-st="${k}" draggable="true"><small>${L(k)}</small><b class="num" id="ysc-${id}-${k}">—</b><button type="button" class="yx-st-x" data-yscx="${id}:${k}" aria-label="Retirer cette carte">✕</button></div>`).join('')}
     ${off.length ? `<span class="yx-staddw"><button type="button" class="yx-st-add" data-yscadd="${id}" data-tip="Ajouter une carte" aria-label="Ajouter une carte">${PLUS}</button><div class="yx-stpop" id="ysc-${id}-pop" hidden>${off.map(([k, l]) => `<button type="button" data-yscon="${id}:${k}">${l}</button>`).join('')}</div></span>` : ''}</div>`;
 }
+// the colour of the line's left edge: the result of what the mouse is on (same colour as the bar)
+const scTone = (id, res) => { const r = id === 'yx' ? $('#yx-stats') : $('#ysc-' + id); if (r) { r.classList.toggle('t-pos', res === 'win'); r.classList.toggle('t-neg', res === 'loss'); r.classList.toggle('t-set', true); } };
 const yaScSet = (id, k, v, cls = '') => { const el = $(`#ysc-${id}-${k}`); if (el) { el.innerHTML = v; el.className = 'num ' + cls; } };
 function yaScWire(id) {
   const row = $('#ysc-' + id); if (!row || row.$w) return; row.$w = true; let drag = null;
@@ -6220,7 +6224,7 @@ function yaDrawMo(c, pre = '') {
     label: x => { if (x.datasetIndex === 1) return ` Cumul : ${yaFmt(x.raw, u, c)}`; const m = ms[x.dataIndex]; if (!m) return ` ${yaFmt(cum[cum.length - 1], u, c)}`; return m.n ? [` ${yaFmt(m.v, u, c)}`, ` ${m.n} trade${m.n > 1 ? 's' : ''} · ${m.wr == null ? '—' : Math.round(m.wr * 100) + ' %'} réussite`] : ' Pas de trade'; }};
   o.plugins.tooltip.filter = x => !(x.datasetIndex === 1 && casc);
   // enlarged: the figures go into the fixed cards above the chart (no floating box)
-  const fill = i => { if (!pre) return; const L = i == null ? ms.reduce((b, m, j) => m.n ? j : b, null) : i, m = ms[L], set = (k, v, cls = '') => yaScSet('mo', k, v, cls);
+  const fill = i => { if (!pre) return; const L = i == null ? ms.reduce((b, m, j) => m.n ? j : b, null) : i, m = ms[L], set = (k, v, cls = '') => yaScSet('mo', k, v, cls); if (m) scTone('mo', !m.n ? null : m.v > 0.0001 ? 'win' : m.v < -0.0001 ? 'loss' : null);
     if (L == null || L >= ms.length) { const T = cum[cum.length - 1] || 0; set('m', `Total ${s.y}`); set('v', yaFmt(T, u, c), sgnCls(T)); set('cum', yaFmt(T, u, c), sgnCls(T)); const n = ms.reduce((a, x) => a + x.n, 0); set('n', String(n)); const w = ms.reduce((a, x) => a + (x.w || 0), 0), l = ms.reduce((a, x) => a + (x.l || 0), 0); set('wr', w + l ? Math.round(w / (w + l) * 100) + ' %' : '—'); return; }
     set('m', `${MONTHS_LONG[m.m]} ${s.y}`); set('v', m.n ? yaFmt(m.v, u, c) : '—', m.n ? sgnCls(m.v) : ''); set('cum', yaFmt(cum[L], u, c), sgnCls(cum[L])); set('n', String(m.n)); set('wr', m.wr == null ? '—' : Math.round(m.wr * 100) + ' %'); };
   o.plugins.tooltip.enabled = false;
@@ -6297,7 +6301,7 @@ function yaQtWire(pre) {
   if (pre !== 'x') return; const list = $('#yx-card .yq-list'); if (!list) return;
   const pills = [...list.querySelectorAll('.yq-p[data-qi]')], last = pills.filter(p => p.dataset.yamo).pop();
   const fill = el => { const d0 = el || last; pills.forEach(p => p.classList.toggle('dim', !!el && p !== el)); if (!d0) return; const d = JSON.parse(d0.dataset.qi);
-    yaScSet('qt', 'm', d.m); yaScSet('qt', 'v', d.v, d.vc); yaScSet('qt', 'q', d.q, d.qc); yaScSet('qt', 'n', d.n); yaScSet('qt', 'wr', d.wr); };
+    scTone('qt', d.vc === 'pos' ? 'win' : d.vc === 'neg' ? 'loss' : null); yaScSet('qt', 'm', d.m); yaScSet('qt', 'v', d.v, d.vc); yaScSet('qt', 'q', d.q, d.qc); yaScSet('qt', 'n', d.n); yaScSet('qt', 'wr', d.wr); };
   pills.forEach(p => { p.addEventListener('mouseenter', () => fill(p)); p.addEventListener('mouseleave', () => fill(null)); });
   list.addEventListener('mouseleave', () => fill(null));
   YA_SC.qt.fill = () => fill(null); fill(null); yaScWire('qt');
@@ -6419,7 +6423,7 @@ function yaCalWire(pre, K = 'cal') {
   const els = [...box.querySelectorAll('[data-ci][data-yacal]')], best = box.querySelector('.best[data-ci], [data-ci][data-yacal]');
   const pick = els.slice().sort((a, b) => a.dataset.yacal < b.dataset.yacal ? 1 : -1)[0];
   const fill = el => { const t = el || pick; els.forEach(e => e.classList.toggle('dim', !!el && e !== el)); if (!t) return; const d = JSON.parse(t.dataset.ci);
-    yaScSet(K, 'd', d.d); yaScSet(K, 'v', d.v, d.vc); yaScSet(K, 'n', d.n); yaScSet(K, 'm', d.m); };
+    scTone(K, d.vc === 'pos' ? 'win' : d.vc === 'neg' ? 'loss' : null); yaScSet(K, 'd', d.d); yaScSet(K, 'v', d.v, d.vc); yaScSet(K, 'n', d.n); yaScSet(K, 'm', d.m); };
   els.forEach(e => { e.addEventListener('mouseenter', () => fill(e)); e.addEventListener('mouseleave', () => fill(null)); }); // everything comes back as soon as the mouse leaves a day
   box.addEventListener('mouseleave', () => fill(null));
   YA_SC[K].fill = () => fill(null); fill(null); yaScWire(K);

@@ -1201,6 +1201,21 @@ button.cb-t:hover{transform:translateX(4px);background:color-mix(in srgb,var(--f
 .cf-ins b{color:#f5b301}
 .dm-cf-card:not(.dm-big) .cf-ins{display:none}
 .m-phone .dm-box.k-cf,.dm-cf-card .dm-box.k-cf{min-height:200px}
+/* ⭐ Confiance, big */
+.dm-big.dm-cf-card .dm-box.k-cf{flex:none;height:270px;min-height:0}
+.dm-big.dm-cf-card .cf-xs>div{cursor:pointer}
+.cf-side{margin-top:16px;height:440px;min-height:0}
+.cf-side .cb-top2{flex:none}
+.cf-side .cf-ins{margin:0;flex:none}
+.cb-list.cfl{flex:1;min-height:0;display:flex;flex-direction:column;gap:7px}
+.cfl-in{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:7px;padding-right:4px;scrollbar-width:thin;scrollbar-color:var(--line-2) transparent}
+.cb-list.cfl .cb-hd,.cb-list.cfl .cb-t{grid-template-columns:minmax(0,1.5fr) minmax(0,1.2fr) 76px minmax(0,1fr) minmax(0,.9fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)}
+.cb-list.cfl .cb-hd{padding-right:22px}
+.cfl-in .cb-t{flex:none}
+.cfl-in .cb-t.dim{opacity:.3}
+.cf-h2 .cf-st{font-size:28px;letter-spacing:3px}
+.cf-side.anim .cb-t,.cf-side.anim .cb-hero,.cf-side.anim .cb-sts,.cf-side.anim .cf-ins{animation:cbIn .32s cubic-bezier(.2,.85,.25,1) both;animation-delay:calc(var(--i,0) * 35ms)}
+.dmx-win.fit>.dm-cf-card{overflow:hidden}
 /* 📅 the monthly cards in the grid (move, size, 👁, ⤢ on hover) */
 @media (min-width:1001px){
 .m-desk #dm-grid>.ya-mini>.dm-box,.dmx-win>.ya-mini>.dm-box{flex:1;min-height:0;height:auto}
@@ -5055,7 +5070,7 @@ function dmCardInner(c, k, big) {
       + (big ? yaScHtml('dmbal') + `<div class="ya-axgrid dm-axgrid"><div class="ya-yctl">${unitTog(c, 'dmbalunit', dmBalUnit(c))}</div>${box}<div class="ya-xctl"><div class="dm-tog" role="group">${[['trade', 'Trades'], ['date', 'Dates']].map(([v, l]) => `<button type="button" data-dmbalax="${v}" aria-pressed="${ax === v}">${l}</button>`).join('')}</div></div></div>` : box); }
   if (k === 'cal') return big ? dmCalBig(c) : dmCalendar(c);
   if (k === 'as') return dmAssets(c);
-  if (k === 'cf') return dmConf(c);
+  if (k === 'cf') return dmConf(c, big);
   return dmDonutCard(c, k.slice(3));
 }
 /* 🗓️ the calendar, enlarged: days without numbers on the left, the trades of the day under the mouse on the right */
@@ -5170,7 +5185,7 @@ function cfGroups(c) {
   return {list, none: dmTrades(c, 'm').length - list.length, G: [1, 2, 3, 4, 5].map(n => { const ts = list.filter(t => t.conf === n), w = ts.filter(t => t.res === 'win').length, l = ts.filter(t => t.res === 'loss').length;
     return {n, ts, w, l, b: ts.length - w - l, wr: ts.length ? w / ts.length : null, net: ts.reduce((a, t) => a + t.net, 0), r: ts.reduce((a, t) => a + (t.rReal || 0), 0)}; })};
 }
-function dmConf(c) {
+function dmConf(c, big) {
   const u = cfUnit(c), {list, none, G} = cfGroups(c);
   const tog = `<div class="dm-tog" role="group">${[['%', 'Win rate'], ...(c.cur ? [['cur', '$']] : []), ['R', 'R']].map(([v, l]) => `<button type="button" data-dmcf="${v}" aria-pressed="${u === v}">${l}</button>`).join('')}</div>`;
   const head = `<div class="dm-card-head"><div><h3>⭐ Confiance</h3><p>${u === '%' ? 'Win rate selon tes étoiles' : 'Ce que chaque niveau d’étoiles t’a rapporté'}${none ? ` · ${none} trade${none > 1 ? 's' : ''} sans étoiles` : ''}</p></div>${tog}</div>`;
@@ -5187,7 +5202,7 @@ function dmConf(c) {
     ins = lo.length && l2 < 0 ? `Tes trades à <b>1–2 étoiles</b> t’ont coûté <b>${f(l2)}</b> ce mois. Sans eux, ton mois serait à <b>${f(all - l2)}</b>.`
       : hi.length ? `Tes trades à <b>4–5 étoiles</b> t’ont ${h2 >= 0 ? 'rapporté' : 'coûté'} <b>${f(h2)}</b> ce mois${lo.length ? `, ceux à 1–2 étoiles <b>${f(l2)}</b>` : ''}.`
       : `Tes trades à <b>3 étoiles</b> t’ont ${tot(list) >= 0 ? 'rapporté' : 'coûté'} <b>${f(tot(list))}</b> ce mois.`; }
-  return head + `<div class="dm-box k-cf"><canvas id="dm-cf"></canvas></div><div class="cf-xs">${xs}</div><p class="cf-ins">💡 ${ins}</p>`;
+  return head + `<div class="dm-box k-cf"><canvas id="dm-cf"></canvas></div><div class="cf-xs">${xs}</div>` + (big ? `<div class="cb-side cf-side" id="cf-side" data-ins="${esc(ins)}"></div>` : '');
 }
 function drawConf(c) {
   const cv = $('#dm-cf'); if (!cv) return; const old = Chart.getChart(cv); if (old) { const i = charts.indexOf(old); if (i > -1) charts.splice(i, 1); old.destroy(); }
@@ -5209,15 +5224,58 @@ function drawConf(c) {
   const ch = new Chart(cv, {type: 'bar', plugins: [tags], data: {labels: G.map(g => g.n), datasets: ds},
     options: {responsive: true, maintainAspectRatio: false, animation: {duration: 500}, layout: {padding: {top: 24, bottom: u === '%' ? 0 : 22}},
       scales: {x: {display: false, stacked: u === '%'}, y: {display: false, stacked: u === '%', min: u === '%' ? 0 : Math.min(0, ...vals) - mx * .06, max: u === '%' ? mx * 1.08 : Math.max(0, ...vals) + mx * .06}},
-      plugins: {legend: {display: false}, tooltip: {enabled: false}}, events: ['mousemove', 'mouseout'],
-      onHover: (e, els) => { const A = ch.chartArea; let i = null; if (e.x != null && A && e.x >= A.left && e.x <= A.right) i = Math.min(4, Math.max(0, Math.floor((e.x - A.left) / (A.width / 5)))); if (e.type === 'mouseout') i = null; cfHi(ch, i); }}});
+      plugins: {legend: {display: false}, tooltip: {enabled: false}}, events: ['mousemove', 'mouseout', 'click'],
+      onHover: (e, els) => { const A = ch.chartArea; let i = null; if (e.x != null && A && e.x >= A.left && e.x <= A.right && e.y >= A.top - 24 && e.y <= A.bottom + 4) i = Math.min(4, Math.max(0, Math.floor((e.x - A.left) / (A.width / 5)))); if (e.type === 'mouseout') i = null;
+        let seg = null; if (i != null && u === '%') { const hit = ch.getElementsAtEventForMode(e.native, 'point', {intersect: true}, false)[0]; if (hit) seg = ['win', 'loss', 'be'][hit.datasetIndex]; }
+        cfHi(ch, i, seg); },
+      onClick: (e) => { const A = ch.chartArea; if (!A || e.x < A.left || e.x > A.right) return; cfLockTo(Math.min(4, Math.max(0, Math.floor((e.x - A.left) / (A.width / 5))))); }}});
   ch.$hi = null; charts.push(ch);
 }
-function cfHi(ch, i) { if (ch.$hi === i) return; ch.$hi = i; ch.update('none'); const card = ch.canvas.closest('.dm-cf-card'); if (card) card.querySelectorAll('[data-cfi]').forEach(x => x.classList.toggle('dim', i != null && +x.dataset.cfi !== i)); }
+function cfHi(ch, i, seg = null) {
+  if (state.cfLock != null && ch.canvas.closest('.dm-big')) { i = state.cfLock; }
+  const same = ch.$hi === i; ch.$hi = i; if (!same) ch.update('none');
+  const card = ch.canvas.closest('.dm-cf-card'); if (card) card.querySelectorAll('[data-cfi]').forEach(x => x.classList.toggle('dim', i != null && +x.dataset.cfi !== i));
+  if (card && card.classList.contains('dm-big')) { if (!same) cfShow(i); cfSeg(state.cfLock != null ? null : seg); }
+}
+// the big window: the cards and the trades of the level under the mouse
+function cfSideHtml(c, i) {
+  const {list, G} = cfGroups(c), g = i == null ? null : G[i], ts = (g ? g.ts : list).slice().sort(chrono), lock = i != null && state.cfLock === i ? cbLockSvg(state.cfLockAnim ? ' in' : '') : ''; state.cfLockAnim = false;
+  const side = $('#cf-side');
+  const hero = g ? `<div class="cb-hero"><small>NIVEAU DE CONFIANCE</small><div class="cb-hero-m"><h2 class="cf-h2">${STARS(g.n)}</h2><p>${CONF_LABELS[g.n]} · ${g.n} étoile${g.n > 1 ? 's' : ''}</p></div>${lock}</div>`
+    : `<div class="cb-hero"><small>TOUS LES NIVEAUX</small><div class="cb-hero-m"><h2>⭐ <span>Confiance</span></h2><p>${list.length} trade${list.length > 1 ? 's' : ''} noté${list.length > 1 ? 's' : ''} en étoiles</p></div></div>`;
+  const net = ts.reduce((a, t) => a + t.net, 0), r = ts.reduce((a, t) => a + (t.rReal || 0), 0), rt = ts.reduce((a, t) => a + (t.rTrade || 0), 0);
+  const st = (l, v, cl = '') => `<div class="cb-st"><small>${l}</small><b class="num ${cl}">${v}</b></div>`;
+  const sts = ts.length ? `<div class="cb-sts">${cbGauge(ts)}${c.cur ? st('💵 Résultat', money(net, c.cur, true), sgnCls(net)) : ''}${st('🎯 R réel', fR(r), sgnCls(r))}${st('📐 R / Trade', fRT(rt), sgnCls(rt))}</div>` : '';
+  const ins = !g && side && side.dataset.ins ? `<p class="cf-ins">💡 ${side.dataset.ins}</p>` : '';
+  if (!ts.length) return `<div class="cb-top2">${hero}</div><p class="cb-none">Aucun trade à ${g.n} étoile${g.n > 1 ? 's' : ''} sur cette période.</p>`;
+  const sess = id => { const x = SESSIONS.find(q => q.id === id); return x ? `${x.emoji} ${x.name}` : '—'; }, hold = id => { const x = HOLDINGS.find(q => q.id === id); return x ? `${x.emoji} ${x.name}` : '—'; };
+  const cell = (v, cl = '') => `<span class="${cl}">${v}</span>`;
+  return `<div class="cb-top2">${hero}${sts}</div>${ins}<div class="cb-list cfl"><div class="cb-hd">${['Date', 'Actif', 'Sens', 'Résultat', 'R réel', 'R / Trade', g ? 'Session' : 'Étoiles', 'Style'].map(x => `<span>${x}</span>`).join('')}</div><div class="cfl-in">${ts.map((t, k) => `<button type="button" class="cb-t ${t.res === 'win' ? 'pos' : t.res === 'loss' ? 'neg' : 'flat'}" style="--i:${Math.min(k, 8)}" data-cbt="${t.id}" data-res="${t.res}" data-tip="Ouvrir la fiche du trade">`
+    + cell(`${dLong(t.date)}${t.time ? ' · ' + t.time : ''}`, 'cb-mu') + cell(`${classOf(t.asset_class).emoji} ${esc(t.asset)}`, 'cb-b') + cell(`<i class="${t.side === 'short' ? 'sh' : 'lg'}">${t.side === 'short' ? 'Short' : 'Long'}</i>`)
+    + cell(money(t.net, accCur(c, t.account_id), true), 'num ' + sgnCls(t.net)) + cell(fR(t.rReal), 'num ' + sgnCls(t.rReal)) + cell(fRT(t.rTrade), 'num ' + sgnCls(t.rTrade)) + cell(g ? sess(t.session) : STARS(t.conf)) + cell(hold(t.hold)) + '</button>').join('')}</div></div>`;
+}
+function cfShow(i, anim = true) { const side = $('#cf-side'); if (!side) return; if (side.$key === i && side.$done) return; side.$key = i; side.$done = true; side.innerHTML = cfSideHtml(ctx(), i); side.classList.toggle('anim', anim); }
+// hovering the green (or red) part of a bar: the other trades of the level go dim
+function cfSeg(seg) { const side = $('#cf-side'); if (!side) return; side.querySelectorAll('.cfl-in .cb-t').forEach(x => x.classList.toggle('dim', !!seg && x.dataset.res !== seg)); }
+function cfLockTo(i) {
+  const side = $('#cf-side'); if (!side) return; const ch = $('#dm-cf') && Chart.getChart($('#dm-cf'));
+  if (state.cfLock === i) { state.cfLock = null; const lk = side.querySelector('.cb-lk'); if (lk) { lk.classList.remove('in'); lk.classList.add('out'); setTimeout(() => lk.remove(), 650); } return; }
+  state.cfLock = i; const hero = side.$key === i && side.querySelector('.cb-hero');
+  if (hero) { const old = hero.querySelector('.cb-lk'); if (old) old.remove(); hero.insertAdjacentHTML('beforeend', cbLockSvg(' in')); } else { state.cfLockAnim = true; side.$done = false; cfShow(i, false); }
+  if (ch) cfHi(ch, i);
+}
+function cfWire(card) {
+  const side = card.querySelector('#cf-side'); if (!side || side.$w) return; side.$w = true;
+  side.addEventListener('click', e => { const b = e.target.closest('[data-cbt]'); if (b) { const id = b.dataset.cbt; setTimeout(() => openFiche(id, 'dash', 'dm:cf'), 0); } });
+  card.querySelectorAll('[data-cfi]').forEach(x => x.addEventListener('click', () => cfLockTo(+x.dataset.cfi)));
+  // one height for the side: the one with 6 rows of trades (the rows scroll inside when there are more)
+  const ch = $('#dm-cf') && Chart.getChart($('#dm-cf'));
+  side.$done = false; cfShow(state.cfLock != null ? state.cfLock : null, false); if (ch && state.cfLock != null) cfHi(ch, state.cfLock);
+}
 function bindConf(e) {
   e.querySelectorAll('[data-dmcf]').forEach(b => b.addEventListener('click', () => { state.dm = {...dmState(), cfUnit: b.dataset.dmcf}; lsSet('ttr-dm', state.dm);
     const ch = $('#dm-cf') && Chart.getChart($('#dm-cf')); if (ch) { const i = charts.indexOf(ch); if (i > -1) charts.splice(i, 1); ch.destroy(); }
-    e.querySelectorAll(':scope > :not(.ya-rs)').forEach(x => x.remove()); e.insertAdjacentHTML('afterbegin', dmConf(ctx())); dmChrome(e); bindConf(e); drawConf(ctx()); }));
+    const big = e.classList.contains('dm-big'); e.querySelectorAll(':scope > :not(.ya-rs)').forEach(x => x.remove()); e.insertAdjacentHTML('afterbegin', dmConf(ctx(), big)); dmChrome(e); bindConf(e); drawConf(ctx()); if (big) cfWire(e); }));
   e.querySelectorAll('[data-cfi]').forEach(x => { x.addEventListener('mouseenter', () => { const ch = $('#dm-cf') && Chart.getChart($('#dm-cf')); if (ch) cfHi(ch, +x.dataset.cfi); }); x.addEventListener('mouseleave', () => { const ch = $('#dm-cf') && Chart.getChart($('#dm-cf')); if (ch) cfHi(ch, null); }); });
 }
 // a card shown again (after 👁): its buttons and its chart
@@ -5234,7 +5292,7 @@ function dmMount(e, k) {
     yaScWire('dmbal'); drawBal(c);
   } else if (k === 'cal') { bindCal(); if (e.classList.contains('dm-big')) cbWire(e); }
   else if (k === 'as') bindAssets();
-  else if (k === 'cf') { bindConf(e); drawConf(c); }
+  else if (k === 'cf') { bindConf(e); drawConf(c); if (e.classList.contains('dm-big')) cfWire(e); }
   else { bindDonuts([k.slice(3)]); drawDonut(c, k.slice(3)); }
   dmChrome(e);
 }
@@ -5287,14 +5345,14 @@ function dmOpenX(k) {
 }
 // the card's content again, page form or big form (its charts go with it)
 function dmRedraw(card, k, big) {
-  if (!['pl', 'bal', 'cal'].includes(k)) return dmDrawCard(null, k);
+  if (!['pl', 'bal', 'cal', 'cf'].includes(k)) return dmDrawCard(null, k);
   dmKillIn(card); card.querySelectorAll(':scope > :not(.ya-rs)').forEach(x => x.remove());
   card.insertAdjacentHTML('afterbegin', dmCardInner(ctx(), k, big)); dmMount(card, k);
 }
 function dmKillIn(e) { e.querySelectorAll('canvas').forEach(cv => { const ch = Chart.getChart(cv); if (!ch) return; const i = charts.indexOf(ch); if (i > -1) charts.splice(i, 1); ch.destroy(); }); }
 function dmEsc(e) { if (e.key === 'Escape') dmCloseX(); }
 function dmCloseX() {
-  state.cbLock = null;
+  state.cbLock = null; state.cfLock = null;
   const root = $('#dmx-root'), ph = $('#dmx-ph'); if (!root || root.$closing) return; root.$closing = true;
   document.removeEventListener('keydown', dmEsc);
   const win = root.firstElementChild, card = win.querySelector('.ya-mini');

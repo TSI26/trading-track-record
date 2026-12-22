@@ -1252,6 +1252,83 @@ button.cb-t:hover{transform:translateX(4px);background:color-mix(in srgb,var(--f
 .yx-stats .yx-st b{font-size:17px;font-weight:800}
 .yx-stats .yx-st-x{top:6px;right:6px}
 .yx-stats>.yx-staddw,.yx-stats>.yx-addw{flex:none;display:flex;align-items:center;margin:0 0 0 auto;padding:0 14px}
+/* 🎯 R-MAX */
+.rm-chip{display:inline-flex;align-items:center;gap:8px;height:42px;padding:0 12px;border-radius:12px;border:1px solid color-mix(in srgb,var(--accent) 45%,var(--line));background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 14%,transparent),color-mix(in srgb,var(--accent) 4%,transparent));color:var(--fg);font:inherit;cursor:pointer;box-shadow:0 0 18px -10px var(--accent);transition:transform .15s,box-shadow .15s,border-color .15s}
+.rm-chip:hover{transform:translateY(-1px);border-color:var(--accent);box-shadow:0 0 22px -8px var(--accent)}
+.rm-chip small{font-size:10.5px;font-weight:800;letter-spacing:.07em;color:var(--accent)}
+.rm-chip b{font-size:14px;font-weight:800}
+.rm-pen{width:22px;height:22px;border-radius:7px;display:grid;place-items:center;font-size:11px;background:color-mix(in srgb,var(--accent) 22%,transparent)}
+.acc-wrap{display:flex;align-items:center;gap:10px}
+.rm-back{display:flex;align-items:center;justify-content:center;padding:24px}
+.rm-back.out{opacity:0;transition:opacity .2s}
+.rm-win{width:min(680px,100%);max-height:100%;overflow:auto;background:var(--surface);border:1px solid var(--line-2);border-radius:20px;padding:22px 26px;box-shadow:0 30px 80px rgba(0,0,0,.6);animation:cbIn .28s cubic-bezier(.2,.85,.25,1) both}
+.rm-head{display:flex;align-items:flex-start;gap:16px;margin-bottom:18px}
+.rm-head>div:first-child{flex:1;min-width:0}
+.rm-head h3{margin:0;font-size:19px}
+.rm-head p{margin:5px 0 0;color:var(--muted);font-size:13px;display:flex;align-items:center;gap:6px;flex-wrap:wrap}.rm-head p b{color:var(--fg)}
+.rm-head p.rm-sub{margin-top:3px;font-size:12.5px}
+.rm-acc{height:30px;padding:0 8px;font-size:13px;width:auto}
+.rm-tabs{display:flex;padding:3px;border:1px solid var(--line);border-radius:11px;background:var(--bg);flex:none}
+.rm-tabs button{border:0;background:none;color:var(--muted);font:inherit;font-size:13px;font-weight:700;padding:7px 12px;border-radius:8px;cursor:pointer}
+.rm-tabs button[aria-selected="true"]{background:var(--surface-2);color:var(--fg);box-shadow:0 1px 0 rgba(255,255,255,.04)}
+.rm-x{flex:none;width:32px;height:32px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--muted);cursor:pointer}
+.rm-body.swap{animation:cbIn .25s ease both}
+.rm-vals{display:grid;grid-template-columns:1fr 36px 1fr;align-items:center;gap:10px;margin-bottom:16px}
+.rm-vb{display:block;border:1px solid var(--line);border-radius:14px;padding:11px 16px;background:var(--bg)}
+.rm-vb small{display:block;font-size:10.5px;font-weight:800;color:var(--muted);letter-spacing:.06em}
+.rm-vb b{font-size:24px;font-weight:800}
+.rm-vb.new{border-color:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 16%,transparent);cursor:text}
+.rm-vb.new small{color:var(--accent)}
+.rm-in{display:flex;align-items:baseline;gap:6px}
+.rm-in input{width:100%;min-width:0;border:0;outline:0;background:none;color:var(--accent);font:inherit;font-size:24px;font-weight:800;padding:0}
+.rm-in i{font-style:normal;color:var(--accent);font-weight:800;font-size:18px}
+.rm-arr{text-align:center;color:var(--muted);font-size:20px}
+.rm-opt{display:block;width:100%;text-align:left;font:inherit;color:inherit;border:1px solid var(--line);border-radius:14px;padding:13px 16px;margin-bottom:10px;background:var(--bg);cursor:pointer;transition:border-color .15s,background .15s}
+div.rm-opt{cursor:default}
+.rm-opt.on{border-color:color-mix(in srgb,var(--accent) 55%,var(--line));background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 8%,var(--bg)),var(--bg))}
+.rm-opt>span:last-child,.rm-opt-h>span:last-child{display:block}
+button.rm-opt,.rm-opt-h{display:flex;align-items:center;gap:12px}
+.rm-opt-h{width:100%;text-align:left;font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+.rm-opt b{display:block;font-size:14.5px}.rm-opt em{display:block;font-style:normal;color:var(--muted);font-size:12.5px;margin-top:2px}
+.rm-rd{width:18px;height:18px;border-radius:50%;border:2px solid var(--line-2);flex:none;transition:all .15s}
+.rm-rd.on{border-color:var(--accent);background:var(--accent);box-shadow:inset 0 0 0 3px var(--bg)}
+.rm-more{margin-top:14px}
+.rm-body.more .rm-more{animation:cbIn .25s ease both}
+.rm-seg{display:flex;gap:6px;margin-bottom:12px}
+.rm-seg button{flex:1;padding:8px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--muted);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+.rm-seg button[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent);color:var(--accent)}
+.rm-dates{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:8px}.rm-dates.one{grid-template-columns:1fr}
+.rm-dates label small{display:block;font-size:10px;font-weight:800;color:var(--muted);letter-spacing:.05em;margin-bottom:4px}
+.rm-dates input{width:100%;height:36px}
+.rm-tl{position:relative;height:64px;margin:8px 6px 0;user-select:none;touch-action:none}
+.rm-ax{position:absolute;left:0;right:0;top:28px;height:6px;border-radius:3px;background:var(--line)}
+.rm-sel{position:absolute;top:24px;height:14px;border-radius:7px;background:linear-gradient(90deg,var(--accent),color-mix(in srgb,var(--accent) 70%,#fff));box-shadow:0 0 14px color-mix(in srgb,var(--accent) 45%,transparent);transition:left .08s,width .08s}
+.rm-dot{position:absolute;top:26px;width:3px;height:10px;margin-left:-1.5px;border-radius:2px;background:var(--muted);opacity:.6}
+.rm-dot.in{background:#fff;opacity:.9}
+.rm-h{position:absolute;top:20px;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:#fff;border:3px solid var(--accent);cursor:ew-resize;box-shadow:0 2px 8px rgba(0,0,0,.4);z-index:2}
+.rm-lb{position:absolute;top:2px;transform:translateX(-50%);font-size:11px;font-weight:800;color:var(--accent);white-space:nowrap}
+.rm-m{position:absolute;top:44px;transform:translateX(-50%);font-size:10.5px;color:var(--muted);white-space:nowrap}
+.rm-prev{border-radius:12px;padding:12px 14px;background:color-mix(in srgb,var(--accent) 6%,transparent);border:1px solid color-mix(in srgb,var(--accent) 28%,var(--line));font-size:13.5px;line-height:1.6;margin-top:4px}
+.rm-prev b{color:var(--accent)}.rm-prev .pos{color:var(--win)}.rm-prev .neg{color:var(--loss)}
+.rm-prev.warn{background:var(--bg);border-color:var(--line);color:var(--muted)}
+.rm-foot{display:flex;justify-content:flex-end;gap:10px;margin-top:18px}.rm-foot .yx-b{height:40px;padding:0 18px;font-size:14px;cursor:pointer}
+.rm-none{color:var(--muted);font-size:13px;margin:6px 0}
+.rm-body h4{margin:18px 0 10px;font-size:12px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.rm-hh{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-radius:12px;background:var(--bg);border:1px solid var(--line);font-size:14px}
+.acc-c{color:var(--accent)}
+.rm-hbar{display:flex;gap:4px}
+.rm-hs{position:relative;min-width:66px;border-radius:10px;padding:9px 10px 7px;background:var(--surface-2);border:1px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:1px;cursor:default}
+.rm-hs b{font-size:14px;font-weight:800}
+.rm-hs em{font-style:normal;font-size:10px;font-weight:800;text-transform:uppercase;letter-spacing:.05em;color:#111}
+.rm-hs small{font-size:10.5px;color:var(--muted)}
+.rm-hs.now{background:linear-gradient(90deg,var(--accent),color-mix(in srgb,var(--accent) 75%,#fff));border-color:var(--accent);color:#111}.rm-hs.now small{color:#111;opacity:.7}
+.rm-hs.late{border-color:color-mix(in srgb,var(--accent) 55%,var(--line));background:color-mix(in srgb,var(--accent) 10%,var(--surface-2))}.rm-hs.late b{color:var(--accent)}
+.rm-list{display:flex;flex-direction:column;gap:6px}
+.rm-li{display:grid;grid-template-columns:120px 150px 1fr auto;align-items:center;gap:10px;padding:10px 14px;border-radius:10px;background:var(--bg);border:1px solid var(--line);font-size:13px}
+.rm-ld{color:var(--muted);font-weight:700}.rm-lm{color:var(--muted)}
+.rm-tag{font-size:11px;font-weight:800;padding:3px 9px;border-radius:99px;background:var(--surface-2);color:var(--muted)}
+.rm-tag.r{background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent)}
+.m-phone .rm-li{grid-template-columns:1fr auto}.m-phone .rm-lm{grid-column:1/-1}
 /* 📅 the monthly cards in the grid (move, size, 👁, ⤢ on hover) */
 @media (min-width:1001px){
 .m-desk #dm-grid>.ya-mini>.dm-box,.dmx-win>.ya-mini>.dm-box{flex:1;min-height:0;height:auto}
@@ -1710,6 +1787,9 @@ tr.quick td:last-child{padding-right:8px}
 .m-phone .acc-cards .acc-card{flex:1 1 100%;min-width:0}
 .acc-card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:15px 16px;display:flex;flex-direction:column;gap:10px}
 .acc-card.archived{opacity:.6}
+.acc-grid .acc-rm{position:relative}
+.acc-rm-b{position:absolute;top:8px;right:8px;width:24px;height:24px;border-radius:7px;display:grid;place-items:center;font-size:11px;border:1px solid color-mix(in srgb,var(--accent) 45%,var(--line));background:color-mix(in srgb,var(--accent) 14%,transparent);cursor:pointer;transition:transform .15s,border-color .15s,box-shadow .15s;padding:0}
+.acc-rm-b:hover{transform:translateY(-1px);border-color:var(--accent);box-shadow:0 0 12px -4px var(--accent)}
 .acc-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 .acc-name{font-family:var(--font-display);font-weight:700;font-size:17px}
 .acc-broker{font-size:12.5px;color:var(--muted)}
@@ -3222,13 +3302,165 @@ function accBadge(c, info) {
   const cols = c.accs.slice(0, 3).map(a => accColor(a, c.d.accounts));
   return `<span class="acc-badge multi" style="background:linear-gradient(135deg,${cols.join(',')}${cols.length < 2 ? ',' + cols[0] : ''})">${c.accs.length}</span>`;
 }
+/* ---------- 🎯 R-MAX: change it in one click, choose which trades take it, and see its history ---------- */
+function rmChip(c) {
+  if (!['accounts', 'journal'].includes(state.view) || !c.d.accounts.length) return '';
+  const info = selInfo(c), a = info.kind === 'one' ? info.acc : null;
+  return `<button type="button" class="rm-chip" data-act="rmax" data-tip="Modifier le R-MAX (ta valeur de 1 R)"><small>R-MAX</small><b class="num">${a ? (a.rmax ? money(a.rmax, a.currency) : '—') : '✏️'}</b>${a ? '<span class="rm-pen">✏️</span>' : ''}</button>`;
+}
+const rmS = () => state.rm || (state.rm = {});
+function rmOpen(id) {
+  const c = ctx(), info = selInfo(c), accs = c.d.accounts.filter(a => !a.archived);
+  const acc = (id && c.d.accounts.find(a => a.id === id)) || (info.kind === 'one' ? info.acc : accs[0] || c.d.accounts[0]); if (!acc) return;
+  state.rm = {tab: 'edit', acc: acc.id, val: acc.rmax ? numStr(acc.rmax) : '', old: false, scope: 'all', from: '', to: ''};
+  const root = document.createElement('div'); root.id = 'rm-root'; root.className = 'yx-back rm-back';
+  root.innerHTML = '<div class="rm-win" id="rm-win"></div>'; document.body.appendChild(root); document.body.classList.add('yx-open');
+  rmRender(true);
+  root.addEventListener('click', e => { if (e.target === root) rmClose(); });
+  root.addEventListener('input', rmInput); root.addEventListener('change', rmInput);
+  root.addEventListener('click', rmClick);
+  document.addEventListener('keydown', rmEsc);
+}
+function rmEsc(e) { if (e.key === 'Escape') rmClose(); }
+function rmClose() { const r = $('#rm-root'); if (!r) return; document.removeEventListener('keydown', rmEsc); r.classList.add('out'); setTimeout(() => { r.remove(); if (!$('#yx-root') && !$('#dmx-root')) document.body.classList.remove('yx-open'); }, 200); }
+// the trades of the account (all, open ones too), oldest first
+const rmTrades = id => data().trades.filter(t => t.account_id === id).sort(chrono);
+const rmToday = () => cbIso(new Date());
+// the trades the change will touch
+function rmScope() {
+  const S = rmS(), ts = rmTrades(S.acc), v = parseNum(S.val);
+  if (!S.old) return {ts: [], all: ts, v};
+  const a = S.scope === 'all' ? '0000' : S.from || '0000', b = S.scope === 'range' ? S.to || '9999' : '9999';
+  return {ts: ts.filter(t => t.date >= a && t.date <= b), all: ts, v};
+}
+function rmRender(first, anim) {
+  const win = $('#rm-win'); if (!win) return; const S = rmS(), d = data(), acc = d.accounts.find(a => a.id === S.acc); if (!acc) return rmClose();
+  const accs = d.accounts.filter(a => !a.archived || a.id === acc.id);
+  const pick = accs.length > 1 ? `<select class="field rm-acc" data-rm="acc">${accs.map(a => `<option value="${a.id}"${a.id === acc.id ? ' selected' : ''}>${esc(a.name)}</option>`).join('')}</select>` : `<b>${esc(acc.name)}</b>`;
+  const tabs = `<div class="rm-tabs" role="tablist">${[['edit', '✏️ Modifier'], ['hist', '🕘 Historique']].map(([k, l]) => `<button type="button" role="tab" data-rmtab="${k}" aria-selected="${S.tab === k}">${l}</button>`).join('')}</div>`;
+  win.innerHTML = `<div class="rm-head"><div><h3>🎯 R-MAX</h3><p>${pick}</p><p class="rm-sub">Le risque maximum par trade : ta valeur de 1 R</p></div>${tabs}<button type="button" class="rm-x" data-rmclose aria-label="Fermer">✕</button></div>
+    <div class="rm-body${anim === 'tab' ? ' swap' : ''}${anim === 'more' ? ' more' : ''}">${S.tab === 'hist' ? rmHist(acc) : rmEdit(acc)}</div>`;
+  if (S.tab === 'edit') { rmPreview(); const inp = $('#rm-val'); if (first && inp) setTimeout(() => { inp.focus(); inp.select(); }, 60); rmWireTl(); }
+}
+function rmEdit(acc) {
+  const S = rmS(), sym = curSym(acc.currency), ts = rmTrades(acc.id);
+  const seg = [['all', 'Tous'], ['since', 'Depuis une date'], ['range', 'Une période']].map(([k, l]) => `<button type="button" data-rmscope="${k}" aria-pressed="${S.scope === k}">${l}</button>`).join('');
+  const first = ts.length ? ts[0].date : rmToday();
+  return `<div class="rm-vals"><div class="rm-vb"><small>ACTUEL</small><b class="num">${acc.rmax ? money(acc.rmax, acc.currency) : '—'}</b></div><span class="rm-arr">→</span>
+      <label class="rm-vb new"><small>NOUVEAU</small><span class="rm-in"><input id="rm-val" data-rm="val" class="num" inputmode="decimal" autocomplete="off" value="${esc(S.val)}" placeholder="${acc.rmax ? numStr(acc.rmax) : '100'}"><i>${sym}</i></span></label></div>
+    <button type="button" class="rm-opt${S.old ? '' : ' on'}" data-rmold="0"><span class="rm-rd${S.old ? '' : ' on'}"></span><span><b>Seulement les nouveaux trades</b><em>À partir de maintenant. Tes trades déjà saisis gardent leur R-MAX.</em></span></button>
+    <div class="rm-opt${S.old ? ' on' : ''}"><button type="button" class="rm-opt-h" data-rmold="1"><span class="rm-rd${S.old ? ' on' : ''}"></span><span><b>Appliquer aussi à mes anciens trades</b><em>Recalcule les R des trades déjà saisis (les montants en ${sym} ne changent pas)</em></span></button>
+      ${S.old ? `<div class="rm-more"><div class="rm-seg">${seg}</div>
+        ${S.scope === 'all' ? '' : `<div class="rm-dates${S.scope === 'since' ? ' one' : ''}"><label><small>${S.scope === 'since' ? 'À PARTIR DU' : 'DU'}</small><input type="date" class="field" data-rm="from" value="${S.from || first}" min="${first}" max="${rmToday()}"></label>${S.scope === 'range' ? `<label><small>AU</small><input type="date" class="field" data-rm="to" value="${S.to || rmToday()}" min="${first}" max="${rmToday()}"></label>` : ''}</div>`}
+        <div class="rm-tl" id="rm-tl"></div></div>` : ''}</div>
+    <div class="rm-prev" id="rm-prev"></div>
+    <div class="rm-foot"><button type="button" class="yx-b" data-rmclose>Annuler</button><button type="button" class="yx-b primary" data-rmsave>Enregistrer</button></div>`;
+}
+// the line of time: every trade is a small mark, the chosen period is lit (its ends can be dragged)
+function rmTlHtml() {
+  const S = rmS(), {all} = rmScope(); if (!all.length) return '<p class="rm-none">Aucun trade sur ce compte pour l’instant.</p>';
+  const t0 = parseD(all[0].date).getTime(), t1 = Math.max(parseD(rmToday()).getTime(), t0 + 864e5), X = d => ((parseD(d).getTime() - t0) / (t1 - t0) * 100);
+  const a = S.scope === 'all' ? 0 : X(S.from || all[0].date), b = S.scope === 'range' ? X(S.to || rmToday()) : 100, {ts} = rmScope();
+  const months = []; const m0 = parseD(all[0].date); for (let d = new Date(m0.getFullYear(), m0.getMonth() + 1, 1); d.getTime() <= t1; d.setMonth(d.getMonth() + 1)) months.push([X(cbIso(d)), MONTHS_FR[d.getMonth()].replace('.', '')]);
+  const step = Math.ceil(months.length / 8);
+  return `<div class="rm-ax"></div><div class="rm-sel" style="left:${a}%;width:${Math.max(0, b - a)}%"></div>${all.map(t => `<i class="rm-dot${t.date >= (S.scope === 'all' ? '0' : S.from || all[0].date) && t.date <= (S.scope === 'range' ? S.to || '9' : '9') ? ' in' : ''}" style="left:${X(t.date)}%"></i>`).join('')}
+    ${S.scope !== 'all' ? `<span class="rm-h" data-rmh="from" style="left:${a}%"></span>` : ''}${S.scope === 'range' ? `<span class="rm-h" data-rmh="to" style="left:${b}%"></span>` : ''}
+    <span class="rm-lb" style="left:${(a + b) / 2}%">${ts.length} trade${ts.length > 1 ? 's' : ''}</span>${months.filter((_, i) => i % step === 0).map(([x, l]) => `<span class="rm-m" style="left:${x}%">${l}</span>`).join('')}`;
+}
+function rmWireTl() {
+  const tl = $('#rm-tl'); if (!tl) return; tl.innerHTML = rmTlHtml();
+  const {all} = rmScope(); if (!all.length) return;
+  const t0 = parseD(all[0].date).getTime(), t1 = Math.max(parseD(rmToday()).getTime(), t0 + 864e5);
+  tl.onpointerdown = e => { const h = e.target.closest('[data-rmh]'); if (!h) return; e.preventDefault(); const k = h.dataset.rmh, r = tl.getBoundingClientRect();
+    const mv = ev => { const f = Math.min(1, Math.max(0, (ev.clientX - r.left) / r.width)), d = cbIso(new Date(t0 + f * (t1 - t0))), S = rmS();
+      if (k === 'from') S.from = S.scope === 'range' && S.to && d > S.to ? S.to : d; else S.to = S.from && d < S.from ? S.from : d;
+      const inp = $(`#rm-win [data-rm="${k}"]`); if (inp) inp.value = S[k]; tl.innerHTML = rmTlHtml(); rmPreview(); };
+    const up = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', up); };
+    addEventListener('pointermove', mv); addEventListener('pointerup', up); };
+}
+// what will change, before saving
+function rmPreview() {
+  const el = $('#rm-prev'); if (!el) return; const S = rmS(), d = data(), acc = d.accounts.find(a => a.id === S.acc), {ts, v} = rmScope(), beR = Number(d.settings.beR) || 0;
+  if (!(v > 0)) { el.className = 'rm-prev warn'; el.innerHTML = '✏️ Entre ton nouveau R-MAX (un montant plus grand que 0).'; return; }
+  const sym = acc.currency, f = x => money(x, sym);
+  if (!S.old) { el.className = 'rm-prev'; el.innerHTML = acc.rmax === v ? `C’est déjà ton R-MAX actuel.` : `📋 Tes prochains trades auront un R-MAX de <b>${f(v)}</b>${acc.rmax ? ` au lieu de ${f(acc.rmax)}` : ''}. Tes ${rmTrades(acc.id).length} trades déjà saisis ne changent pas.`; return; }
+  const ch = ts.filter(t => t.rmax !== v), E = t => enrich(t, beR);
+  const before = ts.reduce((a, t) => a + (E(t).rReal || 0), 0), after = ts.reduce((a, t) => a + (E({...t, rmax: v}).rReal || 0), 0);
+  el.className = 'rm-prev';
+  el.innerHTML = !ts.length ? 'Aucun trade sur cette période.' : !ch.length ? `Les ${ts.length} trades de cette période ont déjà un R-MAX de ${f(v)}.`
+    : `📋 <b>${ch.length} trade${ch.length > 1 ? 's' : ''}</b> vont passer à un R-MAX de <b>${f(v)}</b>.<br>Ton total sur cette période passera de <span class="${sgnCls(before)}">${fR(before)}</span> à <span class="${sgnCls(after)}">${fR(after)}</span>. Les montants en ${curSym(sym)} ne changent pas.`;
+}
+function rmInput(e) {
+  const k = e.target.dataset.rm; if (!k) return; const S = rmS();
+  if (k === 'acc') { const a = data().accounts.find(x => x.id === e.target.value); S.acc = e.target.value; S.val = a && a.rmax ? numStr(a.rmax) : ''; S.from = ''; S.to = ''; return rmRender(); }
+  S[k] = e.target.value; if (k === 'from' || k === 'to') { if (S.scope === 'range' && S.from && S.to && S.from > S.to) { if (k === 'from') S.to = S.from; else S.from = S.to; } const tl = $('#rm-tl'); if (tl) tl.innerHTML = rmTlHtml(); }
+  rmPreview();
+}
+function rmClick(e) {
+  const b = e.target.closest('button'); if (!b || !b.closest('#rm-win')) return; const S = rmS();
+  if (b.dataset.rmclose !== undefined) return rmClose();
+  if (b.dataset.rmtab) { if (S.tab === b.dataset.rmtab) return; S.tab = b.dataset.rmtab; return rmRender(false, 'tab'); }
+  if (b.dataset.rmold) { const o = b.dataset.rmold === '1'; if (S.old === o) return; S.old = o; return rmRender(false, o ? 'more' : null); }
+  if (b.dataset.rmscope) { if (S.scope === b.dataset.rmscope) return; S.scope = b.dataset.rmscope; return rmRender(); }
+  if (b.dataset.rmsave !== undefined) return rmSave(b);
+}
+// save: the account takes the new R-MAX, the chosen old trades too, and the change is written in the history
+async function rmSave(btn) {
+  const S = rmS(), d = data(), acc = d.accounts.find(a => a.id === S.acc), {ts, v} = rmScope();
+  if (!(v > 0)) return rmPreview();
+  if (readOnly()) return toast('Lecture seule.');
+  const ch = ts.filter(t => t.rmax !== v);
+  if (acc.rmax === v && !ch.length) return rmClose();
+  btn.disabled = true; btn.textContent = 'Enregistrement…';
+  try {
+    if (ch.length) await rmSetTrades(ch.map(t => t.id), v);
+    if (acc.rmax !== v) await saveRow('accounts', {...acc, rmax: v});
+    const log = (settings().rmaxLog || []).concat({acc: acc.id, at: new Date().toISOString(), from: acc.rmax || 0, to: v, scope: S.old ? S.scope : 'new', a: S.old && S.scope !== 'all' ? S.from || (ts[0] || {}).date || '' : '', b: S.old && S.scope === 'range' ? S.to || rmToday() : '', n: ch.length});
+    await saveSettings({rmaxLog: log});
+    rmClose(); toast(ch.length ? `R-MAX mis à jour · ${ch.length} trade${ch.length > 1 ? 's' : ''} recalculé${ch.length > 1 ? 's' : ''}.` : 'R-MAX mis à jour.');
+  } catch (x) { btn.disabled = false; btn.textContent = 'Enregistrer'; toast('R-MAX non enregistré : ' + errText(x)); }
+}
+// many trades get the same R-MAX (in packs of 200)
+async function rmSetTrades(ids, v) {
+  if (state.store === 'cloud') {
+    for (let i = 0; i < ids.length; i += 200) {
+      localWriteUntil = Date.now() + 6000;
+      const res = await withAuth(() => sb.from('trades').update({rmax: v}).in('id', ids.slice(i, i + 200)).select());
+      if (res.error) throw res.error;
+      res.data.forEach(r => upsertLocal('trades', r));
+    }
+    render(); return;
+  }
+  const set = new Set(ids), list = lsGet(localKey('trades'), []).map(r => set.has(r.id) ? {...r, rmax: v} : r);
+  lsSet(localKey('trades'), list); state.db.trades = list.map(MAP.trades); render();
+}
+// 🕘 the history: the periods and their R-MAX (read from the trades themselves), then the changes made here
+function rmHist(acc) {
+  const ts = rmTrades(acc.id), f = x => x ? money(x, acc.currency) : '—';
+  const segs = []; ts.forEach(t => { const l = segs[segs.length - 1]; if (l && l.v === (t.rmax || 0)) { l.b = t.date; l.n++; } else segs.push({v: t.rmax || 0, a: t.date, b: t.date, n: 1}); });
+  const log = (settings().rmaxLog || []).filter(x => x.acc === acc.id).slice().reverse();
+  const late = new Set(log.filter(x => x.scope !== 'new').map(x => x.to));
+  let bar = '<p class="rm-none">Aucun trade sur ce compte pour l’instant.</p>';
+  if (segs.length) {
+    const t0 = parseD(segs[0].a).getTime(), t1 = Math.max(parseD(rmToday()).getTime(), t0 + 864e5), X = dd => (parseD(dd).getTime() - t0) / (t1 - t0) * 100;
+    const parts = segs.map((g, i) => ({...g, x: X(g.a), x2: i < segs.length - 1 ? X(segs[i + 1].a) : 100}));
+    const cur = parts[parts.length - 1]; if (cur.v !== (acc.rmax || 0)) parts.push({v: acc.rmax || 0, a: rmToday(), b: rmToday(), n: 0, x: 100, x2: 100, next: true});
+    bar = `<div class="rm-hbar">${parts.map((g, i) => { const now = i === parts.length - 1 && g.v === (acc.rmax || 0); const w = Math.max(g.x2 - g.x, now && g.next ? 0 : 4);
+      return `<div class="rm-hs${now ? ' now' : ''}${late.has(g.v) && !now ? ' late' : ''}" style="flex:${g.next ? '0 0 auto' : Math.max(w, 6)}" data-tip="${g.n ? `${g.n} trade${g.n > 1 ? 's' : ''} · du ${dLong(g.a)} au ${dLong(g.b)}` : 'Tes prochains trades'}"><b class="num">${f(g.v)}</b>${now ? '<em>actuel</em>' : ''}<small>${g.n ? `${parseD(g.a).getDate()} ${MONTHS_FR[parseD(g.a).getMonth()]}` : 'à venir'}</small></div>`; }).join('')}</div>`;
+  }
+  const dl = x => dLong(x).toLowerCase(), sc = x => x.scope === 'new' ? 'nouveaux trades seulement' : x.scope === 'all' ? `appliqué à tous les trades · ${x.n} trade${x.n > 1 ? 's' : ''}` : x.scope === 'since' ? `appliqué depuis le ${dl(x.a)} · ${x.n} trade${x.n > 1 ? 's' : ''}` : `appliqué du ${dl(x.a)} au ${dl(x.b)} · ${x.n} trade${x.n > 1 ? 's' : ''}`;
+  const list = log.length ? log.map((x, i) => { const dt = new Date(x.at); return `<div class="rm-li"><span class="rm-ld">${dt.getDate()} ${MONTHS_FR[dt.getMonth()]} ${dt.getFullYear()}</span><span>${x.from ? f(x.from) + ' → ' : ''}<b class="acc-c">${f(x.to)}</b></span><span class="rm-lm">${sc(x)}</span><span class="rm-tag${x.scope !== 'new' ? ' r' : ''}">${i === 0 ? 'Dernier' : x.scope !== 'new' ? 'Après coup' : '—'}</span></div>`; }).join('')
+    : '<p class="rm-none">Aucun changement fait ici pour l’instant. Les prochains apparaîtront dans cette liste.</p>';
+  return `<div class="rm-hh"><span>Ton R-MAX actuel : <b class="acc-c">${f(acc.rmax)}</b></span><span class="mu">${ts.length} trade${ts.length > 1 ? 's' : ''} sur ce compte</span></div>
+    <h4>Les périodes</h4>${bar}<h4>Les changements</h4><div class="rm-list">${list}</div>`;
+}
 function renderSwitcher(c) {
   const info = selInfo(c);
   const chev = '<svg class="acc-chev lbl" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 9l4-4 4 4M8 15l4 4 4-4"/></svg>';
   // one account on screen: its current balance fills the right side of the button
   const bal = info.kind === 'one' ? `<span class="acc-sw-bal num" title="Solde actuel">${money(accountBalance(info.acc, c.d), info.acc.currency)}</span>` : '';
   const btn = `<button class="acc-sw" type="button" data-act="accmenu" aria-haspopup="dialog" aria-expanded="${state.accMenuOpen}" data-tip="${esc(info.label)}">${accBadge(c, info)}<span class="acc-sw-txt lbl"><b>${esc(info.label)}</b><small><span class="sub-full">${esc(info.sub)}</span>${info.kind === 'one' ? `<span class="sub-bal num">Solde ${money(accountBalance(info.acc, c.d), info.acc.currency)}</span>` : ''}</small></span>${bal}${chev}</button>`;
-  $('#acc-desk').innerHTML = btn;
+  $('#acc-desk').innerHTML = rmChip(c) + btn;
   $('#acc-top').innerHTML = btn;
   const pop = $('#acc-pop');
   if (!state.accMenuOpen) { pop.innerHTML = ''; return; }
@@ -4046,7 +4278,7 @@ function renderAccounts(c) {
       <div><div class="acc-bal num">${money(bal, a.currency)}</div><div class="k-sub num" style="font-size:12.5px;color:var(--muted)">Résultat : <span class="${sgnCls(s.total)}">${money(s.total, a.currency, true)}</span>${base > 0 ? ` · <span class="${sgnCls(s.total)}">${s.total > 0 ? '+' : ''}${fPct(s.total / base, 1)}</span>` : ''} · <span class="${sgnCls(s.sumR)}">${fR(s.sumR)}</span></div></div>
       <div class="acc-grid">
         <div><span>Capital</span><strong>${money0(a.capital, a.currency)}</strong></div>
-        <div><span>R-MAX</span><strong>${a.rmax ? money(a.rmax, a.currency) : '—'}</strong></div>
+        <div class="acc-rm"><span>R-MAX</span><strong>${a.rmax ? money(a.rmax, a.currency) : '—'}${readOnly() ? '' : `<button type="button" class="acc-rm-b" data-act="rmax" data-rmacc="${a.id}" data-tip="Modifier le R-MAX" aria-label="Modifier le R-MAX">✏️</button>`}</strong></div>
         <div title="Ce que tu as retiré, moins ce que tu as rajouté après l’ouverture (le capital de départ n’est pas compté)"><span>Retiré net</span><strong>${money0(-mv, a.currency)}</strong></div>
         <div><span>Trades</span><strong>${s.n}</strong></div>
         <div><span>Réussite</span><strong>${fPct(s.winrate)}</strong></div>
@@ -7846,6 +8078,7 @@ document.addEventListener('click', async e => {
   const t = e.target.closest('button, .overlay, tr.row, li[data-movedit]');
   if (!t) return;
   if (t.dataset.eye) { toggleEye(t); return; }
+  if (t.dataset.act === 'rmax') { state.accMenuOpen = false; return rmOpen(t.dataset.rmacc); }
   if (t.dataset.act === 'accmenu') { state.accMenuOpen = !state.accMenuOpen; state.accMenuAnim = state.accMenuOpen; state.menuOpen = false; renderMe(); renderSwitcher(ctx()); return; }
   if (t.dataset.accpick) { state.accMenuOpen = false; setSel([t.dataset.accpick]); render(); return; }
   if (t.hasAttribute('data-accall')) { state.accMenuOpen = false; setSel('all'); render(); return; }

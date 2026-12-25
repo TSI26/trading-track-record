@@ -1423,7 +1423,7 @@ button.rm-opt,.rm-opt-h{display:flex;align-items:center;gap:12px}
 .dm-legend{display:flex;gap:0;margin-top:4px}
 .dm-lg{display:inline-flex;align-items:center;gap:7px;border:0;background:transparent;color:var(--muted);padding:2px 0;margin-right:10px;font-size:12px;font-weight:600;cursor:pointer;transition:opacity .15s,color .15s}
 .dm-lg i{display:inline-block;width:16px;height:3px;border-radius:2px}
-.dm-lg.w i{background:var(--fg)} .dm-lg.o i{background:var(--accent);height:2.5px}
+.dm-lg.w i{width:8px;height:8px;border-radius:50%;background:linear-gradient(135deg,var(--win) 50%,var(--loss) 50%);box-shadow:0 0 6px color-mix(in srgb,var(--win) 60%,transparent)} .dm-lg.o i{background:var(--accent);height:2.5px}
 .dm-lg:hover{color:var(--fg);text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--line-2)}
 .dm-lg[aria-pressed="false"]{opacity:.45;text-decoration:line-through}
 .dm-lg[aria-pressed="false"] i{background:var(--muted)}
@@ -3240,6 +3240,8 @@ function render() {
   renderMe();
   fillDatalists(c);
   const v = state.view;
+  // coming to the monthly dashboard from another page or tab: the R/Trade stems will shoot
+  if (state.loaded) { const rv = v + ':' + (state.dtab || lsGet('ttr-dtab', 'overview')); if (rv !== state.lastRV) { state.lastRV = rv; if (rv === 'dash:month') state.plShootPage = true; } }
   if (!state.loaded) { $('#view').innerHTML = `<div class="welcome"><p>Chargement de ton track record…</p></div>`; return; }
   if (v === 'journal') renderJournal(c);
   else if (v === 'fiche') renderFiche(c);
@@ -5194,8 +5196,8 @@ const plHover = {id: 'plHover',
     const font = "600 12px 'IBM Plex Sans', 'Segoe UI', system-ui, sans-serif";
     const taken = [];
     const hits = (r) => taken.some(o => r.x0 < o.x0 + o.w + 3 && o.x0 < r.x0 + r.w + 3 && r.y0 < o.y0 + o.h + 3 && o.y0 < r.y0 + r.h + 3);
-    const pill = (txt, x, y, color, align) => {
-      g.font = font; const w = g.measureText(txt).width + 12, h = 20;
+    const pill = (txt, x, y, color, align, lite) => {
+      g.font = lite ? font.replace('600 12px', '600 10.5px') : font; const w = g.measureText(txt).width + (lite ? 14 : 12), h = lite ? 17 : 20;
       let x0 = align === 'right' ? x - w : align === 'center' ? x - w / 2 : x;
       x0 = Math.max(a.left + 2, Math.min(a.right - w - 2, x0));
       const clampY = yy => Math.max(a.top + 2, Math.min(a.bottom - h - 2, yy));
@@ -5203,9 +5205,9 @@ const plHover = {id: 'plHover',
       // never on top of another number: slide up or down until it is free
       for (let k = 1; k < 9 && hits({x0, y0, w, h}); k++) y0 = clampY(y - h / 2 + (k % 2 ? 1 : -1) * Math.ceil(k / 2) * (h + 4));
       taken.push({x0, y0, w, h});
-      g.fillStyle = css('--surface'); g.globalAlpha = .92; g.beginPath(); g.roundRect(x0, y0, w, h, 6); g.fill();
-      g.globalAlpha = 1; g.strokeStyle = color + '66'; g.lineWidth = 1; g.stroke();
-      g.fillStyle = color; g.textBaseline = 'middle'; g.textAlign = 'left'; g.fillText(txt, x0 + 6, y0 + h / 2 + .5);
+      g.fillStyle = css('--surface'); g.globalAlpha = lite ? .8 : .92; g.beginPath(); g.roundRect(x0, y0, w, h, lite ? h / 2 : 6); g.fill();
+      g.globalAlpha = 1; g.strokeStyle = color + (lite ? '80' : '66'); g.lineWidth = 1; if (lite) g.setLineDash([3, 2.5]); g.stroke(); g.setLineDash([]);
+      g.fillStyle = color; g.globalAlpha = lite ? .78 : 1; g.textBaseline = 'middle'; g.textAlign = 'left'; g.fillText(txt, x0 + (lite ? 7 : 6), y0 + h / 2 + .5); g.globalAlpha = 1;
       return {x0, y0, w, h};
     };
     g.save();
@@ -5218,7 +5220,9 @@ const plHover = {id: 'plHover',
     pill(op.fmtBar(v), bar.x, up ? bar.base + 14 : bar.base - 14, col, 'center');
     // the white mark: R/T on its left
     // the white mark: its number just over it for a gain, just under it for a loss
-    if (!op.hide.rt && tick) pill(`${(t.rTrade || 0) > 0 ? '+' : ''}${nf2.format(t.rTrade || 0)} R/T`, tick.x, up ? tick.y - 15 : tick.y + 15, fg, 'center');
+    if (!op.hide.rt && tick) { const rv = t.rTrade || 0, txt = `${rv > 0 ? '+' : ''}${nf2.format(rv)} R/T`, rc = rv >= 0 ? css('--win') : css('--loss'), yy = rv >= 0 ? tick.y - 18 : tick.y + 18;
+      // no room over (or under) the dot: the number goes on its right
+      if (yy - 10 < a.top + 2 || yy + 10 > a.bottom - 2) pill(txt, tick.x + 11, tick.y, rc, 'left', true); else pill(txt, tick.x, yy, rc, 'center', true); }
     // the orange curve: cumul on the right of its point
     if (!op.hide.cum && pt) { g.fillStyle = css('--accent'); g.beginPath(); g.arc(pt.x, pt.y, 4.5, 0, Math.PI * 2); g.fill(); g.strokeStyle = css('--surface'); g.lineWidth = 2; g.stroke();
       pill(op.fmtCum(ch.data.datasets[0].data[i]), pt.x - 10, pt.y, css('--accent'), 'right'); }
@@ -5580,6 +5584,7 @@ function dmOpenX(k) {
   const root = document.createElement('div'); root.id = 'dmx-root'; root.className = 'yx-back dmx-back';
   root.innerHTML = `<div class="dmx-win" id="dmx-win"><button type="button" class="dmx-close" data-dmxclose aria-label="Fermer" data-tip="Fermer">✕</button></div>`;
   document.body.appendChild(root); document.body.classList.add('yx-open');
+  if (k === 'pl') state.plShoot = true;
   const win = root.firstElementChild; if (!['pl', 'bal', 'cf'].includes(k)) win.classList.add('fit'); if (k.startsWith('dn-')) win.classList.add('narrow'); card.$css = card.style.cssText; card.style.cssText = ''; card.classList.add('dm-big'); win.appendChild(card);
   dmRedraw(card, k, true);
   const b = win.getBoundingClientRect();
@@ -5618,6 +5623,8 @@ function dmXDrop() { if ($('#dmx-root')) dmXBack(); }
 // P&L par trade (redrawn alone when its $ / R button or its legend is clicked)
 function drawPl(c) {
   plDraw($('#dm-pl'), dmTrades(c, 'm'), dmPlUnit(c) === 'R', dmState().plHide || {}, c);
+  { const cv = $('#dm-pl'), ch0 = cv && Chart.getChart(cv); if (ch0 && state.plShoot && cv.closest('.dm-big')) { state.plShoot = false; ch0.$shoot = performance.now() + 380; ch0.draw(); }
+    else if (ch0 && state.plShootPage && !cv.closest('.dm-big')) { state.plShootPage = false; ch0.$shoot = performance.now() + 250; ch0.draw(); } }
   const ch = $('#dm-pl') && Chart.getChart($('#dm-pl')); if (!ch || !$('#ysc-dmpl')) return;
   const L = ch.$list, f = YA_SC.dmpl.fill = i => { const k = i == null ? L.length - 1 : i, t = L[k]; if (!t) return;
     scTone('dmpl', t.res); yaScSet('dmpl', 'date', `${dLong(t.date)}${t.time ? ' · ' + t.time : ''}`); yaScSet('dmpl', 'num', `Trade n°${k + 1}`);
@@ -5670,10 +5677,40 @@ function plDraw(cv, plList, inR, hide0, c) {
     if (!bMax) { o.scales.y.max = 0; o.scales.yrt.max = 0; o.scales.yrt.min = Math.min(rMin, -0.1) * 1.08; }
     // in R, bars and white marks share one scale: a 2 R trade at 5 R/T has its mark well above the bar
     if (inR) { const lo = Math.min(bMin, rMin, 0), hi = Math.max(bMax, rMax, 0); ['y', 'yrt'].forEach(k => { delete o.scales[k].min; delete o.scales[k].max; o.scales[k].suggestedMin = lo; o.scales[k].suggestedMax = hi; }); }
-    const plChart = new Chart(cv, {plugins: [plHover], data: {labels: plList.map((_, i) => i), datasets: [
+    // 📐 R/Trade: a thin stem in the middle of the bar, fading towards a glowing dot on the value
+    // when the chart opens big, each stem shoots from its bar like a shooting star (up for a gain, down for a loss), then its dot pops
+    const rtStem = {id: 'rtStem', afterDatasetsDraw(ch) {
+      const m = ch.getDatasetMeta(2), mb = ch.getDatasetMeta(1); if (!m || m.hidden || !ch.isDatasetVisible(2)) return;
+      const g = ch.ctx, sc = ch.scales.yrt, y0 = sc.getPixelForValue(0), sf = css('--surface'), hi = ch.$hi, now = performance.now(), T0 = ch.$shoot;
+      const ease = x => 1 - Math.pow(1 - x, 3), pop = x => x <= 0 ? 0 : x >= 1 ? 1 : 1 + 0.6 * Math.sin(x * Math.PI) * (1 - x) + (x - 1) * 0;
+      let busy = false; g.save();
+      rts.forEach((v, i) => { const bx = mb.data[i] ? mb.data[i].x : m.data[i].x, y1 = sc.getPixelForValue(v), col = v >= 0 ? win : loss;
+        // the stem starts where the bar ends: never drawn inside a bar (it would show through a dimmed bar)
+        const br = mb.data[i], bTop = br ? Math.min(br.y, br.base) : y0, bBot = br ? Math.max(br.y, br.base) : y0;
+        let s0 = y0; if (y1 < y0) s0 = Math.min(y0, bTop); else s0 = Math.max(y0, bBot);
+        const long = (y1 < y0 && s0 - y1 > 3) || (y1 > y0 && y1 - s0 > 3);
+        g.globalAlpha = hi == null || hi === i ? 1 : .35;
+        let f = 1, k = 1; // f: how far the star went (0 → 1) · k: the dot (0 → 1)
+        if (T0) { const dl = i * Math.min(55, 900 / Math.max(1, rts.length)), t = (now - T0 - dl) / 520; f = Math.max(0, Math.min(1, t)); k = Math.max(0, Math.min(1, (now - T0 - dl - 520) / 260)); if (f < 1 || k < 1) busy = true; }
+        if (f <= 0) return;
+        const yh = s0 + (y1 - s0) * ease(f);
+        if (f < 1) { // in flight: a bright head and a tail that fades behind it
+          if (long) { const gr = g.createLinearGradient(0, s0, 0, yh); gr.addColorStop(0, col + '00'); gr.addColorStop(.7, col + '88'); gr.addColorStop(1, '#ffffffee');
+            g.fillStyle = gr; const top = Math.min(s0, yh), h = Math.abs(yh - s0); g.beginPath(); g.roundRect ? g.roundRect(bx - 1.5, top, 3, h, 1.5) : g.rect(bx - 1.5, top, 3, h); g.fill(); }
+          g.shadowColor = col; g.shadowBlur = 16; g.fillStyle = '#fff'; g.beginPath(); g.arc(bx, yh, 2.6, 0, Math.PI * 2); g.fill(); g.shadowBlur = 0; return; }
+        if (long) { const gr = g.createLinearGradient(0, y0, 0, y1); gr.addColorStop(0, col + 'e6'); gr.addColorStop(1, col + '00');
+          g.fillStyle = gr; const top = Math.min(s0, y1), h = Math.abs(y1 - s0); g.beginPath(); g.roundRect ? g.roundRect(bx - 2, top, 4, h, 2) : g.rect(bx - 2, top, 4, h); g.fill(); }
+        const r = 4.5 * (k < 1 ? (k < .6 ? k / .6 * 1.35 : 1.35 - (k - .6) / .4 * .35) : 1);
+        if (k < 1) { g.globalAlpha *= 1 - k; g.strokeStyle = col; g.lineWidth = 1.5; g.beginPath(); g.arc(bx, y1, 4.5 + k * 10, 0, Math.PI * 2); g.stroke(); g.globalAlpha = hi == null || hi === i ? 1 : .35; }
+        g.shadowColor = col; g.shadowBlur = 10; g.fillStyle = col; g.beginPath(); g.arc(bx, y1, Math.max(r, .1), 0, Math.PI * 2); g.fill();
+        g.shadowBlur = 0; g.lineWidth = 2; g.strokeStyle = sf; g.stroke(); });
+      g.restore();
+      if (T0 && !busy) ch.$shoot = 0;
+      if (busy && !ch.$raf2) ch.$raf2 = requestAnimationFrame(() => { ch.$raf2 = 0; if (ch.canvas && ch.canvas.isConnected) ch.draw(); }); }};
+    const plChart = new Chart(cv, {plugins: [rtStem, plHover], data: {labels: plList.map((_, i) => i), datasets: [
       {type: 'line', data: cumV, yAxisID: 'ycum', hidden: !!hide.cum, borderColor: accent, borderWidth: 2.2, tension: 0.25, pointRadius: 0, pointHoverRadius: 4, pointBackgroundColor: accent, order: 0},
       {type: 'bar', data: bars, backgroundColor: x => { const col = colOf(plList[x.dataIndex] || {}), hi = x.chart.$hi; return hi == null || hi === x.dataIndex ? col : col + '55'; }, borderRadius: 4, maxBarThickness: 34, order: 2},
-      {type: 'scatter', yAxisID: 'yrt', hidden: !!hide.rt, data: rts.map((y, i) => ({x: i, y})), pointStyle: 'line', pointRadius: tick, pointHoverRadius: tick, borderColor: fg, borderWidth: 2.5, order: 1}]}, options: o});
+      {type: 'scatter', yAxisID: 'yrt', hidden: !!hide.rt, data: rts.map((y, i) => ({x: i, y})), pointStyle: 'circle', pointRadius: 0, pointHoverRadius: 0, pointHitRadius: Math.max(tick, 8), borderColor: 'rgba(0,0,0,0)', backgroundColor: 'rgba(0,0,0,0)', order: 1}]}, options: o});
     charts.push(plChart); plChart.$list = plList;
     // the mouse leaves the chart: every bar goes back to normal
     plChart.canvas.addEventListener('mouseleave', () => plSetHi(plChart, null, true));

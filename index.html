@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b0e14">
-<script>try{var t=JSON.parse(localStorage.getItem("ttr-theme"));if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);}catch(e){}</script>
+<script>try{var t=JSON.parse(localStorage.getItem("ttr-theme"));if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t);var a=JSON.parse(localStorage.getItem("ttr-accent"));if(a)document.documentElement.setAttribute("data-accent",a);var b=JSON.parse(localStorage.getItem("ttr-base"));if(b)document.documentElement.setAttribute("data-base",b);}catch(e){}</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -76,6 +76,79 @@ button{cursor:pointer}
 .brand b{color:var(--accent);font-weight:700}
 .brand .sub{display:block;font-family:var(--font-body);text-transform:none;letter-spacing:0;font-weight:500;font-size:11.5px;color:var(--muted);margin-top:-2px}
 
+:root[data-accent="blue"]{--accent:#4b8ff0;--accent-ink:#04122a}
+:root[data-theme="light"][data-accent="blue"]{--accent:#2a6fd6;--accent-ink:#ffffff}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"])[data-accent="blue"]{--accent:#2a6fd6;--accent-ink:#ffffff}}
+:root[data-accent="indigo"]{--accent:#7c86ff;--accent-ink:#0c0f33}
+:root[data-theme="light"][data-accent="indigo"]{--accent:#4f58d8;--accent-ink:#ffffff}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"])[data-accent="indigo"]{--accent:#4f58d8;--accent-ink:#ffffff}}
+:root[data-accent="violet"]{--accent:#a37cf0;--accent-ink:#1a0c33}
+:root[data-theme="light"][data-accent="violet"]{--accent:#7451d6;--accent-ink:#ffffff}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"])[data-accent="violet"]{--accent:#7451d6;--accent-ink:#ffffff}}
+:root[data-accent="pink"]{--accent:#f0609e;--accent-ink:#330918}
+:root[data-theme="light"][data-accent="pink"]{--accent:#d23b7d;--accent-ink:#ffffff}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"])[data-accent="pink"]{--accent:#d23b7d;--accent-ink:#ffffff}}
+:root[data-accent="cyan"]{--accent:#22c3e6;--accent-ink:#031c22}
+:root[data-theme="light"][data-accent="cyan"]{--accent:#0b8fb0;--accent-ink:#ffffff}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"])[data-accent="cyan"]{--accent:#0b8fb0;--accent-ink:#ffffff}}
+:root[data-base="night"]{--bg:#0a0f1c;--surface:#10172a;--surface-2:#172036;--line:#212b45;--line-2:#2c3858}
+:root[data-theme="light"][data-base="night"]{--bg:#eef2f9;--surface:#ffffff;--surface-2:#e8edf6;--line:#d9e0ec;--line-2:#c6d0e0}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"])[data-base="night"]{--bg:#eef2f9;--surface:#ffffff;--surface-2:#e8edf6;--line:#d9e0ec;--line-2:#c6d0e0}}
+:root[data-base="black"]{--bg:#000000;--surface:#0b0b0e;--surface-2:#131317;--line:#1f1f25;--line-2:#2a2a32}
+:root[data-theme="light"][data-base="black"]{--bg:#f4f4f5;--surface:#ffffff;--surface-2:#efefF1;--line:#e2e2e6;--line-2:#cfcfd5}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"])[data-base="black"]{--bg:#f4f4f5;--surface:#ffffff;--surface-2:#efefF1;--line:#e2e2e6;--line-2:#cfcfd5}}
+:root[data-base="warm"]{--bg:#100d0b;--surface:#17130f;--surface-2:#201a15;--line:#2e2620;--line-2:#3b3129}
+:root[data-theme="light"][data-base="warm"]{--bg:#f6f2ec;--surface:#fffdf9;--surface-2:#f1ebe2;--line:#e5dccf;--line-2:#d5c9b8}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"])[data-base="warm"]{--bg:#f6f2ec;--surface:#fffdf9;--surface-2:#f1ebe2;--line:#e5dccf;--line-2:#d5c9b8}}
+
+:root[data-accent="green"]{--accent:#34d399;--accent-ink:#03241a}
+:root[data-theme="light"][data-accent="green"]{--accent:#0f9e6e;--accent-ink:#ffffff}
+@media (prefers-color-scheme: light){:root:not([data-theme="dark"])[data-accent="green"]{--accent:#0f9e6e;--accent-ink:#ffffff}}
+/* ☀️ 🌙 + : small effects on the theme buttons */
+.theme-switch button{transition:background .2s,color .2s,transform .15s}
+.theme-switch button svg{transition:transform .45s cubic-bezier(.34,1.56,.64,1),color .2s}
+.theme-switch button:hover{color:var(--fg)}
+.theme-switch button:not([aria-pressed="true"]):hover{background:color-mix(in srgb,var(--fg) 6%,transparent)}
+.theme-switch button:active{transform:scale(.93)}
+.theme-switch button[data-theme-set="light"]:hover svg{transform:rotate(90deg) scale(1.1)}
+.theme-switch button[data-theme-set="dark"]:hover svg{transform:rotate(-22deg) scale(1.1)}
+.theme-switch button[data-theme-set="light"][aria-pressed="true"] svg{animation:thSun .7s cubic-bezier(.34,1.3,.64,1)}
+.theme-switch button[data-theme-set="dark"][aria-pressed="true"] svg{animation:thMoon .7s ease}
+@keyframes thSun{from{transform:rotate(-180deg) scale(.4);opacity:0}to{transform:none;opacity:1}}
+@keyframes thMoon{0%{transform:rotate(60deg) scale(.4);opacity:0}60%{transform:rotate(-14deg) scale(1.1);opacity:1}100%{transform:none}}
+.theme-switch .th-more:active{transform:scale(.93)}
+.th-plus{display:inline-block;transition:transform .35s cubic-bezier(.34,1.56,.64,1),color .2s,text-shadow .2s}
+.theme-switch .th-more:hover .th-plus{transform:rotate(90deg) scale(1.15);color:var(--accent)}
+.theme-switch .th-more[aria-expanded="true"] .th-plus{transform:rotate(45deg) scale(1.15);color:var(--accent);text-shadow:0 0 10px var(--accent)}
+/* 🎨 the « + » of the theme switch and its colour chooser */
+.theme-switch .th-more{padding:6px 8px;font-size:15px;font-weight:700;line-height:1}
+.theme-switch .th-more[aria-expanded="true"]{background:var(--surface);color:var(--accent)}
+.th-pop{position:fixed;z-index:200;width:272px;padding:14px;border-radius:16px;background:var(--surface);border:1px solid var(--line-2);box-shadow:var(--shadow),0 0 0 1px rgba(0,0,0,.15);animation:cbIn .22s cubic-bezier(.2,.85,.25,1) both}
+.th-pop h4{margin:0 0 8px;font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.th-pop h4+div{margin-bottom:14px}
+.th-pop .th-row:last-child{margin-bottom:0}
+.th-row{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.th-pop{width:300px}
+.th-pre{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
+.th-p{display:flex;flex-direction:column;align-items:center;gap:5px;border:0;background:none;padding:0;color:var(--muted);font-size:10.5px;font-weight:700;cursor:pointer}
+.th-pv{position:relative;width:100%;height:40px;border-radius:10px;background:var(--pb);border:1px solid var(--line-2);overflow:hidden;transition:transform .15s,box-shadow .15s}
+.th-pv i{position:absolute;left:7px;right:14px;top:9px;height:5px;border-radius:3px;background:var(--pa);box-shadow:0 0 10px var(--pa)}
+.th-pv b{position:absolute;right:7px;bottom:7px;width:12px;height:12px;border-radius:50%;background:var(--pa)}
+.th-p:hover .th-pv{transform:translateY(-1px)}
+.th-p[aria-pressed="true"]{color:var(--fg)}
+.th-p[aria-pressed="true"] .th-pv{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--accent)}
+.th-cust{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;margin:2px 0 4px;padding:7px;border-radius:10px;border:1px dashed var(--line-2);background:none;color:var(--muted);font-size:12px;font-weight:700;cursor:pointer}
+.th-cust:hover{color:var(--fg);border-color:var(--muted)}
+.th-cust[aria-expanded="true"] span{transform:rotate(180deg)}.th-cust span{display:inline-block;transition:transform .2s}
+.th-more-box{margin-top:12px;animation:cbIn .22s ease both}
+.th-row.b{grid-template-columns:repeat(4,1fr)}
+.th-sw{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;border:0;background:none;padding:0;cursor:pointer;color:var(--muted);font-size:10.5px;font-weight:600}
+.th-sw i{width:28px;height:28px;border-radius:50%;display:block;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);transition:transform .15s,box-shadow .15s}
+.th-row.b .th-sw i{width:44px;height:30px;border-radius:9px;border:1px solid var(--line-2)}
+.th-sw:hover i{transform:scale(1.08)}
+.th-sw[aria-pressed="true"]{color:var(--fg)}
+.th-sw[aria-pressed="true"] i{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--accent)}
+.th-note{margin:12px 0 0;font-size:11.5px;color:var(--muted)}
 /* mode switch */
 .theme-anim, .theme-anim *, .theme-anim *::before, .theme-anim *::after{transition:background-color .35s ease, border-color .35s ease, color .35s ease, fill .35s ease !important}
 .theme-switch button[data-theme-set="light"][aria-pressed="true"] svg{color:var(--accent)}
@@ -2238,6 +2311,7 @@ body{padding-bottom:env(safe-area-inset-bottom,0px)}
       <div class="mode-switch theme-switch" role="group" aria-label="Thème">
         <button type="button" data-theme-set="light" aria-pressed="false" data-tip="Mode clair"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span class="lbl">Clair</span></button>
         <button type="button" data-theme-set="dark" aria-pressed="true" data-tip="Mode sombre"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><span class="lbl">Sombre</span></button>
+        <button type="button" class="th-more" data-act="thpick" aria-haspopup="dialog" aria-expanded="false" data-tip="Couleurs du site" aria-label="Couleurs du site"><span class="th-plus">+</span></button>
       </div>
       <div class="mode-switch" role="group" aria-label="Affichage">
         <button type="button" data-mode="desk" aria-pressed="true" data-tip="Mode ordinateur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg><span class="lbl">Ordinateur</span></button>
@@ -2264,6 +2338,7 @@ body{padding-bottom:env(safe-area-inset-bottom,0px)}
           <div class="mode-switch theme-switch" role="group" aria-label="Thème">
             <button type="button" data-theme-set="light" aria-pressed="false" aria-label="Mode clair"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg><span>Clair</span></button>
             <button type="button" data-theme-set="dark" aria-pressed="true" aria-label="Mode sombre"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><span>Sombre</span></button>
+        <button type="button" class="th-more" data-act="thpick" aria-haspopup="dialog" aria-expanded="false" data-tip="Couleurs du site" aria-label="Couleurs du site"><span class="th-plus">+</span></button>
           </div>
           <div class="mode-switch" role="group" aria-label="Affichage">
             <button type="button" data-mode="desk" aria-pressed="false" aria-label="Mode ordinateur"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M8 21h8M12 17v4"/></svg><span>Ordinateur</span></button>
@@ -2294,7 +2369,7 @@ body{padding-bottom:env(safe-area-inset-bottom,0px)}
     <rect width="64" height="64" rx="14" fill="#11151d"/>
     <path d="M17 14v36" stroke="#f2545b" stroke-width="2.5" stroke-linecap="round"/><rect x="12" y="24" width="10" height="16" rx="2" fill="#f2545b"/>
     <path d="M32 10v40" stroke="#22c55e" stroke-width="2.5" stroke-linecap="round"/><rect x="27" y="18" width="10" height="22" rx="2" fill="#22c55e"/>
-    <path d="M47 8v34" stroke="#f5a524" stroke-width="2.5" stroke-linecap="round"/><rect x="42" y="12" width="10" height="20" rx="2" fill="#f5a524"/>
+    <path d="M47 8v34" style="stroke:var(--accent)" stroke-width="2.5" stroke-linecap="round"/><rect x="42" y="12" width="10" height="20" rx="2" style="fill:var(--accent)"/>
     <path d="M10 54h44" stroke="#2e3746" stroke-width="2.5" stroke-linecap="round"/>
   </symbol>
 </svg>
@@ -8300,9 +8375,49 @@ function setTheme(t) {
 }
 mq.addEventListener?.('change', showTheme);
 showTheme();
+// 🎨 colours: the accent (buttons, gradients, highlights…) and the background, kept on this device
+const TH_ACC = [['orange', 'Orange', '#f5a524'], ['green', 'Vert', '#34d399'], ['blue', 'Bleu', '#4b8ff0'], ['indigo', 'Indigo', '#7c86ff'], ['violet', 'Violet', '#a37cf0'], ['pink', 'Rose', '#f0609e'], ['cyan', 'Cyan', '#22c3e6']];
+// ready-made themes: a background and an accent that go well together, in one click
+const TH_PRE = [['Classique', 'graphite', 'orange'], ['Émeraude', 'black', 'green'], ['Océan', 'night', 'blue'], ['Améthyste', 'night', 'violet'], ['Minuit', 'black', 'cyan'], ['Forêt', 'warm', 'green'], ['Sakura', 'warm', 'pink'], ['Indigo', 'graphite', 'indigo']];
+const TH_BASE = [['graphite', 'Graphite', '#0b0e14', '#181d27', '#f3f4f7'], ['night', 'Nuit', '#0a0f1c', '#172036', '#eef2f9'], ['black', 'Noir', '#000000', '#131317', '#f4f4f5'], ['warm', 'Chaud', '#100d0b', '#201a15', '#f6f2ec']];
+function thSet(kind, v) {
+  const h = document.documentElement, attr = kind === 'acc' ? 'data-accent' : 'data-base', def = kind === 'acc' ? 'orange' : 'graphite';
+  h.classList.add('theme-anim'); clearTimeout(setTheme.t); setTheme.t = setTimeout(() => h.classList.remove('theme-anim'), 450);
+  if (v === def) h.removeAttribute(attr); else h.setAttribute(attr, v);
+  lsSet(kind === 'acc' ? 'ttr-accent' : 'ttr-base', v === def ? null : v);
+  const pop = $('#th-pop'); if (pop) pop.querySelectorAll(`[data-th${kind}]`).forEach(b => b.setAttribute('aria-pressed', String(b.dataset['th' + kind] === v)));
+}
+function thPlace(pop, btn) { const r = btn.getBoundingClientRect(), w = pop.offsetWidth, hh = pop.offsetHeight;
+  let left = Math.min(window.innerWidth - w - 10, Math.max(10, r.left)), top = r.top - hh - 10; if (top < 10) top = Math.min(r.bottom + 10, window.innerHeight - hh - 10);
+  pop.style.left = left + 'px'; pop.style.top = Math.max(10, top) + 'px'; }
+// which ready-made theme / colour is on
+function thMark(pop) { const h = document.documentElement, acc = h.getAttribute('data-accent') || 'orange', base = h.getAttribute('data-base') || 'graphite';
+  pop.querySelectorAll('[data-thpre]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.thpre === base + '|' + acc))); }
+function thClose() { const p = $('#th-pop'); if (p) p.remove(); document.querySelectorAll('.th-more').forEach(b => b.setAttribute('aria-expanded', 'false')); }
+function thOpen(btn) {
+  if ($('#th-pop')) return thClose();
+  const h = document.documentElement, acc = h.getAttribute('data-accent') || 'orange', base = h.getAttribute('data-base') || 'graphite', light = curTheme() === 'light';
+  const pop = document.createElement('div'); pop.id = 'th-pop'; pop.className = 'th-pop'; pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', 'Couleurs du site');
+  const thBg = b => { const x = TH_BASE.find(q => q[0] === b); return light ? x[4] : x[2]; }, thAc = a => TH_ACC.find(q => q[0] === a)[2];
+  pop.innerHTML = `<h4>✨ Thèmes prêts</h4><div class="th-pre">${TH_PRE.map(([l, b, a]) => `<button type="button" class="th-p" data-thpre="${b}|${a}" aria-pressed="${b === base && a === acc}" style="--pb:${thBg(b)};--pa:${thAc(a)}"><span class="th-pv"><i></i><b></b></span>${l}</button>`).join('')}</div>
+    <button type="button" class="th-cust" data-thcust aria-expanded="false">Personnaliser <span>▾</span></button><div class="th-more-box" hidden>
+    <h4>🎨 Couleur d’accent</h4><div class="th-row">${TH_ACC.map(([k, l, c]) => `<button type="button" class="th-sw" data-thacc="${k}" aria-pressed="${k === acc}" data-tip="${l}"><i style="background:${c}"></i>${l}</button>`).join('')}</div>
+    <h4>🌓 Fond du site</h4><div class="th-row b">${TH_BASE.map(([k, l, d1, d2, lt]) => `<button type="button" class="th-sw" data-thbase="${k}" aria-pressed="${k === base}"><i style="background:${light ? lt : `linear-gradient(135deg,${d1} 50%,${d2} 50%)`}"></i>${l}</button>`).join('')}</div>
+    </div><p class="th-note">Ton choix reste sur cet appareil, en mode clair comme en sombre.</p>`;
+  document.body.appendChild(pop);
+  thPlace(pop, btn);
+  document.querySelectorAll('.th-more').forEach(b => b.setAttribute('aria-expanded', String(b === btn)));
+  pop.addEventListener('click', e => {
+    const c = e.target.closest('[data-thcust]'); if (c) { const box = pop.querySelector('.th-more-box'), open = box.hidden; box.hidden = !open; c.setAttribute('aria-expanded', String(open)); thPlace(pop, btn); return; }
+    const p = e.target.closest('[data-thpre]'); if (p) { const [b, a] = p.dataset.thpre.split('|'); thSet('base', b); thSet('acc', a); return thMark(pop); }
+    const b = e.target.closest('.th-sw'); if (!b) return; if (b.dataset.thacc) thSet('acc', b.dataset.thacc); else thSet('base', b.dataset.thbase); thMark(pop); });
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-act="thpick"]'); if (b) { e.stopPropagation(); return thOpen(b); } if ($('#th-pop') && !e.target.closest('#th-pop')) { thClose(); e.stopPropagation(); e.preventDefault(); } }, true);
+document.addEventListener('keydown', e => { if (e.key === 'Escape') thClose(); });
+
 const rerender = () => { if (['dash', 'stats'].includes(state.view)) render(); };
 mq.addEventListener?.('change', rerender);
-new MutationObserver(rerender).observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
+new MutationObserver(rerender).observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme', 'data-accent', 'data-base']});
 let rz; window.addEventListener('resize', () => { if (state.menuOpen) { state.menuOpen = false; renderMe(); } if (state.accMenuOpen) { state.accMenuOpen = false; renderSwitcher(ctx()); } clearTimeout(rz); rz = setTimeout(() => { applyMode(); if (state.view === 'dash' || state.view === 'stats') charts.forEach(ch => ch.resize()); }, 150); });
 
 $('#avatar-file').addEventListener('change', e => { const f = e.target.files && e.target.files[0]; e.target.value = ''; if (f) setAvatar(f); });

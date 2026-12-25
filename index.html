@@ -1329,6 +1329,19 @@ button.rm-opt,.rm-opt-h{display:flex;align-items:center;gap:12px}
 .rm-tag{font-size:11px;font-weight:800;padding:3px 9px;border-radius:99px;background:var(--surface-2);color:var(--muted)}
 .rm-tag.r{background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent)}
 .m-phone .rm-li{grid-template-columns:1fr auto}.m-phone .rm-lm{grid-column:1/-1}
+/* 💵 P&L par trade (page, in R): the trade under the mouse in $ — a very light card at the top in the middle */
+.pl-usd{position:absolute;left:50%;top:14px;z-index:3;display:flex;align-items:center;gap:7px;padding:4px 6px 4px 11px;border-radius:99px;border:1px solid color-mix(in srgb,var(--line) 55%,transparent);background:color-mix(in srgb,var(--surface) 80%,transparent);backdrop-filter:blur(6px);font-size:12.5px;font-weight:700;opacity:0;transform:translate(-50%,-3px);pointer-events:none;transition:opacity .18s .25s,transform .18s .25s}
+.pl-usd.on,.pl-usd:hover{opacity:1;transform:translate(-50%,0);pointer-events:auto;transition-delay:0s}
+.dm-card:has(>.pl-usd){position:relative}
+.pl-usd-v.pos{color:var(--win)}.pl-usd-v.neg{color:var(--loss)}
+.pl-usd-x{width:16px;height:16px;border-radius:50%;border:0;background:none;color:var(--loss);font-size:9px;font-weight:800;line-height:1;cursor:pointer;display:grid;place-items:center;padding:0;opacity:0;transition:opacity .15s,background .15s}
+.pl-usd:hover .pl-usd-x{opacity:1}
+.pl-usd-x:hover{background:color-mix(in srgb,var(--loss) 16%,transparent)}
+.dm-card:not(.pl-inr) .pl-usd,.dm-card.usd-off .pl-usd{display:none}
+.pl-usd-add{display:none;position:absolute;left:50%;top:18px;z-index:3;transform:translateX(-50%);width:18px;height:18px;border-radius:50%;border:1px solid var(--line-2);background:var(--surface);color:var(--muted);font-size:13px;line-height:1;padding:0;cursor:pointer;place-items:center;opacity:0;transition:opacity .15s}
+.dm-card.pl-inr.usd-off .pl-usd-add{display:grid}
+.dm-card:hover .pl-usd-add{opacity:1}
+.pl-usd-add:hover{color:var(--accent);border-color:var(--accent)}
 /* 📅 the monthly cards in the grid (move, size, 👁, ⤢ on hover) */
 @media (min-width:1001px){
 .m-desk #dm-grid>.ya-mini>.dm-box,.dmx-win>.ya-mini>.dm-box{flex:1;min-height:0;height:auto}
@@ -5174,11 +5187,38 @@ function drawSpark(list) {
   g.fillStyle = col; g.beginPath(); g.arc(X(vals.length - 1), Y(vals[vals.length - 1]), 3, 0, 2 * Math.PI); g.fill();
 }
 // the redraw waits for the next frame (a redraw inside the mouse event would bring the old hover back)
+// 🔒 the small padlock under the asset name of the trade under the mouse (open) or locked (closed)
+function plLockPos(ch) { const i = ch.$lock != null ? ch.$lock : ch.$hi; if (i == null) return null; const b = ch.getDatasetMeta(1).data[i], sx = ch.scales.x; if (!b || !sx) return null; return {i, x: b.x, y: Math.min(ch.height - 9, sx.bottom + 10)}; }
+function plLockHit(ch, e) { const p = e && plLockPos(ch); return !!p && Math.abs(e.x - p.x) <= 6 && Math.abs(e.y - p.y) <= 7; }
+const plLockPin = {id: 'plLockPin', afterDraw(ch) {
+  const p = plLockPos(ch); if (!p) return; const g = ch.ctx, shut = ch.$lock != null, acc = css('--accent'), col = shut ? acc : css('--muted');
+  const t = ch.$lockT ? Math.min(1, (performance.now() - ch.$lockT) / 320) : 1, sc = (1 + Math.sin(t * Math.PI) * .35) * .72;
+  g.save(); g.translate(p.x, p.y); g.scale(sc, sc);
+  if (shut) { g.fillStyle = acc + '26'; g.beginPath(); g.arc(0, 1, 9, 0, Math.PI * 2); g.fill(); }
+  g.strokeStyle = col; g.fillStyle = col; g.lineWidth = 1.6; g.lineCap = 'round';
+  // the shackle: down and closed when locked, lifted and open otherwise
+  const lift = shut ? 0 : 2.2 * (t < 1 && !shut ? 1 : 1); g.beginPath(); if (shut) { g.moveTo(-3, -1); g.lineTo(-3, -3.6); g.arc(0, -3.6, 3, Math.PI, 0); g.lineTo(3, -1); }
+  else { g.moveTo(-3, -1 - lift); g.lineTo(-3, -3.6 - lift); g.arc(0, -3.6 - lift, 3, Math.PI, 0); } g.stroke();
+  g.beginPath(); g.roundRect ? g.roundRect(-4.6, -1, 9.2, 7, 1.8) : g.rect(-4.6, -1, 9.2, 7); shut ? g.fill() : g.stroke();
+  g.restore();
+  if (t < 1) requestAnimationFrame(() => { if (ch.canvas && ch.canvas.isConnected) ch.draw(); });
+}};
+// 💵 the small card at the top of « P&L par trade » (page, in R): the trade under the mouse in $
+function plUsdShow(ch) {
+  const card = ch.canvas && ch.canvas.closest('.dm-card'); if (!card || card.classList.contains('dm-big')) return;
+  const el = card.querySelector('.pl-usd'); if (!el) return; const i = ch.$hi, t = i != null && ch.$list && ch.$list[i], c = ctx();
+  clearTimeout(el.$tm);
+  // the mouse leaves the trade: the card waits a moment (time to reach its ✕), and stays while the mouse is on it
+  if (!t || dmPlUnit(c) !== 'R') { const off = () => { if (el.matches(':hover')) { el.$tm = setTimeout(off, 300); return; } el.classList.remove('on'); }; el.$tm = setTimeout(off, dmPlUnit(c) !== 'R' ? 0 : 900); return; }
+  const v = el.querySelector('.pl-usd-v'); v.textContent = money(t.net, accCur(c, t.account_id), true); v.className = 'pl-usd-v num ' + sgnCls(t.net); el.classList.add('on');
+}
+document.addEventListener('click', e => { const b = e.target.closest('[data-plusd]'); if (!b) return; const on = b.dataset.plusd === '1';
+  state.dm = {...dmState(), plUsd: on}; lsSet('ttr-dm', state.dm); document.querySelectorAll('.dm-card').forEach(x => { if (x.querySelector('.pl-usd')) x.classList.toggle('usd-off', !on); }); });
 function plSetHi(ch, i, left) {
   if (left) ch.$left = true;
-  ch.$want = ch.$left ? null : i;
+  ch.$want = ch.$lock != null ? ch.$lock : ch.$left ? null : i; // 🔒 a locked trade stays lit
   if (ch.$raf) return;
-  ch.$raf = requestAnimationFrame(() => { ch.$raf = 0; if (!ch.canvas || !ch.canvas.isConnected) return; if (ch.$hi !== ch.$want) { ch.$hi = ch.$want; ch.update('none'); if (ch.$onHi) ch.$onHi(ch.$hi); } });
+  ch.$raf = requestAnimationFrame(() => { ch.$raf = 0; if (!ch.canvas || !ch.canvas.isConnected) return; if (ch.$hi !== ch.$want) { ch.$hi = ch.$want; ch.update('none'); if (ch.$onHi) ch.$onHi(ch.$hi); plUsdShow(ch); } });
 }
 // P&L par trade: when the mouse is on a trade, each number is written next to its own mark
 const plHover = {id: 'plHover',
@@ -5338,6 +5378,7 @@ function dmCardInner(c, k, big) {
   if (k === 'pl') return `<div class="dm-card-head"><div><h3>📊 P&L par trade</h3>
         <div class="dm-legend">${[['rt', 'R/Trade', 'w'], ['cum', 'Cumul', 'o']].map(([k, l, cl]) => `<button type="button" class="dm-lg ${cl}" data-dmlg="${k}" aria-pressed="${!dmState().plHide?.[k]}"${k === 'rt' && dmPlUnit(c) !== 'R' ? ' hidden' : ''}><i></i>${l}</button>`).join('')}</div></div>
         ${unitTog(c, 'dmplunit', dmPlUnit(c))}</div>
+        ${big ? '' : `<div class="pl-usd" aria-live="polite"><span class="pl-usd-v num"></span><button type="button" class="pl-usd-x" data-plusd="0" aria-label="Masquer">✕</button></div><button type="button" class="pl-usd-add" data-plusd="1" aria-label="Afficher le montant en $ au survol">+</button>`}
         ${big ? yaScHtml('dmpl') : ''}<div class="dm-box">${dmTrades(c, 'm').length ? '<canvas id="dm-pl"></canvas>' : dmEmpty()}</div>`;
   if (k === 'bal') { const box = `<div class="dm-box k-bal">${dmTrades(c, 'm').length ? '<canvas id="dm-bal"></canvas>' : dmEmpty()}</div>`, ax = dmState().balAxis === 'date' ? 'date' : 'trade';
     return `<div class="dm-card-head"><div><h3>📈 Évolution du compte</h3><p id="dm-bal-sub">${dmBalUnit(c) === 'cur' ? 'Solde après chaque trade' : c.cur ? 'Cumul en R après chaque trade' : 'Cumul en R (plusieurs devises)'}</p></div>${big ? '' : unitTog(c, 'dmbalunit', dmBalUnit(c))}</div>`
@@ -5564,6 +5605,7 @@ function dmChrome(e) {
   const head = e.querySelector(':scope > .dm-card-head, :scope > .mc-head'); if (!head || head.querySelector('.dm-hr')) return;
   const box = document.createElement('div'); box.className = 'dm-hr';
   box.innerHTML = `<span class="dm-hb"><button type="button" class="ya-hide" data-dmhide="${e.dataset.k}" data-tip="Masquer dans cette mise en page" aria-label="Masquer">${YA_EYE}</button><button type="button" class="ya-exp" data-dmexp="${e.dataset.k}" data-tip="Agrandir" aria-label="Agrandir">${EXPAND}</button></span>`;
+  const plus = head.querySelector(':scope > .pl-usd-add'); if (plus) box.appendChild(plus);
   const tog = head.querySelector(':scope > .dm-tog'); if (tog) box.appendChild(tog);
   head.appendChild(box);
 }
@@ -5622,6 +5664,7 @@ function dmXBack() {
 function dmXDrop() { if ($('#dmx-root')) dmXBack(); }
 // P&L par trade (redrawn alone when its $ / R button or its legend is clicked)
 function drawPl(c) {
+  { const card = $('#dm-pl') && $('#dm-pl').closest('.dm-card'); if (card) { card.classList.toggle('pl-inr', dmPlUnit(c) === 'R'); card.classList.toggle('usd-off', dmState().plUsd === false); } }
   plDraw($('#dm-pl'), dmTrades(c, 'm'), dmPlUnit(c) === 'R', dmState().plHide || {}, c);
   { const cv = $('#dm-pl'), ch0 = cv && Chart.getChart(cv); if (ch0 && state.plShoot && cv.closest('.dm-big')) { state.plShoot = false; ch0.$shoot = performance.now() + 380; ch0.draw(); }
     else if (ch0 && state.plShootPage && !cv.closest('.dm-big')) { state.plShootPage = false; ch0.$shoot = performance.now() + 250; ch0.draw(); } }
@@ -5661,7 +5704,12 @@ function plDraw(cv, plList, inR, hide0, c) {
     o.onHover = (e, els, ch) => { const out = e && (e.type === 'mouseout' || (e.native && e.native.type === 'mouseout')), a = ch.chartArea, inside = e && a && e.x >= a.left && e.x <= a.right && e.y >= a.top && e.y <= a.bottom; const i = !out && inside && els.length ? els[0].index : null; plSetHi(ch, i); };
     // a click on a column opens the fiche of that trade (« Retour » comes back here)
     o.onClick = (e, els, ch) => { const a = ch.chartArea; if (!a || e.x < a.left || e.x > a.right || e.y < a.top || e.y > a.bottom) return; const el = els.find(x => x.datasetIndex === 1) || els[0]; const t = el && plList[el.index], bx = ch.canvas.closest('.dm-big') ? 'dm:' + (ch.canvas.closest('.dm-big').dataset.k) : null; if (t) setTimeout(() => openFiche(t.id, 'dash', bx), 0); }; // after Chart.js has finished with the click
-    { const hov = o.onHover; o.onHover = (e, els, ch) => { hov(e, els, ch); const a = ch.chartArea, inside = e && a && e.x >= a.left && e.x <= a.right && e.y >= a.top && e.y <= a.bottom; ch.canvas.style.cursor = inside && els.length ? 'pointer' : ''; }; }
+    { const hov = o.onHover; o.onHover = (e, els, ch) => { hov(e, els, ch); const a = ch.chartArea, inside = e && a && e.x >= a.left && e.x <= a.right && e.y >= a.top && e.y <= a.bottom;
+      // under the chart (asset names, padlock): the trade stays lit so the padlock can be reached
+      const cur = ch.$hi, b = cur != null && ch.getDatasetMeta(1).data[cur], below = b && a && e && e.y > a.bottom && Math.abs(e.x - b.x) < Math.max(16, b.width / 2 + 6);
+      if (below) plSetHi(ch, cur);
+      const onLock = plLockHit(ch, e); ch.canvas.style.cursor = onLock || (inside && els.length) ? 'pointer' : ''; }; }
+    o.layout = {...(o.layout || {}), padding: {...((o.layout || {}).padding || {}), bottom: 18}};
     o.plugins.plHover = {list: plList, inR, cur: c.cur, hide, fmtBar: v => inR ? fR(v) : money(v, c.cur, true), fmtCum: v => inR ? fR(v) : money(v, c.cur, true)};
     o.plugins.tooltip.callbacks = {title: it => { const t = plList[it[0].dataIndex]; return `Trade n°${it[0].dataIndex + 1} · ${t.asset} · ${fmtDate(t.date)}`; },
       label: x => { const t = plList[x.dataIndex]; return x.datasetIndex === 0 ? ` Cumul : ${inR ? fR(x.parsed.y) : money(x.parsed.y, c.cur, true)}` : x.datasetIndex === 1 ? (inR ? ` R réel : ${fR(t.rReal)}` : ` Résultat : ${money(t.net, accCur(c, t.account_id), true)}`) : ` R/Trade : ${nf2.format(t.rTrade || 0).replace(/^(?!-)/, (t.rTrade || 0) > 0 ? '+' : '')} R/T`; }};
@@ -5707,11 +5755,24 @@ function plDraw(cv, plList, inR, hide0, c) {
       g.restore();
       if (T0 && !busy) ch.$shoot = 0;
       if (busy && !ch.$raf2) ch.$raf2 = requestAnimationFrame(() => { ch.$raf2 = 0; if (ch.canvas && ch.canvas.isConnected) ch.draw(); }); }};
-    const plChart = new Chart(cv, {plugins: [rtStem, plHover], data: {labels: plList.map((_, i) => i), datasets: [
+    const plChart = new Chart(cv, {plugins: [rtStem, plHover, plLockPin], data: {labels: plList.map((_, i) => i), datasets: [
       {type: 'line', data: cumV, yAxisID: 'ycum', hidden: !!hide.cum, borderColor: accent, borderWidth: 2.2, tension: 0.25, pointRadius: 0, pointHoverRadius: 4, pointBackgroundColor: accent, order: 0},
       {type: 'bar', data: bars, backgroundColor: x => { const col = colOf(plList[x.dataIndex] || {}), hi = x.chart.$hi; return hi == null || hi === x.dataIndex ? col : col + '55'; }, borderRadius: 4, maxBarThickness: 34, order: 2},
       {type: 'scatter', yAxisID: 'yrt', hidden: !!hide.rt, data: rts.map((y, i) => ({x: i, y})), pointStyle: 'circle', pointRadius: 0, pointHoverRadius: 0, pointHitRadius: Math.max(tick, 8), borderColor: 'rgba(0,0,0,0)', backgroundColor: 'rgba(0,0,0,0)', order: 1}]}, options: o});
     charts.push(plChart); plChart.$list = plList;
+    // 🔒 the lock survives a redraw ($ / R, legend…) as long as its trade is on the chart
+    { const li = state.plLockId ? plList.findIndex(t => t.id === state.plLockId) : -1; if (li > -1) { plChart.$lock = li; plChart.$hi = li; plChart.update('none'); } else state.plLockId = null; }
+    if (cv.$lockFn) cv.removeEventListener('click', cv.$lockFn, true);
+    cv.$lockFn = e => { if (!plChart.canvas) return; const r = plChart.canvas.getBoundingClientRect(); if (!plLockHit(plChart, {x: e.clientX - r.left, y: e.clientY - r.top})) return;
+      e.stopPropagation(); const i = plChart.$lock != null ? plChart.$lock : plChart.$hi; if (i == null) return;
+      if (plChart.$lock != null) { plChart.$lock = null; state.plLockId = null; } else { plChart.$lock = i; state.plLockId = plList[i] && plList[i].id; }
+      plChart.$lockT = performance.now(); plSetHi(plChart, i); plChart.draw(); };
+    cv.addEventListener('click', cv.$lockFn, true);
+    // the pointer: a hand exactly on the padlock (under the chart, nowhere else)
+    if (cv.$lockMv) cv.removeEventListener('mousemove', cv.$lockMv);
+    cv.$lockMv = e => { if (!plChart.canvas) return; const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, a = plChart.chartArea;
+      if (a && y > a.bottom) cv.style.cursor = plLockHit(plChart, {x, y}) ? 'pointer' : ''; };
+    cv.addEventListener('mousemove', cv.$lockMv);
     // the mouse leaves the chart: every bar goes back to normal
     plChart.canvas.addEventListener('mouseleave', () => plSetHi(plChart, null, true));
     plChart.canvas.addEventListener('mousemove', () => { plChart.$left = false; });
